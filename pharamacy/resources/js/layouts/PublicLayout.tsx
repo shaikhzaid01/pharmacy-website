@@ -1,0 +1,334 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, Clock, Menu, Phone, Search, ShieldCheck, X } from 'lucide-react';
+import { PropsWithChildren, useState } from 'react';
+import { PageTransition } from '@/components/MotionPrimitives';
+import { getThemeCssVars } from '@/lib/palettes';
+
+interface PublicLayoutProps extends PropsWithChildren {
+    settings: any;
+    contents: Record<string, string>;
+    primaryLicense?: any;
+    title?: string;
+}
+
+export default function PublicLayout({ settings, contents, primaryLicense, title, children }: PublicLayoutProps) {
+    const { url } = usePage();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const navLinks = [
+        { label: contents.nav_home || 'Home', href: '/' },
+        { label: contents.nav_licenses || 'License Details', href: '/license-details' },
+        { label: contents.nav_pharmacists || 'Registered Pharmacists', href: '/registered-pharmacists' },
+        { label: contents.nav_medicines || 'Medicines', href: '/medicines' },
+        { label: contents.nav_contact || 'Contact', href: '/contact' },
+    ];
+
+    const cssVars = getThemeCssVars(settings);
+    const isEnabled = (key: string) => settings?.section_toggles?.[key] !== false;
+
+    const initials = (settings?.pharmacy_name || 'PH')
+        .split(' ')
+        .slice(0, 2)
+        .map((w: string) => w[0])
+        .join('')
+        .toUpperCase();
+
+    return (
+        <div
+            style={{
+                ...cssVars,
+                backgroundColor: 'var(--p-bg)',
+                color: 'var(--p-text)',
+            }}
+            className="min-h-dvh flex flex-col font-sans text-base leading-relaxed antialiased"
+        >
+            <Head title={title ? `${title} | ${settings?.pharmacy_name}` : settings?.seo_title || settings?.pharmacy_name}>
+                <meta name="description" content={settings?.seo_description || settings?.about} />
+                {settings?.seo_keywords && <meta name="keywords" content={settings.seo_keywords} />}
+                <meta property="og:type" content="website" />
+                <meta property="og:title" content={title ? `${title} | ${settings?.pharmacy_name}` : settings?.seo_title || settings?.pharmacy_name} />
+                <meta property="og:description" content={settings?.seo_description || settings?.about} />
+                {settings?.logo_path && <meta property="og:image" content={`/storage/${settings.logo_path}`} />}
+                {settings?.favicon_path && <link rel="icon" href={`/storage/${settings.favicon_path}`} />}
+            </Head>
+
+            <a
+                href="#main"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-white px-4 py-2.5 rounded-xl shadow-md text-sm font-semibold theme-focus"
+            >
+                Skip to main content
+            </a>
+
+            {/* Top Regulatory Utility Bar */}
+            <div style={{ backgroundColor: 'var(--p-secondary)' }} className="text-slate-200 text-xs border-b border-white/10 print:hidden">
+                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-9 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-white shrink-0">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span>{contents.trust_dock_compliance_code || 'FSDA Verified'}</span>
+                        </span>
+                        {settings?.business_hours && (
+                            <span className="hidden md:inline-flex items-center gap-1.5 text-slate-300 truncate">
+                                <span className="text-white/30">|</span>
+                                <Clock className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">{settings.business_hours}</span>
+                            </span>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-4 shrink-0">
+                        {settings?.phone && (
+                            <a href={`tel:${settings.phone}`} className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white transition font-medium tabular-nums">
+                                <Phone className="w-3 h-3" />
+                                <span>{settings.phone}</span>
+                            </a>
+                        )}
+                        <Link href="/license-details" className="hidden sm:inline-flex items-center gap-1 text-slate-300 hover:text-white transition">
+                            <span>{primaryLicense?.license_number}</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+
+            {/* Sticky Frosted Header */}
+            <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/92 border-b border-slate-200/80 shadow-[0_1px_12px_rgba(15,23,42,0.04)] print:hidden">
+                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+                    <Link href="/" className="flex items-center gap-3.5 min-w-0 theme-focus rounded-xl">
+                        {settings?.logo_path ? (
+                            <img
+                                src={`/storage/${settings.logo_path}`}
+                                alt={settings.pharmacy_name}
+                                className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
+                            />
+                        ) : (
+                            <div
+                                style={{ backgroundColor: 'var(--p-primary)' }}
+                                className="w-11 h-11 rounded-xl text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs"
+                            >
+                                {initials}
+                            </div>
+                        )}
+                        <div className="min-w-0">
+                            <span
+                                style={{ fontFamily: 'var(--font-display)' }}
+                                className="block font-bold text-lg sm:text-xl tracking-tight truncate text-slate-950"
+                            >
+                                {settings?.pharmacy_name}
+                            </span>
+                            <span className="hidden sm:block text-xs text-slate-500 truncate">
+                                {settings?.district_state}
+                            </span>
+                        </div>
+                    </Link>
+
+                    {/* Desktop Nav */}
+                    <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
+                        {navLinks.map((item) => {
+                            const active = url === item.href || (item.href !== '/' && url.startsWith(item.href));
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    aria-current={active ? 'page' : undefined}
+                                    className={`relative px-4 py-2 min-h-[40px] inline-flex items-center rounded-xl text-[14px] transition-colors theme-focus z-10 ${
+                                        active ? 'font-semibold text-slate-950' : 'font-medium text-slate-600 hover:text-slate-950'
+                                    }`}
+                                >
+                                    {active && (
+                                        <motion.span
+                                            layoutId="public-nav-active"
+                                            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                                            className="absolute inset-0 rounded-xl bg-white shadow-xs border border-slate-200/80 -z-10"
+                                        />
+                                    )}
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+
+                    <div className="flex items-center gap-2.5">
+                        <Link
+                            href="/medicines"
+                            style={{ backgroundColor: 'var(--p-primary)' }}
+                            className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.98] transition theme-focus shrink-0"
+                        >
+                            <Search className="w-4 h-4" />
+                            <span>{contents.header_stock_cta || 'Stock Lookup'}</span>
+                        </Link>
+
+                        {/* Mobile Hamburger */}
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                            aria-expanded={menuOpen}
+                            aria-label="Toggle navigation"
+                            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 theme-focus"
+                        >
+                            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                        </button>
+                    </div>
+                </div>
+
+                {/* Mobile Drawer */}
+                <AnimatePresence>
+                    {menuOpen && (
+                        <motion.nav
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                            aria-label="Mobile navigation"
+                            className="lg:hidden overflow-hidden border-t border-slate-200 bg-white shadow-lg"
+                        >
+                            <div className="px-5 py-4 pb-6 space-y-1.5">
+                                {navLinks.map((item) => {
+                                    const active = url === item.href || (item.href !== '/' && url.startsWith(item.href));
+                                    return (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            onClick={() => setMenuOpen(false)}
+                                            style={active ? { backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' } : undefined}
+                                            className={`flex items-center justify-between min-h-[44px] px-4 py-2.5 rounded-xl text-base ${
+                                                active ? 'font-semibold' : 'font-medium text-slate-700 hover:bg-slate-100'
+                                            }`}
+                                        >
+                                            <span>{item.label}</span>
+                                            {active && <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--p-primary)' }} />}
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        </motion.nav>
+                    )}
+                </AnimatePresence>
+            </header>
+
+            {/* Main */}
+            <main id="main" className="flex-1">
+                <PageTransition pageKey={url.split('?')[0]}>{children}</PageTransition>
+            </main>
+
+            {/* 4-Column Editorial Footer */}
+            <footer style={{ backgroundColor: 'var(--p-secondary)' }} className="text-slate-200 mt-8 print:hidden">
+                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-14 sm:py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+                    <div className="lg:col-span-4 space-y-4">
+                        <div className="flex items-center gap-2.5">
+                            <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: 'var(--p-accent)' }} />
+                            <span style={{ fontFamily: 'var(--font-display)' }} className="font-bold text-white text-lg">
+                                {settings?.pharmacy_name}
+                            </span>
+                        </div>
+                        <p className="text-[15px] leading-relaxed text-slate-300 max-w-sm">{settings?.about}</p>
+                        {contents.trust_dock_compliance_code && (
+                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-mono text-slate-200">
+                                <span>{contents.trust_dock_compliance_code}</span>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="lg:col-span-2">
+                        <h3 className="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-4">
+                            {contents.footer_quick_links_title || 'Quick Links'}
+                        </h3>
+                        <ul className="space-y-2.5 text-[15px]">
+                            {navLinks.map((n) => (
+                                <li key={n.href}>
+                                    <Link href={n.href} className="text-slate-300 hover:text-white transition">
+                                        {n.label}
+                                    </Link>
+                                </li>
+                            ))}
+                            <li>
+                                <Link href="/privacy-policy" className="text-slate-300 hover:text-white transition">
+                                    {contents.footer_legal_privacy || 'Privacy Policy'}
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/terms" className="text-slate-300 hover:text-white transition">
+                                    {contents.footer_legal_terms || 'Terms & Conditions'}
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div className="lg:col-span-3">
+                        <h3 className="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-4">
+                            {contents.footer_license_title || 'License Summary'}
+                        </h3>
+                        {primaryLicense ? (
+                            <div className="text-[15px] space-y-2 text-slate-300">
+                                <p className="text-white font-mono font-semibold">{primaryLicense.license_number}</p>
+                                <p>{primaryLicense.license_type}</p>
+                                <Link
+                                    href="/license-details"
+                                    style={{ color: 'var(--p-accent)' }}
+                                    className="inline-flex items-center gap-1 font-medium hover:underline pt-1"
+                                >
+                                    <span>View all license records</span>
+                                    <ArrowUpRight className="w-4 h-4" />
+                                </Link>
+                            </div>
+                        ) : (
+                            <p className="text-[15px] text-slate-400">License details updating.</p>
+                        )}
+                        {isEnabled('footer_grievance') && settings?.grievance_officer_name && (
+                            <div className="mt-5 pt-4 border-t border-white/10 text-sm text-slate-300 space-y-1">
+                                <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
+                                    {contents.legal_grievance_title || 'Grievance Officer'}
+                                </p>
+                                <p className="text-white font-medium">{settings.grievance_officer_name}</p>
+                                {settings.grievance_officer_phone && <p>{settings.grievance_officer_phone}</p>}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="lg:col-span-3">
+                        <h3 className="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-4">
+                            {contents.footer_contact_title || 'Premises & Hours'}
+                        </h3>
+                        <div className="text-[15px] space-y-1.5 text-slate-300">
+                            <p>{settings?.address_line_1}</p>
+                            {settings?.address_line_2 && <p>{settings.address_line_2}</p>}
+                            <p>
+                                {settings?.district_state} - {settings?.pin_code}
+                            </p>
+                            <p className="pt-2 text-white font-medium">{settings?.business_hours}</p>
+                            {settings?.phone && (
+                                <p className="pt-1">
+                                    <a href={`tel:${settings.phone}`} style={{ color: 'var(--p-accent)' }} className="font-semibold hover:underline">
+                                        {settings.phone}
+                                    </a>
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="border-t border-white/10">
+                    <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-6 space-y-4">
+                        <p className="text-sm text-slate-300 bg-white/5 rounded-xl px-4 py-3 border border-white/10 leading-relaxed">
+                            {contents.footer_disclaimer}
+                        </p>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-slate-400">
+                            <p>
+                                © {new Date().getFullYear()} {settings?.pharmacy_name}. All rights reserved.
+                            </p>
+                            {settings?.info_last_updated_at && (
+                                <p>
+                                    Information last updated:{' '}
+                                    {new Date(settings.info_last_updated_at).toLocaleDateString('en-IN', {
+                                        day: '2-digit',
+                                        month: 'short',
+                                        year: 'numeric',
+                                    })}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    );
+}
