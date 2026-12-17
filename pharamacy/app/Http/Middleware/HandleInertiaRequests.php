@@ -57,6 +57,12 @@ class HandleInertiaRequests extends Middleware
                 'color_surface',
                 'color_text',
             ]),
+            'pharmacy_settings' => fn () => PharmacySetting::first([
+                'pharmacy_name',
+                'about',
+                'whatsapp_number',
+                'email',
+            ]),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

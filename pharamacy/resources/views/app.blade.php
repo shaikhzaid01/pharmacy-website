@@ -11,7 +11,7 @@
         <script src="https://js.nicedit.com/nicEdit-latest.js" type="text/javascript"></script>
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @vite(['resources/css/app.css', 'resources/js/app.tsx'])
         @inertiaHead
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900">

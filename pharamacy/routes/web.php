@@ -29,9 +29,14 @@ Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('adm
 Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
-// Protected Pharmacist Admin Panel (/admin)
+// Handle /admin root: redirect guests to login, authenticated admins to dashboard
+Route::get('/admin', function () {
+    return Auth::check() ? redirect()->route('admin.dashboard') : redirect()->route('admin.login');
+});
+
+// Protected Pharmacist Admin Panel (/admin/...)
 Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::post('/toggle-publish', [AdminDashboardController::class, 'togglePublish'])->name('toggle-publish');
 
     Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile');
@@ -69,4 +74,9 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
 
     Route::get('/qr-code', [AdminQrCodeController::class, 'index'])->name('qr-code');
     Route::get('/qr-code/svg', [AdminQrCodeController::class, 'downloadSvg'])->name('qr-code.svg');
+});
+
+// Fallback route - catches all undefined routes and returns 404
+Route::fallback(function () {
+    abort(404);
 });

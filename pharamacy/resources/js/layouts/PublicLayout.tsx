@@ -16,18 +16,39 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
     const { url } = usePage();
     const [menuOpen, setMenuOpen] = useState(false);
 
+    // Default content fallbacks
+    const defaultContents = {
+        nav_home: 'Home',
+        nav_licenses: 'License Details',
+        nav_pharmacists: 'Registered Pharmacists',
+        nav_medicines: 'Medicines',
+        nav_contact: 'Contact',
+        trust_dock_compliance_code: 'FSDA Verified',
+        header_stock_cta: 'Stock Lookup',
+        footer_quick_links_title: 'Quick Links',
+        footer_legal_privacy: 'Privacy Policy',
+        footer_legal_terms: 'Terms & Conditions',
+        footer_license_title: 'License Summary',
+        legal_grievance_title: 'Grievance Officer',
+        footer_contact_title: 'Premises & Hours',
+        footer_disclaimer: 'This is a pharmacy portal for informational purposes only.',
+    };
+
+    const safeContents = { ...defaultContents, ...contents };
+    const safeSettings = settings || {};
+    
     const navLinks = [
-        { label: contents.nav_home || 'Home', href: '/' },
-        { label: contents.nav_licenses || 'License Details', href: '/license-details' },
-        { label: contents.nav_pharmacists || 'Registered Pharmacists', href: '/registered-pharmacists' },
-        { label: contents.nav_medicines || 'Medicines', href: '/medicines' },
-        { label: contents.nav_contact || 'Contact', href: '/contact' },
+        { label: safeContents.nav_home, href: '/' },
+        { label: safeContents.nav_licenses, href: '/license-details' },
+        { label: safeContents.nav_pharmacists, href: '/registered-pharmacists' },
+        { label: safeContents.nav_medicines, href: '/medicines' },
+        { label: safeContents.nav_contact, href: '/contact' },
     ];
 
-    const cssVars = getThemeCssVars(settings);
-    const isEnabled = (key: string) => settings?.section_toggles?.[key] !== false;
+    const cssVars = getThemeCssVars(safeSettings);
+    const isEnabled = (key: string) => safeSettings?.section_toggles?.[key] !== false;
 
-    const initials = (settings?.pharmacy_name || 'PH')
+    const initials = (safeSettings?.pharmacy_name || 'PH')
         .split(' ')
         .slice(0, 2)
         .map((w: string) => w[0])
@@ -43,14 +64,14 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
             }}
             className="min-h-dvh flex flex-col font-sans text-base leading-relaxed antialiased"
         >
-            <Head title={title ? `${title} | ${settings?.pharmacy_name}` : settings?.seo_title || settings?.pharmacy_name}>
-                <meta name="description" content={settings?.seo_description || settings?.about} />
-                {settings?.seo_keywords && <meta name="keywords" content={settings.seo_keywords} />}
+            <Head title={title ? `${title} | ${safeSettings?.pharmacy_name}` : safeSettings?.seo_title || safeSettings?.pharmacy_name}>
+                <meta name="description" content={safeSettings?.seo_description || safeSettings?.about} />
+                {safeSettings?.seo_keywords && <meta name="keywords" content={safeSettings.seo_keywords} />}
                 <meta property="og:type" content="website" />
-                <meta property="og:title" content={title ? `${title} | ${settings?.pharmacy_name}` : settings?.seo_title || settings?.pharmacy_name} />
-                <meta property="og:description" content={settings?.seo_description || settings?.about} />
-                {settings?.logo_path && <meta property="og:image" content={`/storage/${settings.logo_path}`} />}
-                {settings?.favicon_path && <link rel="icon" href={`/storage/${settings.favicon_path}`} />}
+                <meta property="og:title" content={title ? `${title} | ${safeSettings?.pharmacy_name}` : safeSettings?.seo_title || safeSettings?.pharmacy_name} />
+                <meta property="og:description" content={safeSettings?.seo_description || safeSettings?.about} />
+                {safeSettings?.logo_path && <meta property="og:image" content={`/storage/${safeSettings.logo_path}`} />}
+                {safeSettings?.favicon_path && <link rel="icon" href={`/storage/${safeSettings.favicon_path}`} />}
             </Head>
 
             <a
@@ -66,21 +87,21 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="inline-flex items-center gap-1.5 font-medium text-white shrink-0">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>{contents.trust_dock_compliance_code || 'FSDA Verified'}</span>
+                            <span>{safeContents.trust_dock_compliance_code}</span>
                         </span>
-                        {settings?.business_hours && (
+                        {safeSettings?.business_hours && (
                             <span className="hidden md:inline-flex items-center gap-1.5 text-slate-300 truncate">
                                 <span className="text-white/30">|</span>
                                 <Clock className="w-3.5 h-3.5 shrink-0" />
-                                <span className="truncate">{settings.business_hours}</span>
+                                <span className="truncate">{safeSettings.business_hours}</span>
                             </span>
                         )}
                     </div>
                     <div className="flex items-center gap-4 shrink-0">
-                        {settings?.phone && (
-                            <a href={`tel:${settings.phone}`} className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white transition font-medium tabular-nums">
+                        {safeSettings?.phone && (
+                            <a href={`tel:${safeSettings.phone}`} className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white transition font-medium tabular-nums">
                                 <Phone className="w-3 h-3" />
-                                <span>{settings.phone}</span>
+                                <span>{safeSettings.phone}</span>
                             </a>
                         )}
                         <Link href="/license-details" className="hidden sm:inline-flex items-center gap-1 text-slate-300 hover:text-white transition">
@@ -94,10 +115,10 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
             <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/92 border-b border-slate-200/80 shadow-[0_1px_12px_rgba(15,23,42,0.04)] print:hidden">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
                     <Link href="/" className="flex items-center gap-3.5 min-w-0 theme-focus rounded-xl">
-                        {settings?.logo_path ? (
+                        {safeSettings?.logo_path ? (
                             <img
-                                src={`/storage/${settings.logo_path}`}
-                                alt={settings.pharmacy_name}
+                                src={`/storage/${safeSettings.logo_path}`}
+                                alt={safeSettings.pharmacy_name}
                                 className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
                             />
                         ) : (
@@ -113,10 +134,10 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                 style={{ fontFamily: 'var(--font-display)' }}
                                 className="block font-bold text-lg sm:text-xl tracking-tight truncate text-slate-950"
                             >
-                                {settings?.pharmacy_name}
+                                {safeSettings?.pharmacy_name}
                             </span>
                             <span className="hidden sm:block text-xs text-slate-500 truncate">
-                                {settings?.district_state}
+                                {safeSettings?.district_state}
                             </span>
                         </div>
                     </Link>
@@ -154,7 +175,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                             className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.98] transition theme-focus shrink-0"
                         >
                             <Search className="w-4 h-4" />
-                            <span>{contents.header_stock_cta || 'Stock Lookup'}</span>
+                            <span>{safeContents.header_stock_cta}</span>
                         </Link>
 
                         {/* Mobile Hamburger */}
@@ -217,20 +238,20 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                         <div className="flex items-center gap-2.5">
                             <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: 'var(--p-accent)' }} />
                             <span style={{ fontFamily: 'var(--font-display)' }} className="font-bold text-white text-lg">
-                                {settings?.pharmacy_name}
+                                {safeSettings?.pharmacy_name}
                             </span>
                         </div>
-                        <p className="text-[15px] leading-relaxed text-slate-300 max-w-sm">{settings?.about}</p>
-                        {contents.trust_dock_compliance_code && (
+                        <p className="text-[15px] leading-relaxed text-slate-300 max-w-sm">{safeSettings?.about}</p>
+                        {safeContents.trust_dock_compliance_code && (
                             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-mono text-slate-200">
-                                <span>{contents.trust_dock_compliance_code}</span>
+                                <span>{safeContents.trust_dock_compliance_code}</span>
                             </div>
                         )}
                     </div>
 
                     <div className="lg:col-span-2">
                         <h3 className="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-4">
-                            {contents.footer_quick_links_title || 'Quick Links'}
+                            {safeContents.footer_quick_links_title}
                         </h3>
                         <ul className="space-y-2.5 text-[15px]">
                             {navLinks.map((n) => (
@@ -242,12 +263,12 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                             ))}
                             <li>
                                 <Link href="/privacy-policy" className="text-slate-300 hover:text-white transition">
-                                    {contents.footer_legal_privacy || 'Privacy Policy'}
+                                    {safeContents.footer_legal_privacy}
                                 </Link>
                             </li>
                             <li>
                                 <Link href="/terms" className="text-slate-300 hover:text-white transition">
-                                    {contents.footer_legal_terms || 'Terms & Conditions'}
+                                    {safeContents.footer_legal_terms}
                                 </Link>
                             </li>
                         </ul>
@@ -255,7 +276,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
 
                     <div className="lg:col-span-3">
                         <h3 className="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-4">
-                            {contents.footer_license_title || 'License Summary'}
+                            {safeContents.footer_license_title}
                         </h3>
                         {primaryLicense ? (
                             <div className="text-[15px] space-y-2 text-slate-300">
@@ -273,32 +294,32 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                         ) : (
                             <p className="text-[15px] text-slate-400">License details updating.</p>
                         )}
-                        {isEnabled('footer_grievance') && settings?.grievance_officer_name && (
+                        {isEnabled('footer_grievance') && safeSettings?.grievance_officer_name && (
                             <div className="mt-5 pt-4 border-t border-white/10 text-sm text-slate-300 space-y-1">
                                 <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                                    {contents.legal_grievance_title || 'Grievance Officer'}
+                                    {safeContents.legal_grievance_title}
                                 </p>
-                                <p className="text-white font-medium">{settings.grievance_officer_name}</p>
-                                {settings.grievance_officer_phone && <p>{settings.grievance_officer_phone}</p>}
+                                <p className="text-white font-medium">{safeSettings.grievance_officer_name}</p>
+                                {safeSettings.grievance_officer_phone && <p>{safeSettings.grievance_officer_phone}</p>}
                             </div>
                         )}
                     </div>
 
                     <div className="lg:col-span-3">
                         <h3 className="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-4">
-                            {contents.footer_contact_title || 'Premises & Hours'}
+                            {safeContents.footer_contact_title}
                         </h3>
                         <div className="text-[15px] space-y-1.5 text-slate-300">
-                            <p>{settings?.address_line_1}</p>
-                            {settings?.address_line_2 && <p>{settings.address_line_2}</p>}
+                            <p>{safeSettings?.address_line_1}</p>
+                            {safeSettings?.address_line_2 && <p>{safeSettings.address_line_2}</p>}
                             <p>
-                                {settings?.district_state} - {settings?.pin_code}
+                                {safeSettings?.district_state} - {safeSettings?.pin_code}
                             </p>
-                            <p className="pt-2 text-white font-medium">{settings?.business_hours}</p>
-                            {settings?.phone && (
+                            <p className="pt-2 text-white font-medium">{safeSettings?.business_hours}</p>
+                            {safeSettings?.phone && (
                                 <p className="pt-1">
-                                    <a href={`tel:${settings.phone}`} style={{ color: 'var(--p-accent)' }} className="font-semibold hover:underline">
-                                        {settings.phone}
+                                    <a href={`tel:${safeSettings.phone}`} style={{ color: 'var(--p-accent)' }} className="font-semibold hover:underline">
+                                        {safeSettings.phone}
                                     </a>
                                 </p>
                             )}
@@ -309,16 +330,16 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                 <div className="border-t border-white/10">
                     <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-6 space-y-4">
                         <p className="text-sm text-slate-300 bg-white/5 rounded-xl px-4 py-3 border border-white/10 leading-relaxed">
-                            {contents.footer_disclaimer}
+                            {safeContents.footer_disclaimer}
                         </p>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-slate-400">
                             <p>
-                                © {new Date().getFullYear()} {settings?.pharmacy_name}. All rights reserved.
+                                © {new Date().getFullYear()} {safeSettings?.pharmacy_name}. All rights reserved.
                             </p>
-                            {settings?.info_last_updated_at && (
+                            {safeSettings?.info_last_updated_at && (
                                 <p>
                                     Information last updated:{' '}
-                                    {new Date(settings.info_last_updated_at).toLocaleDateString('en-IN', {
+                                    {new Date(safeSettings.info_last_updated_at).toLocaleDateString('en-IN', {
                                         day: '2-digit',
                                         month: 'short',
                                         year: 'numeric',

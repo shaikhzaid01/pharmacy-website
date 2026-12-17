@@ -3,11 +3,16 @@
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetTeamUrlDefaults;
+use App\Models\PharmacySetting;
+use App\Models\SiteContent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,9 +29,121 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             SetTeamUrlDefaults::class,
         ]);
+
+        $middleware->redirectGuestsTo(fn () => route('admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
-    })->create();
+
+        // Helper to get theme data for error pages
+        $getThemeData = function () {
+            $theme = PharmacySetting::first([
+                'pharmacy_name',
+                'logo_path',
+                'favicon_path',
+                'theme_preset',
+                'color_primary',
+                'color_secondary',
+                'color_accent',
+                'color_background',
+                'color_surface',
+                'color_text',
+            ]);
+            
+            $settings = PharmacySetting::first([
+                'pharmacy_name',
+                'about',
+                'whatsapp_number',
+                'email',
+            ]);
+            
+            // Merge theme colors into settings for PublicLayout compatibility
+            $mergedSettings = $settings ? array_merge($settings->toArray(), [
+                'color_primary' => $theme?->color_primary,
+                'color_secondary' => $theme?->color_secondary,
+                'color_accent' => $theme?->color_accent,
+                'color_background' => $theme?->color_background,
+                'color_surface' => $theme?->color_surface,
+                'color_text' => $theme?->color_text,
+            ]) : [
+                'color_primary' => $theme?->color_primary ?? '#0F766E',
+                'color_secondary' => $theme?->color_secondary ?? '#0B1324',
+                'color_accent' => $theme?->color_accent ?? '#0D9488',
+                'color_background' => $theme?->color_background ?? '#F7FAF9',
+                'color_surface' => $theme?->color_surface ?? '#FFFFFF',
+                'color_text' => $theme?->color_text ?? '#0B1324',
+            ];
+            
+            $contents = SiteContent::pluck('value', 'key')->toArray();
+            
+            return [
+                'pharmacyTheme' => $theme,
+                'settings' => (object) $mergedSettings,
+                'contents' => $contents,
+            ];
+        };
+
+        // Custom error pages for Inertia
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) use ($getThemeData) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'Not Found'], 404);
+            }
+            $themeData = $getThemeData();
+            return Inertia::render('Errors/NotFound', [
+                'status' => 404,
+                ...$themeData,
+            ])->toResponse($request)->setStatusCode(404);
+        });
+
+        $exceptions->render(function (HttpException $e, Request $request) use ($getThemeData) {
+            $statusCode = $e->getStatusCode();
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => $e->getMessage()], $statusCode);
+            }
+            
+            $message = $e->getMessage();
+            $themeData = $getThemeData();
+            
+            if ($statusCode === 500 || $statusCode >= 500) {
+                return Inertia::render('Errors/ServerError', [
+                    'status' => $statusCode,
+                    'exception' => app()->environment('local') ? $message : null,
+                    ...$themeData,
+                ])->toResponse($request)->setStatusCode($statusCode);
+            }
+            
+            return Inertia::render('Errors/ErrorPage', [
+                'status' => $statusCode,
+                'message' => $message,
+                ...$themeData,
+            ])->toResponse($request)->setStatusCode($statusCode);
+        });
+
+        $exceptions->render(function (Throwable $e, Request $request) use ($getThemeData) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Internal Server Error',
+                    'exception' => app()->environment('local') ? $e->getMessage() : null,
+                ], 500);
+            }
+            
+            $themeData = $getThemeData();
+            
+            if (app()->environment('local')) {
+                return Inertia::render('Errors/ServerError', [
+                    'status' => 500,
+                    'exception' => $e->getMessage(),
+                    ...$themeData,
+                ])->toResponse($request)->setStatusCode(500);
+            }
+            
+            return Inertia::render('Errors/ServerError', [
+                'status' => 500,
+                'exception' => null,
+                ...$themeData,
+            ])->toResponse($request)->setStatusCode(500);
+        });
+    })
+    ->create();
