@@ -14,8 +14,7 @@ void createInertiaApp({
     title: (title) => title ? `${title} - ${appName}` : appName,
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
-        const root = createRoot(el);
-        root.render(
+        const app = (
             <MotionConfig reducedMotion="user">
                 <TooltipProvider delayDuration={0}>
                     <NavigationLoader />
@@ -24,6 +23,11 @@ void createInertiaApp({
                 </TooltipProvider>
             </MotionConfig>
         );
+
+        if (!el) return;
+
+        const root = createRoot(el);
+        root.render(app);
     },
     progress: {
         color: '#0F766E',
@@ -31,4 +35,6 @@ void createInertiaApp({
 });
 
 // This will set light / dark mode on load...
-initializeTheme();
+if (typeof window !== 'undefined') {
+    initializeTheme();
+}

@@ -62,9 +62,9 @@ class PublicPharmacyController extends Controller
             $primaryLicense = License::where('is_active', true)->orderByDesc('is_primary')->first();
 
             return [
-                'settings' => $settings,
+                'settings' => $settings?->toArray(),
                 'contents' => SiteContent::map(),
-                'primaryLicense' => $primaryLicense,
+                'primaryLicense' => $primaryLicense?->toArray(),
             ];
         });
     }
@@ -72,7 +72,7 @@ class PublicPharmacyController extends Controller
     public function home(): Response
     {
         $shared = $this->sharedProps();
-        if (! $shared['settings']?->is_published) {
+        if (! ($shared['settings']['is_published'] ?? false)) {
             return Inertia::render('Public/Unpublished', $shared);
         }
 
@@ -91,7 +91,7 @@ class PublicPharmacyController extends Controller
     public function licenses(): Response
     {
         $shared = $this->sharedProps();
-        if (! $shared['settings']?->is_published) {
+        if (! ($shared['settings']['is_published'] ?? false)) {
             return Inertia::render('Public/Unpublished', $shared);
         }
 
@@ -104,7 +104,7 @@ class PublicPharmacyController extends Controller
     public function pharmacists(): Response
     {
         $shared = $this->sharedProps();
-        if (! $shared['settings']?->is_published) {
+        if (! ($shared['settings']['is_published'] ?? false)) {
             return Inertia::render('Public/Unpublished', $shared);
         }
 
@@ -116,7 +116,7 @@ class PublicPharmacyController extends Controller
     public function medicines(Request $request): Response
     {
         $shared = $this->sharedProps();
-        if (! $shared['settings']?->is_published) {
+        if (! ($shared['settings']['is_published'] ?? false)) {
             return Inertia::render('Public/Unpublished', $shared);
         }
 
@@ -178,7 +178,7 @@ class PublicPharmacyController extends Controller
     public function contact(): Response
     {
         $shared = $this->sharedProps();
-        if (! $shared['settings']?->is_published) {
+        if (! ($shared['settings']['is_published'] ?? false)) {
             return Inertia::render('Public/Unpublished', $shared);
         }
 

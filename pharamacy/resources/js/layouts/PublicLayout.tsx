@@ -114,36 +114,38 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
             {/* Sticky Frosted Header */}
             <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/92 border-b border-slate-200/80 shadow-[0_1px_12px_rgba(15,23,42,0.04)] print:hidden">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
-                    <Link href="/" className="flex items-center gap-3.5 min-w-0 theme-focus rounded-xl">
+                    <Link href="/" className="flex items-center gap-3 min-w-0 theme-focus rounded-xl shrink-0">
                         {safeSettings?.logo_path ? (
                             <img
                                 src={`/storage/${safeSettings.logo_path}`}
                                 alt={safeSettings.pharmacy_name}
-                                className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
+                                className="h-11 sm:h-12 w-auto max-w-[220px] object-contain"
                             />
                         ) : (
-                            <div
-                                style={{ backgroundColor: 'var(--p-primary)' }}
-                                className="w-11 h-11 rounded-xl text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs"
-                            >
-                                {initials}
-                            </div>
+                            <>
+                                <div
+                                    style={{ backgroundColor: 'var(--p-primary)' }}
+                                    className="w-11 h-11 rounded-xl text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs"
+                                >
+                                    {initials}
+                                </div>
+                                <div className="min-w-0">
+                                    <span
+                                        style={{ fontFamily: 'var(--font-display)' }}
+                                        className="block font-bold text-lg sm:text-xl tracking-tight truncate text-slate-950"
+                                    >
+                                        {safeSettings?.pharmacy_name}
+                                    </span>
+                                    <span className="hidden sm:block text-xs text-slate-500 truncate">
+                                        {safeSettings?.district_state}
+                                    </span>
+                                </div>
+                            </>
                         )}
-                        <div className="min-w-0">
-                            <span
-                                style={{ fontFamily: 'var(--font-display)' }}
-                                className="block font-bold text-lg sm:text-xl tracking-tight truncate text-slate-950"
-                            >
-                                {safeSettings?.pharmacy_name}
-                            </span>
-                            <span className="hidden sm:block text-xs text-slate-500 truncate">
-                                {safeSettings?.district_state}
-                            </span>
-                        </div>
                     </Link>
 
                     {/* Desktop Nav */}
-                    <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
+                    <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 xl:gap-2">
                         {navLinks.map((item) => {
                             const active = url === item.href || (item.href !== '/' && url.startsWith(item.href));
                             return (
@@ -151,18 +153,22 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                     key={item.href}
                                     href={item.href}
                                     aria-current={active ? 'page' : undefined}
-                                    className={`relative px-4 py-2 min-h-[40px] inline-flex items-center rounded-xl text-[14px] transition-colors theme-focus z-10 ${
-                                        active ? 'font-semibold text-slate-950' : 'font-medium text-slate-600 hover:text-slate-950'
+                                    style={active ? { color: 'var(--p-primary)' } : undefined}
+                                    className={`relative px-3.5 py-2 min-h-[42px] inline-flex items-center rounded-lg text-[14.5px] transition-colors theme-focus ${
+                                        active
+                                            ? 'font-semibold'
+                                            : 'font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100/70'
                                     }`}
                                 >
+                                    {item.label}
                                     {active && (
                                         <motion.span
                                             layoutId="public-nav-active"
                                             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                                            className="absolute inset-0 rounded-xl bg-white shadow-xs border border-slate-200/80 -z-10"
+                                            style={{ backgroundColor: 'var(--p-primary)' }}
+                                            className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 rounded-full"
                                         />
                                     )}
-                                    {item.label}
                                 </Link>
                             );
                         })}
