@@ -64,21 +64,21 @@ export default function AdminLicenses({ licenses }: { licenses: any[] }) {
                     {editingId ? 'Edit License' : 'Add New License'}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <input type="text" placeholder="License Title *" value={data.title} onChange={(e) => setData('title', e.target.value)} className="h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                    <input type="text" placeholder="License Title *" value={data.title} onChange={(e) => setData('title', e.target.value)} className="h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                     <CustomSelect value={data.license_type} options={LICENSE_TYPES} onChange={(val) => setData('license_type', val)} />
-                    <input type="text" placeholder="License Number *" value={data.license_number} onChange={(e) => setData('license_number', e.target.value)} className="h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
-                    <input type="text" placeholder="Holder Name *" value={data.holder_name} onChange={(e) => setData('holder_name', e.target.value)} className="h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
-                    <input type="text" placeholder="Issuing Authority *" value={data.issuing_authority} onChange={(e) => setData('issuing_authority', e.target.value)} className="h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] md:col-span-2" required />
+                    <input type="text" placeholder="License Number *" value={data.license_number} onChange={(e) => setData('license_number', e.target.value)} className="h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
+                    <input type="text" placeholder="Holder Name *" value={data.holder_name} onChange={(e) => setData('holder_name', e.target.value)} className="h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
+                    <input type="text" placeholder="Issuing Authority *" value={data.issuing_authority} onChange={(e) => setData('issuing_authority', e.target.value)} className="h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] md:col-span-2" required />
                     <div>
                         <label className="block text-sm text-slate-600 mb-1">Issue Date *</label>
-                        <input type="date" value={data.issue_date} onChange={(e) => setData('issue_date', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                        <input type="date" value={data.issue_date} onChange={(e) => setData('issue_date', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                     </div>
                     <div>
                         <label className="block text-sm text-slate-600 mb-1">Expiry Date *</label>
-                        <input type="date" value={data.expiry_date} onChange={(e) => setData('expiry_date', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                        <input type="date" value={data.expiry_date} onChange={(e) => setData('expiry_date', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                     </div>
                     <label className="flex items-center gap-2.5 text-[15px] text-slate-800 pt-6 cursor-pointer">
-                        <input type="checkbox" checked={data.is_primary} onChange={(e) => setData('is_primary', e.target.checked)} className="w-4 h-4 rounded border-slate-300" />
+                        <input type="checkbox" checked={data.is_primary} onChange={(e) => setData('is_primary', e.target.checked)} className="w-4 h-4 rounded border-slate-200/90" />
                         Primary License
                     </label>
                 </div>
@@ -87,7 +87,7 @@ export default function AdminLicenses({ licenses }: { licenses: any[] }) {
                         {editingId ? 'Update License' : 'Add License'}
                     </button>
                     {editingId && (
-                        <button type="button" onClick={() => { setEditingId(null); reset(); }} className="h-11 px-5 rounded-xl border border-slate-300 text-[15px]">
+                        <button type="button" onClick={() => { setEditingId(null); reset(); }} className="h-11 px-5 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all text-[15px]">
                             Cancel
                         </button>
                     )}

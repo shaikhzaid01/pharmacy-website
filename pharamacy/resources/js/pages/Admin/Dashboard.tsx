@@ -122,7 +122,7 @@ export default function AdminDashboard({
 
             {/* Quick Links */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <Link href="/admin/medicines" className="bg-white rounded-3xl border border-slate-200 p-6 hover:border-slate-300 transition shadow-xs flex items-start justify-between gap-3">
+                <Link href="/admin/medicines" className="bg-white rounded-3xl border border-slate-200 p-6 hover:border-slate-200/90 transition shadow-xs flex items-start justify-between gap-3">
                     <div>
                         <Pill className="w-5 h-5 mb-3" style={{ color: 'var(--p-primary)' }} />
                         <p className="font-semibold text-slate-950 text-base">Update Medicine Stock</p>
@@ -130,7 +130,7 @@ export default function AdminDashboard({
                     </div>
                     <ArrowUpRight className="w-4 h-4 text-slate-400 shrink-0" />
                 </Link>
-                <Link href="/admin/appearance" className="bg-white rounded-3xl border border-slate-200 p-6 hover:border-slate-300 transition shadow-xs flex items-start justify-between gap-3">
+                <Link href="/admin/appearance" className="bg-white rounded-3xl border border-slate-200 p-6 hover:border-slate-200/90 transition shadow-xs flex items-start justify-between gap-3">
                     <div>
                         <Palette className="w-5 h-5 mb-3" style={{ color: 'var(--p-primary)' }} />
                         <p className="font-semibold text-slate-950 text-base">Theme & Page-by-Page CMS</p>
@@ -138,7 +138,7 @@ export default function AdminDashboard({
                     </div>
                     <ArrowUpRight className="w-4 h-4 text-slate-400 shrink-0" />
                 </Link>
-                <Link href="/admin/qr-code" className="bg-white rounded-3xl border border-slate-200 p-6 hover:border-slate-300 transition shadow-xs flex items-start justify-between gap-3">
+                <Link href="/admin/qr-code" className="bg-white rounded-3xl border border-slate-200 p-6 hover:border-slate-200/90 transition shadow-xs flex items-start justify-between gap-3">
                     <div>
                         <QrCode className="w-5 h-5 mb-3" style={{ color: 'var(--p-primary)' }} />
                         <p className="font-semibold text-slate-950 text-base">Download QR Code</p>

@@ -30,6 +30,19 @@ export default defineConfig({
                 app: 'resources/js/app.tsx',
                 css: 'resources/css/app.css',
             },
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
+                        return 'vendor-react';
+                    }
+                    if (id.includes('node_modules/@inertiajs/')) {
+                        return 'vendor-inertia';
+                    }
+                    if (id.includes('node_modules/framer-motion/')) {
+                        return 'vendor-motion';
+                    }
+                },
+            },
         },
     },
     server: {

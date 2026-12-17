@@ -54,7 +54,7 @@ export default function AdminQrCode({ settings, targetUrl, qrSvg }: { settings: 
                         </button>
                         <a
                             href="/admin/qr-code/svg"
-                            className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-[15px] font-semibold"
+                            className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all hover:bg-slate-50 text-slate-800 text-[15px] font-semibold"
                         >
                             <Download className="w-4 h-4" />
                             Download SVG

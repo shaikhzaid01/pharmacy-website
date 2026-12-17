@@ -16,6 +16,24 @@ declare global {
     }
 }
 
+let nicEditPromise: Promise<void> | null = null;
+
+function loadNicEdit(): Promise<void> {
+    if (window.nicEditor) return Promise.resolve();
+    if (nicEditPromise) return nicEditPromise;
+
+    nicEditPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://js.nicedit.com/nicEdit-latest.js';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Failed to load NicEdit'));
+        document.head.appendChild(script);
+    });
+
+    return nicEditPromise;
+}
+
 export default function NicEditor({ value, onChange, rows = 4, placeholder }: NicEditorProps) {
     const id = useId().replace(/:/g, '_');
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -23,39 +41,53 @@ export default function NicEditor({ value, onChange, rows = 4, placeholder }: Ni
     onChangeRef.current = onChange;
 
     useEffect(() => {
-        const el = textareaRef.current;
-        if (!el || !window.nicEditor) return;
+        let cancelled = false;
+        let cleanup: (() => void) | undefined;
 
-        let instance: any;
-        try {
-            const editor = new window.nicEditor({
-                buttonList: ['bold', 'italic', 'underline', 'ul', 'ol', 'link', 'unlink', 'removeformat'],
+        void loadNicEdit()
+            .then(() => {
+                if (cancelled) return;
+                const el = textareaRef.current;
+                if (!el || !window.nicEditor) return;
+
+                try {
+                    const editor = new window.nicEditor({
+                        buttonList: ['bold', 'italic', 'underline', 'ul', 'ol', 'link', 'unlink', 'removeformat'],
+                    });
+                    editor.panelInstance(id);
+                    const instance = window.nicEditors?.findEditor(id);
+
+                    const syncValue = () => {
+                        if (instance) {
+                            onChangeRef.current(instance.getContent());
+                        }
+                    };
+
+                    const editableEl = instance?.elm;
+                    if (editableEl) {
+                        editableEl.addEventListener('input', syncValue);
+                        editableEl.addEventListener('blur', syncValue);
+                    }
+
+                    cleanup = () => {
+                        if (editableEl) {
+                            editableEl.removeEventListener('input', syncValue);
+                            editableEl.removeEventListener('blur', syncValue);
+                        }
+                        editor.removeInstance(id);
+                    };
+                } catch {
+                    // Fallback to plain textarea if NicEdit fails to initialize
+                }
+            })
+            .catch(() => {
+                // Fallback to plain textarea if script fails to load
             });
-            editor.panelInstance(id);
-            instance = window.nicEditors?.findEditor(id);
 
-            const syncValue = () => {
-                if (instance) {
-                    onChangeRef.current(instance.getContent());
-                }
-            };
-
-            const editableEl = instance?.elm;
-            if (editableEl) {
-                editableEl.addEventListener('input', syncValue);
-                editableEl.addEventListener('blur', syncValue);
-            }
-
-            return () => {
-                if (editableEl) {
-                    editableEl.removeEventListener('input', syncValue);
-                    editableEl.removeEventListener('blur', syncValue);
-                }
-                editor.removeInstance(id);
-            };
-        } catch {
-            // Fallback to plain textarea if NicEdit fails to initialize
-        }
+        return () => {
+            cancelled = true;
+            cleanup?.();
+        };
     }, [id]);
 
     return (

@@ -247,7 +247,7 @@ export default function AdminInquiries({ inquiries, filters, counts }: Inquiries
                         placeholder="Add follow-up notes, stock check remarks, or callback status..."
                         value={detailForm.data.admin_notes}
                         onChange={(e) => detailForm.setData('admin_notes', e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-[15px] theme-ring transition"
+                        className="w-full rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 py-2.5 text-[15px] theme-ring transition"
                     />
                 </div>
             </div>
@@ -327,7 +327,7 @@ export default function AdminInquiries({ inquiries, filters, counts }: Inquiries
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search by patient name, phone, email, subject, or medicine..."
-                        className="w-full h-11 rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[15px] theme-ring transition"
+                        className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all bg-white pl-10 pr-3.5 text-[15px] theme-ring transition"
                     />
                 </div>
                 <CustomSelect

@@ -15,6 +15,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -37,31 +38,35 @@ class PublicPharmacyController extends Controller
 
     private function generateQrSvg(string $url, int $size = 160): string
     {
-        $renderer = new ImageRenderer(
-            new RendererStyle($size, 1),
-            new SvgImageBackEnd()
-        );
+        return Cache::remember("qr_svg_{$size}_" . md5($url), now()->addHours(24), function () use ($url, $size): string {
+            $renderer = new ImageRenderer(
+                new RendererStyle($size, 1),
+                new SvgImageBackEnd()
+            );
 
-        return (new Writer($renderer))->writeString($url);
+            return (new Writer($renderer))->writeString($url);
+        });
     }
 
     private function sharedProps(): array
     {
-        $settings = PharmacySetting::first();
-        if ($settings) {
-            $settings->section_toggles = array_merge(
-                self::DEFAULT_SECTION_TOGGLES,
-                $settings->section_toggles ?? []
-            );
-        }
+        return Cache::remember('public_shared_props', now()->addMinutes(5), function (): array {
+            $settings = PharmacySetting::first();
+            if ($settings) {
+                $settings->section_toggles = array_merge(
+                    self::DEFAULT_SECTION_TOGGLES,
+                    $settings->section_toggles ?? []
+                );
+            }
 
-        $primaryLicense = License::where('is_active', true)->orderByDesc('is_primary')->first();
+            $primaryLicense = License::where('is_active', true)->orderByDesc('is_primary')->first();
 
-        return [
-            'settings' => $settings,
-            'contents' => SiteContent::map(),
-            'primaryLicense' => $primaryLicense,
-        ];
+            return [
+                'settings' => $settings,
+                'contents' => SiteContent::map(),
+                'primaryLicense' => $primaryLicense,
+            ];
+        });
     }
 
     public function home(): Response

@@ -158,7 +158,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder="smtp.gmail.com"
                                     value={form.data.host}
                                     onChange={(e) => form.setData('host', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                                 />
                                 {form.errors.host && <p className="text-xs text-red-600 mt-1">{form.errors.host}</p>}
                             </div>
@@ -170,7 +170,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder="587"
                                     value={form.data.port}
                                     onChange={(e) => form.setData('port', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] tabular-nums theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] tabular-nums theme-ring transition"
                                 />
                                 {form.errors.port && <p className="text-xs text-red-600 mt-1">{form.errors.port}</p>}
                             </div>
@@ -192,7 +192,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder="alerts@yourpharmacy.com"
                                     value={form.data.username}
                                     onChange={(e) => form.setData('username', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                                 />
                                 {form.errors.username && <p className="text-xs text-red-600 mt-1">{form.errors.username}</p>}
                             </div>
@@ -210,7 +210,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder={hasPassword ? '••••••••' : 'Enter SMTP password'}
                                     value={form.data.password}
                                     onChange={(e) => form.setData('password', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                                 />
                                 {form.errors.password && <p className="text-xs text-red-600 mt-1">{form.errors.password}</p>}
                             </div>
@@ -232,7 +232,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder="noreply@yourpharmacy.com"
                                     value={form.data.from_address}
                                     onChange={(e) => form.setData('from_address', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                                 />
                                 {form.errors.from_address && <p className="text-xs text-red-600 mt-1">{form.errors.from_address}</p>}
                             </div>
@@ -244,7 +244,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder="CarePlus Pharmacy"
                                     value={form.data.from_name}
                                     onChange={(e) => form.setData('from_name', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                                 />
                                 {form.errors.from_name && <p className="text-xs text-red-600 mt-1">{form.errors.from_name}</p>}
                             </div>
@@ -256,7 +256,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder="pharmacist@yourpharmacy.com"
                                     value={form.data.reply_to}
                                     onChange={(e) => form.setData('reply_to', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                                 />
                                 {form.errors.reply_to && <p className="text-xs text-red-600 mt-1">{form.errors.reply_to}</p>}
                             </div>
@@ -268,7 +268,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder="owner@yourpharmacy.com"
                                     value={form.data.notify_email}
                                     onChange={(e) => form.setData('notify_email', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                                 />
                                 {form.errors.notify_email && <p className="text-xs text-red-600 mt-1">{form.errors.notify_email}</p>}
                             </div>
@@ -316,7 +316,7 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                             placeholder="you@example.com"
                             value={testForm.data.test_email}
                             onChange={(e) => testForm.setData('test_email', e.target.value)}
-                            className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition"
+                            className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
                         />
                         {testForm.errors.test_email && <p className="text-xs text-red-600 mt-1">{testForm.errors.test_email}</p>}
                     </div>

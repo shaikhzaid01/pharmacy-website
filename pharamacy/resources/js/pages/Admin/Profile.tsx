@@ -81,7 +81,7 @@ export default function AdminProfile({ settings }: { settings: any }) {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Pharmacy Name *</label>
-                                <input type="text" value={data.pharmacy_name} onChange={(e) => setData('pharmacy_name', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                                <input type="text" value={data.pharmacy_name} onChange={(e) => setData('pharmacy_name', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                                 {errors.pharmacy_name && <p className="text-xs text-red-600 mt-1">{errors.pharmacy_name}</p>}
                             </div>
                             <div>
@@ -99,45 +99,45 @@ export default function AdminProfile({ settings }: { settings: any }) {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Address Line 1 *</label>
-                                <input type="text" value={data.address_line_1} onChange={(e) => setData('address_line_1', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                                <input type="text" value={data.address_line_1} onChange={(e) => setData('address_line_1', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Address Line 2 / Khasra</label>
-                                <input type="text" value={data.address_line_2} onChange={(e) => setData('address_line_2', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" />
+                                <input type="text" value={data.address_line_2} onChange={(e) => setData('address_line_2', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">District & State *</label>
-                                <input type="text" value={data.district_state} onChange={(e) => setData('district_state', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                                <input type="text" value={data.district_state} onChange={(e) => setData('district_state', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">PIN Code *</label>
-                                <input type="text" value={data.pin_code} onChange={(e) => setData('pin_code', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                                <input type="text" value={data.pin_code} onChange={(e) => setData('pin_code', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                                 {errors.pin_code && <p className="text-xs text-red-600 mt-1">{errors.pin_code}</p>}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Business Hours *</label>
-                                <input type="text" value={data.business_hours} onChange={(e) => setData('business_hours', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" required />
+                                <input type="text" value={data.business_hours} onChange={(e) => setData('business_hours', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" required />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone *</label>
-                                <input type="text" value={data.phone} onChange={(e) => setData('phone', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition" required />
+                                <input type="text" value={data.phone} onChange={(e) => setData('phone', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition" required />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">WhatsApp Number</label>
-                                <input type="text" placeholder="+91 98765 43210" value={data.whatsapp_number} onChange={(e) => setData('whatsapp_number', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition" />
+                                <input type="text" placeholder="+91 98765 43210" value={data.whatsapp_number} onChange={(e) => setData('whatsapp_number', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition" />
                                 {errors.whatsapp_number && <p className="text-xs text-red-600 mt-1">{errors.whatsapp_number}</p>}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
-                                <input type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition" />
+                                <input type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Google Map URL</label>
-                                <input type="url" value={data.map_url} onChange={(e) => setData('map_url', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition" />
+                                <input type="url" value={data.map_url} onChange={(e) => setData('map_url', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition" />
                             </div>
                             <div className="md:col-span-2">
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Emergency / After-Hours Notice</label>
-                                <input type="text" placeholder="e.g. 24x7 emergency dispensing available on call after 10 PM" value={data.emergency_notice} onChange={(e) => setData('emergency_notice', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px] theme-ring transition" />
+                                <input type="text" placeholder="e.g. 24x7 emergency dispensing available on call after 10 PM" value={data.emergency_notice} onChange={(e) => setData('emergency_notice', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition" />
                                 {errors.emergency_notice && <p className="text-xs text-red-600 mt-1">{errors.emergency_notice}</p>}
                             </div>
                         </div>
@@ -148,7 +148,7 @@ export default function AdminProfile({ settings }: { settings: any }) {
                                 checked={data.cold_chain_certified}
                                 onChange={(e) => setData('cold_chain_certified', e.target.checked)}
                                 style={{ accentColor: 'var(--p-primary)' }}
-                                className="w-4 h-4 rounded border-slate-300 shrink-0"
+                                className="w-4 h-4 rounded border-slate-200/90 shrink-0"
                             />
                             <span>Cold-Chain Storage Certified (2°C–8°C insulin &amp; biologics refrigeration)</span>
                         </label>
@@ -163,7 +163,7 @@ export default function AdminProfile({ settings }: { settings: any }) {
                                 type="checkbox"
                                 checked={data.show_purchase_rate}
                                 onChange={(e) => setData('show_purchase_rate', e.target.checked)}
-                                className="w-4 h-4 rounded border-slate-300"
+                                className="w-4 h-4 rounded border-slate-200/90"
                             />
                             Show Purchase Rate (PTR) on Public Medicines Page
                         </label>
@@ -185,10 +185,10 @@ export default function AdminProfile({ settings }: { settings: any }) {
                     <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs">
                         <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-lg font-bold text-slate-950">Legal & Grievance Officer</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <input type="text" placeholder="Grievance Officer Name" value={data.grievance_officer_name} onChange={(e) => setData('grievance_officer_name', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" />
-                            <input type="email" placeholder="Grievance Officer Email" value={data.grievance_officer_email} onChange={(e) => setData('grievance_officer_email', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" />
-                            <input type="text" placeholder="Grievance Officer Phone" value={data.grievance_officer_phone} onChange={(e) => setData('grievance_officer_phone', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" />
-                            <input type="text" placeholder="Grievance Officer Address" value={data.grievance_officer_address} onChange={(e) => setData('grievance_officer_address', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" />
+                            <input type="text" placeholder="Grievance Officer Name" value={data.grievance_officer_name} onChange={(e) => setData('grievance_officer_name', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" />
+                            <input type="email" placeholder="Grievance Officer Email" value={data.grievance_officer_email} onChange={(e) => setData('grievance_officer_email', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" />
+                            <input type="text" placeholder="Grievance Officer Phone" value={data.grievance_officer_phone} onChange={(e) => setData('grievance_officer_phone', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" />
+                            <input type="text" placeholder="Grievance Officer Address" value={data.grievance_officer_address} onChange={(e) => setData('grievance_officer_address', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" />
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1.5">Privacy Policy</label>
@@ -206,15 +206,15 @@ export default function AdminProfile({ settings }: { settings: any }) {
                         <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-lg font-bold text-slate-950">Google Search (SEO)</h2>
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1.5">Page Title</label>
-                            <input type="text" value={data.seo_title} onChange={(e) => setData('seo_title', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" />
+                            <input type="text" value={data.seo_title} onChange={(e) => setData('seo_title', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" />
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1.5">Search Description</label>
-                            <textarea rows={3} value={data.seo_description} onChange={(e) => setData('seo_description', e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-[15px]" />
+                            <textarea rows={3} value={data.seo_description} onChange={(e) => setData('seo_description', e.target.value)} className="w-full rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 py-2.5 text-[15px]" />
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1.5">Keywords</label>
-                            <input type="text" value={data.seo_keywords} onChange={(e) => setData('seo_keywords', e.target.value)} className="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-[15px]" />
+                            <input type="text" value={data.seo_keywords} onChange={(e) => setData('seo_keywords', e.target.value)} className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px]" />
                         </div>
                     </div>
                 )}

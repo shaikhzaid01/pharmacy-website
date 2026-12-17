@@ -230,7 +230,7 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                                             : undefined
                                     }
                                     className={`p-5 rounded-2xl border text-left transition flex flex-col justify-between gap-4 ${
-                                        selected ? '' : 'border-slate-200 hover:border-slate-300 bg-white'
+                                        selected ? '' : 'border-slate-200 hover:border-slate-200/90 bg-white'
                                     }`}
                                 >
                                     <div className="space-y-1.5">
@@ -307,7 +307,7 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                                                         [field]: e.target.value,
                                                     });
                                                 }}
-                                                className="w-10 h-10 rounded-xl border border-slate-300 cursor-pointer shrink-0 bg-white p-0.5"
+                                                className="w-10 h-10 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all cursor-pointer shrink-0 bg-white p-0.5"
                                             />
                                             <input
                                                 type="text"
@@ -319,7 +319,7 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                                                         [field]: e.target.value,
                                                     });
                                                 }}
-                                                className="w-full h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm font-mono uppercase theme-ring"
+                                                className="w-full h-10 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all bg-white px-3 text-sm font-mono uppercase theme-ring"
                                             />
                                         </div>
                                     </div>
@@ -418,7 +418,7 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                                                     next[item.index] = { ...next[item.index], value: e.target.value };
                                                     contentForm.setData('contents', next);
                                                 }}
-                                                className="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-[15px] theme-ring transition"
+                                                className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all bg-white px-3.5 text-[15px] theme-ring transition"
                                             />
                                         )}
                                     </div>
