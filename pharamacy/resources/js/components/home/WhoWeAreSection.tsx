@@ -79,7 +79,7 @@ export default function WhoWeAreSection({
         <section
             className="relative overflow-hidden py-10 sm:py-12"
             style={{
-                background: 'linear-gradient(180deg, #ffffff 0%, #f6fbfa 100%)',
+                background: 'linear-gradient(180deg, #ffffff 0%, var(--p-bg) 100%)',
             }}
         >
             {/* Subtle faint grid accent on right edge */}
@@ -120,7 +120,7 @@ export default function WhoWeAreSection({
 
                             {/* Floating Top-Right Cold-Chain Pill */}
                             <div className="hidden sm:flex items-center gap-2.5 absolute top-4 right-4 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/75 px-3.5 py-2.5 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18)]">
-                                <div className="w-8 h-8 rounded-xl bg-[#e8f4f2] text-[#0f5e56] flex items-center justify-center shrink-0">
+                                <div className="w-8 h-8 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
                                     <Thermometer className="w-4 h-4" />
                                 </div>
                                 <div>
@@ -147,7 +147,7 @@ export default function WhoWeAreSection({
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 0.3 }}
                             transition={{ duration: 0.45, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                            style={{ backgroundColor: '#0e4f47' }}
+                            style={{ backgroundColor: 'var(--p-primary)' }}
                             className="relative sm:absolute sm:bottom-0 sm:left-5 mt-4 sm:mt-0 rounded-2xl p-5 sm:p-6 text-white shadow-[0_18px_40px_-14px_rgba(14,79,71,0.55)] border border-white/10 w-full sm:w-[272px]"
                         >
                             <ul className="space-y-3 text-[13.5px] font-medium">
@@ -170,9 +170,9 @@ export default function WhoWeAreSection({
                         className="lg:col-span-6 space-y-5"
                     >
                         {/* Eyebrow Pill */}
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f3f1] border border-teal-800/10 px-3.5 py-1">
-                            <Sparkles className="w-3.5 h-3.5 text-[#0f5e56]" />
-                            <span className="text-[11px] uppercase tracking-[0.12em] font-bold text-[#0f5e56]">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1">
+                            <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)]" />
+                            <span className="text-[11px] uppercase tracking-[0.12em] font-bold text-[var(--p-primary)]">
                                 {contents.who_we_are_eyebrow || 'WHO WE ARE'}
                             </span>
                         </div>
@@ -203,7 +203,7 @@ export default function WhoWeAreSection({
                                         key={card.title}
                                         className="rounded-2xl bg-white/95 border border-slate-200/80 p-3.5 sm:p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center gap-3.5"
                                     >
-                                        <div className="w-10 h-10 rounded-xl bg-[#eef6f5] border border-teal-800/10 flex items-center justify-center text-[#0f5e56] shrink-0">
+                                        <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-teal-800/10 flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                             <Icon className="w-4.5 h-4.5" />
                                         </div>
                                         <div className="min-w-0">
@@ -219,7 +219,7 @@ export default function WhoWeAreSection({
                         <div className="flex flex-wrap items-center gap-3.5 pt-2">
                             <Link
                                 href={contents.who_we_are_cta_href || '/license-details'}
-                                style={{ backgroundColor: '#114f48' }}
+                                style={{ backgroundColor: 'var(--p-primary)' }}
                                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95 transition"
                             >
                                 <span>{contents.who_we_are_cta_text || 'More About Us'}</span>
@@ -228,7 +228,7 @@ export default function WhoWeAreSection({
 
                             <Link
                                 href="/license-details"
-                                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200/90 text-slate-800 font-semibold text-sm shadow-xs hover:border-[#0f5e56]/35 hover:text-[#0f5e56] transition"
+                                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200/90 text-slate-800 font-semibold text-sm shadow-xs hover:border-[var(--p-primary)]/35 hover:text-[var(--p-primary)] transition"
                             >
                                 <span>View License Details</span>
                                 <ArrowUpRight className="w-4 h-4" />

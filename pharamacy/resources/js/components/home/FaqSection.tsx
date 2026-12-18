@@ -80,12 +80,12 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
 
     return (
         <RevealSection>
-            <section id="faq" className="bg-[#f8fbfb] py-10 sm:py-12">
+            <section id="faq" className="bg-[var(--p-bg)] py-10 sm:py-12">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                         {/* Left Column: Header + "Still have questions?" Support Card */}
                         <div className="lg:col-span-4 space-y-4">
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f3f1] border border-teal-800/10 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f5e56]">
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary)]">
                                 <HelpCircle className="w-3.5 h-3.5" />
                                 <span>{contents.faq_eyebrow || 'Patient & Regulatory FAQ'}</span>
                             </div>
@@ -103,7 +103,7 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
                             </p>
 
                             {/* Still Have Questions Card */}
-                            <div className="rounded-2xl bg-[#edf6f4] border border-teal-800/10 p-5 sm:p-6 space-y-3.5 mt-6">
+                            <div className="rounded-2xl bg-[var(--p-primary-soft)] border border-teal-800/10 p-5 sm:p-6 space-y-3.5 mt-6">
                                 <div>
                                     <h3
                                         style={{ fontFamily: 'var(--font-display)' }}
@@ -119,25 +119,25 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
                                 <div className="space-y-2.5 text-xs sm:text-[13px] font-medium text-slate-800 pt-1">
                                     <a
                                         href={`tel:${cleanPhone}`}
-                                        className="flex items-center gap-2.5 hover:text-[#0f645c] transition-colors"
+                                        className="flex items-center gap-2.5 hover:text-[var(--p-primary)] transition-colors"
                                     >
-                                        <Phone className="w-4 h-4 text-[#0f645c] shrink-0" />
+                                        <Phone className="w-4 h-4 text-[var(--p-primary)] shrink-0" />
                                         <span className="truncate">Call Pharmacist: {phone}</span>
                                     </a>
                                     <a
                                         href={waDigits ? `https://wa.me/${waDigits}` : '/contact'}
                                         target={waDigits ? '_blank' : undefined}
                                         rel={waDigits ? 'noopener noreferrer' : undefined}
-                                        className="flex items-center gap-2.5 hover:text-[#0f645c] transition-colors"
+                                        className="flex items-center gap-2.5 hover:text-[var(--p-primary)] transition-colors"
                                     >
-                                        <MessageCircle className="w-4 h-4 text-[#0f645c] shrink-0" />
+                                        <MessageCircle className="w-4 h-4 text-[var(--p-primary)] shrink-0" />
                                         <span className="truncate">Chat on WhatsApp: Live Stock Inquiry</span>
                                     </a>
                                     <a
                                         href={`mailto:${email}`}
-                                        className="flex items-center gap-2.5 hover:text-[#0f645c] transition-colors"
+                                        className="flex items-center gap-2.5 hover:text-[var(--p-primary)] transition-colors"
                                     >
-                                        <Mail className="w-4 h-4 text-[#0f645c] shrink-0" />
+                                        <Mail className="w-4 h-4 text-[var(--p-primary)] shrink-0" />
                                         <span className="truncate">Email: {email}</span>
                                     </a>
                                 </div>
@@ -157,7 +157,7 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
                                         key={item.id}
                                         className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                                             isOpen
-                                                ? 'bg-[#f1f9f7] border-[#0f645c]/35 shadow-[0_8px_24px_-12px_rgba(15,100,92,0.14)]'
+                                                ? 'bg-[var(--p-primary-soft)] border-[var(--p-primary)]/35 shadow-[0_8px_24px_-12px_rgba(15,100,92,0.14)]'
                                                 : 'bg-white border-slate-200/85 hover:border-teal-700/25 shadow-[0_2px_10px_rgba(15,23,42,0.03)]'
                                         }`}
                                     >
@@ -183,8 +183,8 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
                                             <span
                                                 className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
                                                     isOpen
-                                                        ? 'bg-[#cdeae4] text-[#0f5e56] rotate-180'
-                                                        : 'bg-[#e6f3f1] text-[#0f5e56]'
+                                                        ? 'bg-[#cdeae4] text-[var(--p-primary)] rotate-180'
+                                                        : 'bg-[var(--p-primary-soft)] text-[var(--p-primary)]'
                                                 }`}
                                             >
                                                 <ChevronDown className="w-4 h-4" />
@@ -192,13 +192,13 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
                                         </button>
 
                                         {isOpen && (
-                                            <div className="px-5 sm:px-6 pb-5 pt-0 space-y-3 border-t border-[#0f645c]/10">
+                                            <div className="px-5 sm:px-6 pb-5 pt-0 space-y-3 border-t border-[var(--p-primary)]/10">
                                                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-3.5">
                                                     {item.answer}
                                                 </p>
                                                 {item.tag && (
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff1ed] border border-[#0f645c]/15 px-3 py-1 text-[11px] font-semibold text-[#0f5e56]">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-[#0f645c]" />
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff1ed] border border-[var(--p-primary)]/15 px-3 py-1 text-[11px] font-semibold text-[var(--p-primary)]">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                                         <span>{item.tag}</span>
                                                     </span>
                                                 )}

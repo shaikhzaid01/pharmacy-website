@@ -48,7 +48,7 @@ function renderSchedulePill(scheduleType?: string) {
     const raw = (scheduleType || '').trim();
     if (!raw || raw.toLowerCase() === 'otc' || raw.toLowerCase() === 'none') {
         return (
-            <span className="inline-flex items-center rounded-full bg-[#ebf7f5] border border-teal-700/15 px-3 py-1 text-[11px] font-bold text-[#0f5e56] whitespace-nowrap">
+            <span className="inline-flex items-center rounded-full bg-[var(--p-primary-soft)] border border-teal-700/15 px-3 py-1 text-[11px] font-bold text-[var(--p-primary)] whitespace-nowrap">
                 OTC
             </span>
         );
@@ -111,12 +111,12 @@ export default function StockSection({
 
     return (
         <RevealSection>
-            <section id="stock-highlights" className="bg-[#f8fbfb] py-10 sm:py-12">
+            <section id="stock-highlights" className="bg-[var(--p-bg)] py-10 sm:py-12">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     {/* Eyebrow Pill */}
-                    <div className="inline-flex items-center gap-2 rounded-full bg-[#eef6f4] border border-teal-800/10 px-3.5 py-1 mb-4">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1 mb-4">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f4c45]">
+                        <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
                             {contents.home_stock_eyebrow || 'Live Stock Tracker • Real-Time Counter Updates'}
                         </span>
                     </div>
@@ -125,7 +125,7 @@ export default function StockSection({
                     <div className="mb-6">
                         <h2
                             style={{ fontFamily: 'var(--font-display)' }}
-                            className="text-3xl sm:text-[36px] font-extrabold text-[#0f443d] tracking-tight leading-tight text-balance"
+                            className="text-3xl sm:text-[36px] font-extrabold text-[var(--p-primary-deep)] tracking-tight leading-tight text-balance"
                         >
                             {contents.home_stock_title || 'Live Medicine Stock Highlights'}
                         </h2>
@@ -146,7 +146,7 @@ export default function StockSection({
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     placeholder="Search medicine, brand, or generic..."
-                                    className="w-full h-10 pl-10 pr-3.5 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-[13px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f645c]/20 focus:border-[#0f645c]/40 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
+                                    className="w-full h-10 pl-10 pr-3.5 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-[13px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)]/40 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
                                 />
                             </div>
 
@@ -161,7 +161,7 @@ export default function StockSection({
                                             onClick={() => setActiveFilter(tab)}
                                             className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                                                 active
-                                                    ? 'bg-[#114f48] text-white shadow-xs'
+                                                    ? 'bg-[var(--p-primary)] text-white shadow-xs'
                                                     : 'bg-white border border-slate-200/90 text-slate-600 hover:text-slate-900 hover:border-slate-300'
                                             }`}
                                         >
@@ -175,7 +175,7 @@ export default function StockSection({
                         {/* View Full Inventory CTA */}
                         <Link
                             href="/medicines"
-                            style={{ backgroundColor: '#114f48' }}
+                            style={{ backgroundColor: 'var(--p-primary)' }}
                             className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition shrink-0 shadow-xs"
                         >
                             <span>{contents.home_stock_cta || 'View Full Inventory'}</span>
@@ -196,7 +196,7 @@ export default function StockSection({
                                 <span>Last Synced: Live</span>
                             </span>
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
-                                <Check className="w-3 h-3 text-[#0f645c]" />
+                                <Check className="w-3 h-3 text-[var(--p-primary)]" />
                                 <span>100% Genuine Batch Sourced</span>
                             </span>
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
@@ -235,10 +235,10 @@ export default function StockSection({
                                                 .join(' • ');
 
                                             return (
-                                                <tr key={med.id} className="hover:bg-[#f6fbfa] transition-colors">
+                                                <tr key={med.id} className="hover:bg-[var(--p-bg)] transition-colors">
                                                     <td className="px-6 py-3.5">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="w-9 h-9 rounded-xl bg-[#eef6f4] border border-teal-800/10 flex items-center justify-center text-[#0f645c] shrink-0">
+                                                            <div className="w-9 h-9 rounded-xl bg-[var(--p-primary-soft)] border border-teal-800/10 flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                                                 <Icon className="w-4 h-4" />
                                                             </div>
                                                             <div className="min-w-0">
@@ -269,7 +269,7 @@ export default function StockSection({
                                                     <td className="px-6 py-3.5 text-right">
                                                         <Link
                                                             href={`/medicines?q=${encodeURIComponent(med.name)}`}
-                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-slate-800 hover:border-[#0f645c]/40 hover:text-[#0f645c] transition whitespace-nowrap"
+                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-slate-800 hover:border-[var(--p-primary)]/40 hover:text-[var(--p-primary)] transition whitespace-nowrap"
                                                         >
                                                             <span>Check Stock</span>
                                                             <ArrowRight className="w-3 h-3" />
@@ -296,7 +296,7 @@ export default function StockSection({
                                         <div key={med.id} className="p-4 space-y-3">
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="flex items-start gap-3 min-w-0">
-                                                    <div className="w-9 h-9 rounded-xl bg-[#eef6f4] border border-teal-800/10 flex items-center justify-center text-[#0f645c] shrink-0">
+                                                    <div className="w-9 h-9 rounded-xl bg-[var(--p-primary-soft)] border border-teal-800/10 flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                                         <Icon className="w-4 h-4" />
                                                     </div>
                                                     <div className="min-w-0">

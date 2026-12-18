@@ -127,7 +127,7 @@ export default function LicenseSection({
                 className="relative overflow-hidden py-10 sm:py-14"
                 style={{
                     background:
-                        'radial-gradient(circle at 82% 20%, rgba(20, 128, 114, 0.08), transparent 42%), radial-gradient(circle at 12% 85%, rgba(20, 128, 114, 0.07), transparent 40%), linear-gradient(180deg, #f5fbfa 0%, #eff7f6 100%)',
+                        'radial-gradient(circle at 82% 20%, rgba(20, 128, 114, 0.08), transparent 42%), radial-gradient(circle at 12% 85%, rgba(20, 128, 114, 0.07), transparent 40%), linear-gradient(180deg, var(--p-bg) 0%, var(--p-bg) 100%)',
                 }}
             >
                 {/* Subtle background grid */}
@@ -147,8 +147,8 @@ export default function LicenseSection({
                         <div className="lg:col-span-6 space-y-6">
                             {/* Top Eyebrow Pill */}
                             <div className="inline-flex items-center gap-2 rounded-full bg-white/90 border border-teal-800/15 px-4 py-1.5 shadow-[0_2px_10px_rgba(15,100,92,0.06)]">
-                                <Sparkles className="w-3.5 h-3.5 text-[#0f645c] shrink-0" />
-                                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#114b46]">
+                                <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
+                                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
                                     {contents.license_section_eyebrow || 'Regulatory Transparency'} • Government Verified
                                 </span>
                             </div>
@@ -156,7 +156,7 @@ export default function LicenseSection({
                             {/* Bold Heading with Curved Teal Underline */}
                             <h2
                                 style={{ fontFamily: 'var(--font-display)' }}
-                                className="text-4xl sm:text-[48px] font-extrabold tracking-tight leading-[1.08] text-[#104742] text-balance"
+                                className="text-4xl sm:text-[48px] font-extrabold tracking-tight leading-[1.08] text-[var(--p-primary-deep)] text-balance"
                             >
                                 {leadingTitle}{' '}
                                 {lastWord && (
@@ -166,7 +166,7 @@ export default function LicenseSection({
                                             viewBox="0 0 180 14"
                                             fill="none"
                                             aria-hidden="true"
-                                            className="absolute left-0 -bottom-1.5 w-full h-3 text-[#0f645c]/70"
+                                            className="absolute left-0 -bottom-1.5 w-full h-3 text-[var(--p-primary)]/70"
                                         >
                                             <path
                                                 d="M3 10.5C52 3.5 128 3.5 177 9.5"
@@ -211,7 +211,7 @@ export default function LicenseSection({
                             {/* 2x2 Mini Feature Cards Grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-xl pt-1">
                                 <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[#e7f3f1] border border-teal-800/10 flex items-center justify-center text-[#0f645c] shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-teal-800/10 flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                         <CreditCard className="w-4.5 h-4.5" />
                                     </div>
                                     <div className="min-w-0">
@@ -239,7 +239,7 @@ export default function LicenseSection({
                                 </div>
 
                                 <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[#e7f3f1] border border-teal-800/10 flex items-center justify-center text-[#0f645c] shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-teal-800/10 flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                         <UserCheck className="w-4.5 h-4.5" />
                                     </div>
                                     <div className="min-w-0">
@@ -249,7 +249,7 @@ export default function LicenseSection({
                                 </div>
 
                                 <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[#e7f3f1] border border-teal-800/10 flex items-center justify-center text-[#0f645c] shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-teal-800/10 flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                         <ShieldCheck className="w-4.5 h-4.5" />
                                     </div>
                                     <div className="min-w-0">
@@ -278,7 +278,7 @@ export default function LicenseSection({
                                         href={pdfUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-[#0f645c] transition-colors"
+                                        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors"
                                     >
                                         <span>Download Official PDF</span>
                                         <Download className="w-4 h-4" />
@@ -286,7 +286,7 @@ export default function LicenseSection({
                                 ) : (
                                     <Link
                                         href="/license-details"
-                                        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-[#0f645c] transition-colors"
+                                        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors"
                                     >
                                         <span>Download Official PDF</span>
                                         <Download className="w-4 h-4" />
@@ -309,10 +309,10 @@ export default function LicenseSection({
 
                                 {/* Decorative Guilloche Mint Border Frame */}
                                 <div
-                                    className="rounded-[18px] p-2.5 sm:p-3 border border-[#0f645c]/20"
+                                    className="rounded-[18px] p-2.5 sm:p-3 border border-[var(--p-primary)]/20"
                                     style={{
                                         backgroundImage: GUILLOCHE_BG,
-                                        backgroundColor: '#f4fbf9',
+                                        backgroundColor: 'var(--p-bg)',
                                     }}
                                 >
                                     {/* Inner Crisp White Certificate Document */}
@@ -320,7 +320,7 @@ export default function LicenseSection({
                                         {/* Deep Teal Certificate Header Banner */}
                                         <div
                                             className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5 text-white"
-                                            style={{ backgroundColor: '#0f645c' }}
+                                            style={{ backgroundColor: 'var(--p-primary)' }}
                                         >
                                             <div className="flex items-center gap-2.5 min-w-0">
                                                 <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
@@ -365,7 +365,7 @@ export default function LicenseSection({
                                             {/* License No. (Highlighted Deep Teal Box) */}
                                             <div
                                                 className="rounded-xl px-3.5 py-3 text-white shadow-sm flex flex-col justify-center"
-                                                style={{ backgroundColor: '#0f645c' }}
+                                                style={{ backgroundColor: 'var(--p-primary)' }}
                                             >
                                                 <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-200/90">
                                                     License No.
@@ -426,10 +426,10 @@ export default function LicenseSection({
                                     <div className="flex flex-col items-center shrink-0">
                                         <div className="relative p-2 bg-white rounded-xl">
                                             {/* 4 Teal Corner Brackets */}
-                                            <span className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-[#0f645c]/70 rounded-tl-md" />
-                                            <span className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-[#0f645c]/70 rounded-tr-md" />
-                                            <span className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-[#0f645c]/70 rounded-bl-md" />
-                                            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-[#0f645c]/70 rounded-br-md" />
+                                            <span className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-[var(--p-primary)]/70 rounded-tl-md" />
+                                            <span className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-[var(--p-primary)]/70 rounded-tr-md" />
+                                            <span className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-[var(--p-primary)]/70 rounded-bl-md" />
+                                            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-[var(--p-primary)]/70 rounded-br-md" />
                                             <div
                                                 className="w-[74px] h-[74px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                                                 dangerouslySetInnerHTML={{ __html: qrSvg }}
@@ -442,7 +442,7 @@ export default function LicenseSection({
 
                                     {/* Right Text Info */}
                                     <div className="min-w-0 space-y-1.5">
-                                        <div className="inline-flex items-center gap-1 rounded-full bg-[#e6f3f1] border border-[#0f645c]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#0f645c]">
+                                        <div className="inline-flex items-center gap-1 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary)]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--p-primary)]">
                                             <Sparkles className="w-3 h-3" />
                                             <span>{contents.license_qr_badge || 'Digital Verification'}</span>
                                         </div>

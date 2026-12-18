@@ -94,5 +94,7 @@ export function getThemeCssVars(settings?: {
         '--p-text': text,
         '--p-primary-soft': `color-mix(in srgb, ${primary} 11%, transparent)`,
         '--p-primary-border': `color-mix(in srgb, ${primary} 26%, transparent)`,
+        '--p-primary-deep': `color-mix(in srgb, ${primary} 68%, #071917)`,
+        '--p-primary-darker': `color-mix(in srgb, ${primary} 48%, #051211)`,
     } as CSSProperties;
 }

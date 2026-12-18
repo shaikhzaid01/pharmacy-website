@@ -78,15 +78,15 @@ export default function GuaranteesSection({
 
     return (
         <RevealSection>
-            <section id="guarantees" className="relative overflow-hidden bg-[#fafcfb] py-10 sm:py-12">
+            <section id="guarantees" className="relative overflow-hidden bg-[var(--p-bg)] py-10 sm:py-12">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
                         {/* Left Column: Heading, 2x2 Cards, Bottom Check Pills */}
                         <div className="lg:col-span-7 space-y-6">
                             {/* Top Eyebrow Pill */}
-                            <div className="inline-flex items-center gap-2 rounded-full bg-[#eef6f4] border border-teal-800/10 px-4 py-1.5">
-                                <Sparkles className="w-3.5 h-3.5 text-[#0f5e56] shrink-0" />
-                                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0f4c45]">
+                            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-4 py-1.5">
+                                <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
+                                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
                                     {contents.guarantees_eyebrow || 'Why Choose Us • Clinical & Regulatory Guarantees'}
                                 </span>
                             </div>
@@ -94,7 +94,7 @@ export default function GuaranteesSection({
                             {/* Bold Deep-Teal Headline */}
                             <h2
                                 style={{ fontFamily: 'var(--font-display)' }}
-                                className="text-3xl sm:text-[42px] font-extrabold text-[#0f443d] tracking-tight leading-[1.12] text-balance"
+                                className="text-3xl sm:text-[42px] font-extrabold text-[var(--p-primary-deep)] tracking-tight leading-[1.12] text-balance"
                             >
                                 {contents.guarantees_title || 'We Care Beyond What Your Doctors Have Prescribed'}
                             </h2>
@@ -114,7 +114,7 @@ export default function GuaranteesSection({
                                             key={idx}
                                             className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_28px_-10px_rgba(15,94,86,0.12)] hover:border-teal-700/20 transition-all duration-300 space-y-3"
                                         >
-                                            <div className="w-10 h-10 rounded-xl bg-[#e9f4f2] text-[#0f645c] flex items-center justify-center shrink-0">
+                                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
                                                 <Icon className="w-5 h-5" />
                                             </div>
                                             <div className="space-y-1.5">
@@ -140,7 +140,7 @@ export default function GuaranteesSection({
                                         key={label}
                                         className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/80 px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
                                     >
-                                        <Check className="w-3.5 h-3.5 text-[#0f645c] shrink-0" />
+                                        <Check className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                         <span>{label}</span>
                                     </span>
                                 ))}

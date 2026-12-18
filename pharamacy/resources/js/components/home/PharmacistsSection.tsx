@@ -64,16 +64,16 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
         <RevealSection>
             <section
                 id="pharmacists"
-                className="relative overflow-hidden bg-[#f8fbfb] py-10 sm:py-12"
+                className="relative overflow-hidden bg-[var(--p-bg)] py-10 sm:py-12"
             >
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
                         {/* Left Column: Editorial Intro + Check Pills + CTA */}
                         <div className="lg:col-span-4 space-y-5">
                             {/* Top Eyebrow Pill */}
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf4f2] border border-teal-800/10 px-3.5 py-1.5">
-                                <Sparkles className="w-3.5 h-3.5 text-[#0f5e56] shrink-0" />
-                                <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f4c45]">
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1.5">
+                                <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
+                                <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
                                     {contents.pharmacist_section_eyebrow || 'Meet Our Pharmacists • Verified Appointments'}
                                 </span>
                             </div>
@@ -81,7 +81,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                             {/* Bold Deep-Teal Display Heading */}
                             <h2
                                 style={{ fontFamily: 'var(--font-display)' }}
-                                className="text-3xl sm:text-[40px] font-extrabold text-[#0f443d] tracking-tight leading-[1.1] text-balance"
+                                className="text-3xl sm:text-[40px] font-extrabold text-[var(--p-primary-deep)] tracking-tight leading-[1.1] text-balance"
                             >
                                 {contents.pharmacist_hero_heading || 'Your Partner in Health and Healing'}
                             </h2>
@@ -100,11 +100,11 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                             {/* Stacked Check Pills */}
                             <div className="flex flex-col items-start gap-2.5 pt-1">
                                 <span className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)]">
-                                    <Check className="w-3.5 h-3.5 text-[#0f645c] shrink-0" />
+                                    <Check className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                     <span>{primaryCouncil} State Council Registered</span>
                                 </span>
                                 <span className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)]">
-                                    <Check className="w-3.5 h-3.5 text-[#0f645c] shrink-0" />
+                                    <Check className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                     <span>100% Active Appointments</span>
                                 </span>
                             </div>
@@ -113,7 +113,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                             <div className="pt-2 space-y-2.5">
                                 <Link
                                     href="/registered-pharmacists"
-                                    style={{ backgroundColor: '#114f48' }}
+                                    style={{ backgroundColor: 'var(--p-primary)' }}
                                     className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition"
                                 >
                                     <span>{contents.pharmacist_view_all_cta || 'View All Pharmacists'}</span>
@@ -153,7 +153,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                                                 />
                                             ) : (
                                                 <div
-                                                    style={{ backgroundColor: '#e8f4f2', color: '#0f5e56' }}
+                                                    style={{ backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' }}
                                                     className="w-full h-full flex items-center justify-center font-extrabold text-4xl"
                                                 >
                                                     {getInitials(p.full_name)}
@@ -216,7 +216,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                                                 </div>
                                                 <Link
                                                     href="/registered-pharmacists"
-                                                    className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0f645c] hover:underline mt-2"
+                                                    className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--p-primary)] hover:underline mt-2"
                                                 >
                                                     <span>Verify {council} Registration</span>
                                                     <Check className="w-3.5 h-3.5" />

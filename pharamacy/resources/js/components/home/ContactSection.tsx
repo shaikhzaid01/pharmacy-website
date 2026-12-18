@@ -45,18 +45,18 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
 
     return (
         <RevealSection>
-            <section id="contact" className="bg-[#f8fbfb] py-10 sm:py-12">
+            <section id="contact" className="bg-[var(--p-bg)] py-10 sm:py-12">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     {/* Header Row */}
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                         <div className="space-y-2.5">
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f4f2] border border-teal-800/10 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f5e56]">
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary)]">
                                 <Sparkles className="w-3.5 h-3.5" />
                                 <span>{contents.contact_eyebrow || 'Contact & Location • Licensed Premises'}</span>
                             </div>
                             <h2
                                 style={{ fontFamily: 'var(--font-display)' }}
-                                className="text-3xl sm:text-[36px] font-extrabold text-[#0f443d] tracking-tight leading-tight text-balance"
+                                className="text-3xl sm:text-[36px] font-extrabold text-[var(--p-primary-deep)] tracking-tight leading-tight text-balance"
                             >
                                 {contents.contact_section_title || 'Contact & Premises Information'}
                             </h2>
@@ -68,7 +68,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
 
                         <Link
                             href="/contact"
-                            style={{ backgroundColor: '#114f48' }}
+                            style={{ backgroundColor: 'var(--p-primary)' }}
                             className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition shrink-0 shadow-xs w-fit"
                         >
                             <span>{contents.contact_send_inquiry_cta || 'Send an Inquiry'}</span>
@@ -82,7 +82,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                         <div className="rounded-2xl bg-white border border-slate-200/85 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.08)] p-5 sm:p-7 flex flex-col gap-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 font-bold text-[15px] text-slate-950">
-                                    <MapPin className="w-4.5 h-4.5 text-[#0f645c] shrink-0" />
+                                    <MapPin className="w-4.5 h-4.5 text-[var(--p-primary)] shrink-0" />
                                     <span>{contents.contact_premises_title || 'Licensed Premises'}</span>
                                 </div>
                                 <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
@@ -168,7 +168,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                                     </text>
                                 </svg>
                                 <div className="absolute top-1/2 left-[44%] -translate-x-1/2 -translate-y-2/3 drop-shadow-md transition-transform duration-200 group-hover:-translate-y-[74%]">
-                                    <div className="w-9 h-9 rounded-full bg-[#0f645c] border-2 border-white flex items-center justify-center text-white shadow-lg">
+                                    <div className="w-9 h-9 rounded-full bg-[var(--p-primary)] border-2 border-white flex items-center justify-center text-white shadow-lg">
                                         <MapPin className="w-4.5 h-4.5" />
                                     </div>
                                 </div>
@@ -178,7 +178,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                                 href={mapsUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#0f645c] hover:underline w-fit pt-0.5"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[var(--p-primary)] hover:underline w-fit pt-0.5"
                             >
                                 <MapIcon className="w-4 h-4 shrink-0" />
                                 <span>Get Directions on Google Maps</span>
@@ -190,7 +190,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                         <div className="rounded-2xl bg-white border border-slate-200/85 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.08)] p-5 sm:p-7 flex flex-col gap-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 font-bold text-[15px] text-slate-950">
-                                    <Phone className="w-4.5 h-4.5 text-[#0f645c] shrink-0" />
+                                    <Phone className="w-4.5 h-4.5 text-[var(--p-primary)] shrink-0" />
                                     <span>{contents.contact_hours_title || 'Business Hours & Direct Contact'}</span>
                                 </div>
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
@@ -214,7 +214,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                             <div className="flex flex-col items-start gap-2.5 pt-1">
                                 <a
                                     href={`tel:${cleanPhone}`}
-                                    style={{ backgroundColor: '#114f48' }}
+                                    style={{ backgroundColor: 'var(--p-primary)' }}
                                     className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-white text-xs sm:text-[13px] font-semibold hover:opacity-95 transition shadow-xs"
                                 >
                                     <Phone className="w-4 h-4" />
@@ -223,7 +223,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
 
                                 <a
                                     href={`mailto:${email}`}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-slate-800 text-xs sm:text-[13px] font-semibold hover:border-[#0f645c]/40 hover:text-[#0f645c] transition"
+                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-slate-800 text-xs sm:text-[13px] font-semibold hover:border-[var(--p-primary)]/40 hover:text-[var(--p-primary)] transition"
                                 >
                                     <Mail className="w-4 h-4 text-slate-500" />
                                     <span>Email Us ({email})</span>
@@ -241,13 +241,13 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                             </div>
 
                             {/* Quick Inquiry Callout Box */}
-                            <div className="mt-auto rounded-xl bg-[#f7faf9] border border-slate-200/80 p-4 space-y-2">
+                            <div className="mt-auto rounded-xl bg-[var(--p-bg)] border border-slate-200/80 p-4 space-y-2">
                                 <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                                     Have a prescription or stock inquiry? Drop us a message or send an inquiry directly to our pharmacist desk.
                                 </p>
                                 <Link
                                     href="/contact"
-                                    className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#0f645c] hover:underline"
+                                    className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[var(--p-primary)] hover:underline"
                                 >
                                     <span>Quick Inquiry Form</span>
                                     <ArrowRight className="w-3.5 h-3.5" />
