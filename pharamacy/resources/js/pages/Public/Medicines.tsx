@@ -16,6 +16,8 @@ import {
     Snowflake,
     Sparkles,
     Tablets,
+    User,
+    Phone,
     X,
 } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
@@ -141,6 +143,7 @@ export default function PublicMedicines({
     const [schedule, setSchedule] = useState(filters.schedule || '');
     const [sort, setSort] = useState(filters.sort || 'name_asc');
     const [reserveMed, setReserveMed] = useState<any | null>(null);
+    const [reserveAction, setReserveAction] = useState<'check' | 'reserve'>('check');
 
     const isEnabled = (key: string) => settings?.section_toggles?.[key] !== false;
     const showInquiry = isEnabled('medicines_inquiry');
@@ -162,6 +165,7 @@ export default function PublicMedicines({
 
     const openReserveModal = (med: any | null) => {
         clearErrors();
+        setReserveAction('check');
         const details = med ? [med.brand_name, med.dosage_form, med.pack_size].filter(Boolean).join(', ') : '';
         setData({
             name: '',
@@ -172,6 +176,21 @@ export default function PublicMedicines({
                 : 'Please confirm counter availability / reserve a medicine.',
         });
         setReserveMed(med || { name: 'General Medicine Inquiry', pack_size: '' });
+    };
+
+    const handleActionSwitch = (mode: 'check' | 'reserve') => {
+        setReserveAction(mode);
+        if (!reserveMed) return;
+        const details = [reserveMed.brand_name, reserveMed.dosage_form, reserveMed.pack_size].filter(Boolean).join(', ');
+        const suffix = details ? ` (${details})` : '';
+        setData((prev) => ({
+            ...prev,
+            subject: mode === 'reserve' ? 'Medicine Reservation' : 'Medicine Availability',
+            message:
+                mode === 'reserve'
+                    ? `Please reserve for pickup at counter: ${reserveMed.name}${suffix}.`
+                    : `Please confirm counter availability / reserve: ${reserveMed.name}${suffix}.`,
+        }));
     };
 
     const submitReserve = (e: FormEvent) => {
@@ -696,82 +715,178 @@ export default function PublicMedicines({
                             exit={{ opacity: 0, scale: 0.96, y: 12 }}
                             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                             style={{ backgroundColor: 'var(--p-surface)' }}
-                            className="relative z-10 w-full max-w-lg rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-2xl"
+                            className="relative z-10 w-full max-w-[560px] rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-2xl space-y-4"
                         >
-                            <div className="flex items-start justify-between gap-4 mb-5">
-                                <div>
+                            {/* Modal Header */}
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex items-center gap-2.5">
+                                    <Pill className="w-5 h-5 text-[var(--p-primary)] shrink-0" />
                                     <h2
                                         style={{ fontFamily: 'var(--font-display)' }}
-                                        className="text-xl font-bold text-slate-950"
+                                        className="text-lg sm:text-xl font-extrabold text-[var(--p-primary-deep)]"
                                     >
                                         {contents.medicines_reserve_modal_title || 'Check / Reserve Medicine'}
                                     </h2>
-                                    <p className="text-sm text-slate-600 mt-1">
-                                        {reserveMed.name}
-                                        {reserveMed.pack_size ? ` • ${reserveMed.pack_size}` : ''}
-                                    </p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setReserveMed(null)}
                                     aria-label="Close modal"
-                                    className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition cursor-pointer"
+                                    className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 flex items-center justify-center text-slate-600 transition cursor-pointer"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
                             </div>
 
+                            {/* Selected Medicine Summary Card */}
+                            <div className="rounded-2xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0 flex-1">
+                                    <div className="w-10 h-10 rounded-xl bg-white/80 border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                        {(() => {
+                                            const MedIcon = medicineIcon(reserveMed.dosage_form);
+                                            return <MedIcon className="w-5 h-5" />;
+                                        })()}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-sm sm:text-[15px] font-extrabold text-slate-950 truncate">
+                                            {reserveMed.name}
+                                        </p>
+                                        {(() => {
+                                            const meta = [
+                                                reserveMed.brand_name,
+                                                reserveMed.generic_name,
+                                                reserveMed.manufacturer,
+                                                reserveMed.pack_size,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' • ');
+                                            return meta ? (
+                                                <p className="text-[11.5px] text-slate-600 truncate mt-0.5">{meta}</p>
+                                            ) : null;
+                                        })()}
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-3 shrink-0">
+                                    {reserveMed.availability && renderAvailabilityBadge(reserveMed.availability)}
+                                    {reserveMed.mrp !== undefined && reserveMed.mrp !== null && (
+                                        <div className="text-right">
+                                            <p className="font-mono text-sm sm:text-[15px] font-extrabold text-slate-950 leading-none">
+                                                {formatMrp(reserveMed.mrp)}
+                                            </p>
+                                            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
+                                                MRP
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
                             <form onSubmit={submitReserve} className="space-y-4">
                                 <div className="space-y-1.5">
-                                    <label htmlFor="reserve-name" className="block text-sm font-medium text-slate-700">
-                                        Your Name *
+                                    <label htmlFor="reserve-name" className="block text-xs sm:text-[13px] font-bold text-slate-800">
+                                        Your Name <span className="text-rose-500">*</span>
                                     </label>
-                                    <input
-                                        id="reserve-name"
-                                        type="text"
-                                        value={data.name}
-                                        onChange={(e) => setData('name', e.target.value)}
-                                        className="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-[15px] theme-ring transition"
-                                        required
-                                    />
+                                    <div className="relative">
+                                        <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                        <input
+                                            id="reserve-name"
+                                            type="text"
+                                            value={data.name}
+                                            onChange={(e) => setData('name', e.target.value)}
+                                            placeholder="e.g. Rajesh Kumar"
+                                            className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 theme-ring transition"
+                                            required
+                                        />
+                                    </div>
                                     {errors.name && <p className="text-xs text-red-600">{errors.name}</p>}
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label htmlFor="reserve-contact" className="block text-sm font-medium text-slate-700">
-                                        Phone or Email *
+                                    <label htmlFor="reserve-contact" className="block text-xs sm:text-[13px] font-bold text-slate-800">
+                                        Phone or Email <span className="text-rose-500">*</span>
                                     </label>
-                                    <input
-                                        id="reserve-contact"
-                                        type="text"
-                                        value={data.contact_info}
-                                        onChange={(e) => setData('contact_info', e.target.value)}
-                                        className="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-[15px] theme-ring transition"
-                                        required
-                                    />
+                                    <div className="relative">
+                                        <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                        <input
+                                            id="reserve-contact"
+                                            type="text"
+                                            value={data.contact_info}
+                                            onChange={(e) => setData('contact_info', e.target.value)}
+                                            placeholder="e.g. +91 98765 43210 or name@email.com"
+                                            className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 theme-ring transition"
+                                            required
+                                        />
+                                    </div>
                                     {errors.contact_info && <p className="text-xs text-red-600">{errors.contact_info}</p>}
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label htmlFor="reserve-message" className="block text-sm font-medium text-slate-700">
-                                        Request Details *
+                                    <label htmlFor="reserve-message" className="block text-xs sm:text-[13px] font-bold text-slate-800">
+                                        Reservation / Request Details <span className="text-rose-500">*</span>
                                     </label>
                                     <textarea
                                         id="reserve-message"
                                         rows={3}
                                         value={data.message}
                                         onChange={(e) => setData('message', e.target.value)}
-                                        className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-[15px] theme-ring transition resize-y"
+                                        className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-800 theme-ring transition resize-y"
                                         required
                                     />
                                     {errors.message && <p className="text-xs text-red-600">{errors.message}</p>}
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+                                {/* Choose Action Toggle Pills */}
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <span className="text-xs sm:text-[13px] font-bold text-slate-800">Choose Action:</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleActionSwitch('check')}
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition cursor-pointer ${
+                                            reserveAction === 'check'
+                                                ? 'bg-[var(--p-primary-soft)] border-[var(--p-primary)] text-[var(--p-primary-deep)]'
+                                                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                                        }`}
+                                    >
+                                        <span
+                                            className={`w-2 h-2 rounded-full ${
+                                                reserveAction === 'check' ? 'bg-[var(--p-primary)]' : 'border border-slate-400'
+                                            }`}
+                                        />
+                                        <span>Check Availability</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleActionSwitch('reserve')}
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition cursor-pointer ${
+                                            reserveAction === 'reserve'
+                                                ? 'bg-[var(--p-primary-soft)] border-[var(--p-primary)] text-[var(--p-primary-deep)]'
+                                                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                                        }`}
+                                    >
+                                        <span
+                                            className={`w-2 h-2 rounded-full ${
+                                                reserveAction === 'reserve' ? 'bg-[var(--p-primary)]' : 'border border-slate-400'
+                                            }`}
+                                        />
+                                        <span>Reserve for Pickup</span>
+                                    </button>
+                                </div>
+
+                                {/* 24-Hour Counter Hold Notice */}
+                                <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2 text-[11.5px] text-slate-600">
+                                    <Info className="w-4 h-4 text-[var(--p-primary)] shrink-0" />
+                                    <span>
+                                        Reserved medicines are held at the counter for 24 hours. Valid prescription may be required upon pickup.
+                                    </span>
+                                </div>
+
+                                {/* Footer Buttons */}
+                                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
                                     <button
                                         type="button"
                                         onClick={() => setReserveMed(null)}
-                                        className="h-11 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                        className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                                     >
                                         Cancel
                                     </button>
@@ -782,10 +897,10 @@ export default function PublicMedicines({
                                             )}`}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition active:scale-[0.98]"
+                                            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white text-sm font-semibold transition active:scale-[0.98]"
                                         >
+                                            <span>WhatsApp Inquiry</span>
                                             <MessageCircle className="w-4 h-4" />
-                                            <span>WhatsApp</span>
                                         </a>
                                     )}
                                     <motion.button
@@ -793,10 +908,10 @@ export default function PublicMedicines({
                                         type="submit"
                                         disabled={processing}
                                         style={{ backgroundColor: 'var(--p-primary)' }}
-                                        className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-60 theme-focus cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-60 theme-focus cursor-pointer"
                                     >
-                                        <Send className="w-4 h-4" />
                                         <span>{processing ? 'Sending...' : contents.contact_form_submit || 'Send Inquiry'}</span>
+                                        <Send className="w-4 h-4" />
                                     </motion.button>
                                 </div>
                             </form>
