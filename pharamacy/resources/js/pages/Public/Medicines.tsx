@@ -1,10 +1,25 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Info, MessageCircle, Search, Send, X } from 'lucide-react';
+import {
+    ArrowUpRight,
+    Check,
+    CheckCircle2,
+    ClipboardCheck,
+    Clock,
+    Download,
+    Info,
+    MessageCircle,
+    Package,
+    Pill,
+    Search,
+    Send,
+    Snowflake,
+    Sparkles,
+    Tablets,
+    X,
+} from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import CustomSelect from '@/components/CustomSelect';
-import { BentoCard } from '@/components/MotionPrimitives';
-import { scheduleBadge } from '@/components/pharmacy-badges';
 import PublicLayout from '@/layouts/PublicLayout';
 
 const AVAILABILITY_OPTIONS = [
@@ -23,12 +38,93 @@ const SCHEDULE_OPTIONS = [
 ];
 
 const SORT_OPTIONS = [
-    { value: 'name_asc', label: 'Name (A–Z)' },
-    { value: 'qty_desc', label: 'Qty (High)' },
-    { value: 'qty_asc', label: 'Qty (Low)' },
-    { value: 'mrp_asc', label: 'MRP (Low)' },
-    { value: 'mrp_desc', label: 'MRP (High)' },
+    { value: 'name_asc', label: 'Sort: Name (A–Z)' },
+    { value: 'qty_desc', label: 'Sort: Qty (High)' },
+    { value: 'qty_asc', label: 'Sort: Qty (Low)' },
+    { value: 'mrp_asc', label: 'Sort: MRP (Low)' },
+    { value: 'mrp_desc', label: 'Sort: MRP (High)' },
 ];
+
+function medicineIcon(dosageForm?: string) {
+    const form = (dosageForm || '').toLowerCase();
+    if (form.includes('sachet') || form.includes('powder') || form.includes('pack')) return Package;
+    if (form.includes('cap')) return Pill;
+    return Tablets;
+}
+
+function quantityUnitLabel(dosageForm?: string, quantity?: number): string {
+    const form = (dosageForm || '').toLowerCase();
+    if (form.includes('sachet') || form.includes('pack') || form.includes('powder')) return 'Packs';
+    if (form.includes('bottle') || form.includes('syrup') || form.includes('liquid')) return 'Bottles';
+    if (form.includes('pen') || form.includes('vial') || form.includes('inj')) return 'Units';
+    return quantity === 1 ? 'Strip' : 'Strips';
+}
+
+function formatMrp(mrp: any): string {
+    const num = Number(mrp);
+    if (Number.isNaN(num)) return `₹${mrp}`;
+    return `₹${num.toFixed(2)}`;
+}
+
+function renderSchedulePill(scheduleType?: string) {
+    const raw = (scheduleType || '').trim();
+    const lower = raw.toLowerCase();
+
+    if (!raw || lower === 'otc' || lower === 'none') {
+        return (
+            <span className="inline-flex items-center rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-bold text-[var(--p-primary-deep)] whitespace-nowrap">
+                OTC
+            </span>
+        );
+    }
+
+    if (lower.includes('h1')) {
+        return (
+            <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold text-amber-800 whitespace-nowrap">
+                {raw}
+            </span>
+        );
+    }
+
+    if (lower.includes('x')) {
+        return (
+            <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-[11px] font-bold text-rose-800 whitespace-nowrap">
+                {raw}
+            </span>
+        );
+    }
+
+    return (
+        <span className="inline-flex items-center rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-[11px] font-bold text-sky-800 whitespace-nowrap">
+            {lower.includes('schedule') ? raw : `Schedule ${raw}`}
+        </span>
+    );
+}
+
+function renderAvailabilityBadge(status: string) {
+    if (status === 'in_stock') {
+        return (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-3 py-1 text-[11px] font-semibold text-emerald-800 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>In Stock</span>
+            </span>
+        );
+    }
+    if (status === 'low_stock') {
+        return (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-semibold text-amber-800 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span>Low Stock</span>
+            </span>
+        );
+    }
+    return (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-[11px] font-semibold text-rose-800 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+            <span>Out of Stock</span>
+        </span>
+    );
+}
 
 export default function PublicMedicines({
     settings,
@@ -64,16 +160,18 @@ export default function PublicMedicines({
         message: '',
     });
 
-    const openReserveModal = (med: any) => {
+    const openReserveModal = (med: any | null) => {
         clearErrors();
-        const details = [med.brand_name, med.dosage_form, med.pack_size].filter(Boolean).join(', ');
+        const details = med ? [med.brand_name, med.dosage_form, med.pack_size].filter(Boolean).join(', ') : '';
         setData({
             name: '',
             contact_info: '',
             subject: 'Medicine Availability',
-            message: `Please confirm counter availability / reserve: ${med.name}${details ? ` (${details})` : ''}.`,
+            message: med
+                ? `Please confirm counter availability / reserve: ${med.name}${details ? ` (${details})` : ''}.`
+                : 'Please confirm counter availability / reserve a medicine.',
         });
-        setReserveMed(med);
+        setReserveMed(med || { name: 'General Medicine Inquiry', pack_size: '' });
     };
 
     const submitReserve = (e: FormEvent) => {
@@ -118,328 +216,473 @@ export default function PublicMedicines({
 
     const hasActiveFilters = Boolean(q || availability || category || schedule);
 
-    const badge = (status: string) => {
-        if (status === 'in_stock') {
-            return (
-                <span className="px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
-                    In Stock
-                </span>
-            );
-        }
-        if (status === 'low_stock') {
-            return (
-                <span className="px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                    Low Stock
-                </span>
-            );
-        }
-        return (
-            <span className="px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-red-50 text-red-800 border border-red-200 whitespace-nowrap">
-                Out of Stock
-            </span>
-        );
-    };
+    const lastUpdatedLabel = settings?.stock_last_updated_at
+        ? new Date(settings.stock_last_updated_at).toLocaleString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+          })
+        : null;
+
+    const inStockOnPage = Array.isArray(medicines?.data)
+        ? medicines.data.filter((m: any) => m.availability === 'in_stock').length
+        : 0;
 
     return (
         <PublicLayout settings={settings} contents={contents} primaryLicense={primaryLicense} title="Medicines & Stock">
-            <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-10 sm:py-12">
-                <nav aria-label="Breadcrumb" className="text-sm text-slate-600 mb-3">
-                    <Link href="/" className="hover:underline">
-                        {contents.nav_home || 'Home'}
-                    </Link>{' '}
-                    / <span className="text-slate-900 font-medium">{contents.nav_medicines || 'Medicines'}</span>
-                </nav>
-
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-                    <div>
-                        <h1 style={{ fontFamily: 'var(--font-display)' }} className="text-3xl sm:text-4xl font-bold text-slate-950 text-balance">
-                            {contents.medicines_page_title || 'Medicines & Live Stock'}
-                        </h1>
-                        {settings?.stock_last_updated_at && (
-                            <p className="text-sm text-slate-600 mt-1.5 tabular-nums">
-                                Stock last updated on:{' '}
-                                {new Date(settings.stock_last_updated_at).toLocaleString('en-IN', {
-                                    day: '2-digit',
-                                    month: 'short',
-                                    year: 'numeric',
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                })}
-                            </p>
-                        )}
-                    </div>
-                    <p className="text-sm font-semibold text-slate-700 tabular-nums">{medicines.total} medicines listed</p>
-                </div>
-
-                {props.flash?.success && (
-                    <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800 flex items-start gap-2.5">
-                        <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600" />
-                        <span>{props.flash.success}</span>
-                    </div>
-                )}
-
-                {/* Custom-Dropdown Filter Bar */}
-                <form
-                    onSubmit={applyFilters}
-                    style={{ backgroundColor: 'var(--p-surface)' }}
-                    className="rounded-3xl border border-slate-200/90 p-4 sm:p-5 mb-8 grid grid-cols-1 md:grid-cols-12 gap-3 items-center shadow-xs"
-                >
-                    <div className="md:col-span-3 relative">
-                        <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                            type="search"
-                            value={q}
-                            onChange={(e) => setQ(e.target.value)}
-                            placeholder={contents.medicines_search_placeholder || 'Search medicine, brand, or generic...'}
-                            className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-[15px] theme-ring transition"
-                        />
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <CustomSelect
-                            value={category}
-                            options={categoryOptions}
-                            onChange={(val) => {
-                                setCategory(val);
-                                navigateFilters({ category: val });
-                            }}
-                        />
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <CustomSelect
-                            value={schedule}
-                            options={SCHEDULE_OPTIONS}
-                            onChange={(val) => {
-                                setSchedule(val);
-                                navigateFilters({ schedule: val });
-                            }}
-                        />
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <CustomSelect
-                            value={availability}
-                            options={AVAILABILITY_OPTIONS}
-                            onChange={(val) => {
-                                setAvailability(val);
-                                navigateFilters({ availability: val });
-                            }}
-                        />
-                    </div>
-
-                    <div className="md:col-span-1">
-                        <CustomSelect
-                            value={sort}
-                            options={SORT_OPTIONS}
-                            onChange={(val) => {
-                                setSort(val);
-                                navigateFilters({ sort: val });
-                            }}
-                        />
-                    </div>
-
-                    <div className="md:col-span-2 flex gap-2">
-                        <motion.button
-                            whileTap={{ scale: 0.97 }}
-                            type="submit"
-                            style={{ backgroundColor: 'var(--p-primary)' }}
-                            className="flex-1 h-11 rounded-xl text-white text-[15px] font-semibold hover:opacity-95 transition theme-focus"
+            <div className="bg-[var(--p-bg)] min-h-[70vh] print:bg-white">
+                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-8 sm:py-12 print:py-4">
+                    {/* Deep-Theme Hero Banner */}
+                    <div
+                        className="relative overflow-hidden rounded-3xl px-6 sm:px-9 py-7 sm:py-8 mb-6 shadow-[0_18px_40px_-18px_rgba(15,76,71,0.35)] print:bg-white print:text-slate-950 print:shadow-none print:border print:border-slate-200"
+                        style={{
+                            background:
+                                'linear-gradient(115deg, var(--p-primary-deep) 0%, var(--p-primary) 62%, color-mix(in srgb, var(--p-primary) 80%, #17a38e) 100%)',
+                        }}
+                    >
+                        {/* Subtle molecular hexagon SVG pattern on right */}
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 420 220"
+                            fill="none"
+                            className="pointer-events-none hidden md:block absolute right-0 top-0 h-full w-[420px] opacity-[0.14] text-white print:hidden"
                         >
-                            {contents.medicines_search_button || 'Search'}
-                        </motion.button>
-                        {hasActiveFilters && (
-                            <button
-                                type="button"
-                                onClick={clearFilters}
-                                className="h-11 px-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 transition"
-                                aria-label="Clear filters"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        )}
-                    </div>
-                </form>
+                            <g stroke="currentColor" strokeWidth="1.5">
+                                <polygon points="260,20 295,40 295,80 260,100 225,80 225,40" />
+                                <polygon points="330,20 365,40 365,80 330,100 295,80 295,40" />
+                                <polygon points="295,80 330,100 330,140 295,160 260,140 260,100" />
+                                <polygon points="365,80 400,100 400,140 365,160 330,140 330,100" />
+                                <polygon points="225,80 260,100 260,140 225,160 190,140 190,100" />
+                                <polygon points="260,140 295,160 295,200 260,220 225,200 225,160" />
+                                <polygon points="330,140 365,160 365,200 330,220 295,200 295,160" />
+                                <circle cx="295" cy="80" r="4" fill="currentColor" />
+                                <circle cx="330" cy="100" r="4" fill="currentColor" />
+                                <circle cx="260" cy="140" r="4" fill="currentColor" />
+                                <circle cx="365" cy="160" r="3" fill="currentColor" />
+                            </g>
+                        </svg>
 
-                {medicines.data.length === 0 ? (
-                    <BentoCard hover={false} className="p-12 text-center space-y-4">
-                        <p className="text-base text-slate-600">
-                            {contents.medicines_empty_text || 'No medicines found matching your search. Try a different term or clear filters.'}
-                        </p>
-                        {hasActiveFilters && (
-                            <button
-                                type="button"
-                                onClick={clearFilters}
-                                style={{ color: 'var(--p-primary)' }}
-                                className="text-sm font-semibold hover:underline"
-                            >
-                                Reset search & filters
-                            </button>
-                        )}
-                    </BentoCard>
-                ) : (
-                    <>
-                        {/* Desktop & Tablet Table */}
-                        <div
-                            style={{ backgroundColor: 'var(--p-surface)' }}
-                            className="hidden md:block rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs"
-                        >
-                            <table className="w-full text-left text-[15px]">
-                                <thead className="bg-slate-50/90 border-b border-slate-200 text-slate-700 text-sm font-semibold">
-                                    <tr>
-                                        <th className="px-6 py-4">Medicine</th>
-                                        <th className="px-6 py-4">Schedule</th>
-                                        <th className="px-6 py-4">Availability</th>
-                                        <th className="px-6 py-4 text-right">Quantity</th>
-                                        <th className="px-6 py-4 text-right">MRP</th>
-                                        {settings?.show_purchase_rate && <th className="px-6 py-4 text-right">Purchase Rate</th>}
-                                        {showInquiry && <th className="px-6 py-4 text-right">Action</th>}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {medicines.data.map((m: any) => (
-                                        <tr key={m.id} className="hover:bg-slate-50/80 transition-colors">
-                                            <td className="px-6 py-4">
-                                                <p className="font-semibold text-base text-slate-950">{m.name}</p>
-                                                {(m.brand_name || m.generic_name || m.manufacturer) && (
-                                                    <p className="text-sm text-slate-600 mt-0.5">
-                                                        {[m.brand_name, m.generic_name, m.manufacturer].filter(Boolean).join(' • ')}
-                                                    </p>
-                                                )}
-                                                {(m.dosage_form || m.pack_size || m.category) && (
-                                                    <p className="text-xs text-slate-500 mt-0.5">
-                                                        {[m.category, m.dosage_form, m.pack_size].filter(Boolean).join(' • ')}
-                                                    </p>
-                                                )}
-                                            </td>
-                                            <td className="px-6 py-4">{scheduleBadge(m.schedule_type) || <span className="text-xs text-slate-400">—</span>}</td>
-                                            <td className="px-6 py-4">{badge(m.availability)}</td>
-                                            <td className="px-6 py-4 tabular-nums font-medium text-right text-slate-900">{m.quantity}</td>
-                                            <td className="px-6 py-4 tabular-nums font-semibold text-right text-slate-950">₹{m.mrp}</td>
-                                            {settings?.show_purchase_rate && (
-                                                <td className="px-6 py-4 tabular-nums text-slate-700 text-right">
-                                                    {m.purchase_rate ? `₹${m.purchase_rate}` : '—'}
-                                                </td>
-                                            )}
-                                            {showInquiry && (
-                                                <td className="px-6 py-4 text-right">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openReserveModal(m)}
-                                                        style={{ color: 'var(--p-primary)', borderColor: 'color-mix(in srgb, var(--p-primary) 30%, transparent)' }}
-                                                        className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl border text-xs font-semibold hover:bg-slate-50 transition whitespace-nowrap theme-focus"
-                                                    >
-                                                        {contents.medicines_reserve_btn || 'Check / Reserve'}
-                                                    </button>
-                                                </td>
-                                            )}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                            <div className="max-w-2xl space-y-3">
+                                <nav aria-label="Breadcrumb" className="text-xs text-white/75 print:hidden">
+                                    <Link href="/" className="hover:text-white transition-colors">
+                                        {contents.nav_home || 'Home'}
+                                    </Link>
+                                    <span className="mx-2 text-white/40">/</span>
+                                    <span className="text-white font-semibold">
+                                        {contents.nav_medicines || 'Medicines'}
+                                    </span>
+                                </nav>
+
+                                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3.5 py-1 text-[10.5px] font-semibold text-white/95 backdrop-blur-xs">
+                                    <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
+                                    <span>LIVE COUNTER INVENTORY • FSDA VERIFIED STOCK</span>
+                                </div>
+
+                                <h1
+                                    style={{ fontFamily: 'var(--font-display)' }}
+                                    className="text-3xl sm:text-[38px] font-extrabold text-white tracking-tight leading-tight text-balance print:text-slate-950"
+                                >
+                                    {contents.medicines_page_title || 'Medicines & Live Stock'}
+                                </h1>
+                                <p className="text-sm sm:text-[15px] text-white/80 leading-relaxed tabular-nums print:text-slate-600">
+                                    Real-time counter availability, pricing, and drug schedules.
+                                    {lastUpdatedLabel ? ` Stock last updated on ${lastUpdatedLabel}.` : ''}
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-3 print:hidden shrink-0">
+                                {showInquiry && (
+                                    <button
+                                        type="button"
+                                        onClick={() => openReserveModal(null)}
+                                        className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+                                    >
+                                        <ClipboardCheck className="w-4 h-4" />
+                                        <span>Check / Reserve Medicine</span>
+                                    </button>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={() => window.print()}
+                                    className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer"
+                                >
+                                    <Download className="w-4 h-4" />
+                                    <span>Download Full Inventory</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 4-Column Summary Stats Strip */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
+                                <span className="w-3.5 h-3.5 rounded-full bg-[var(--p-primary)]" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-extrabold text-slate-950 leading-tight tabular-nums">
+                                    {medicines.total} Total Medicines
+                                </p>
+                                <p className="text-xs text-slate-500 mt-0.5">Live Counter Inventory</p>
+                            </div>
                         </div>
 
-                        {/* Mobile Stacked Cards */}
-                        <div className="md:hidden space-y-3.5">
-                            {medicines.data.map((m: any) => (
-                                <BentoCard key={m.id} hover={false} className="p-5 space-y-3">
-                                    <div className="flex items-start justify-between gap-2">
-                                        <div className="min-w-0">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <p className="font-semibold text-base text-slate-950">{m.name}</p>
-                                                {scheduleBadge(m.schedule_type)}
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
+                                <Check className="w-4.5 h-4.5 stroke-[2.5]" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-extrabold text-slate-950 leading-tight tabular-nums">
+                                    {inStockOnPage} In Stock (Page)
+                                </p>
+                                <p className="text-xs text-slate-500 mt-0.5">Frequently Requested</p>
+                            </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
+                                <Clock className="w-4.5 h-4.5" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-extrabold text-slate-950 leading-tight">
+                                    Live Counter Sync
+                                </p>
+                                <p className="text-xs text-slate-500 truncate mt-0.5">
+                                    {lastUpdatedLabel || 'Real-time Stock Updates'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                                <Snowflake className="w-4.5 h-4.5" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-extrabold text-slate-950 leading-tight">
+                                    Cold-Chain Monitored
+                                </p>
+                                <p className="text-xs text-slate-500 mt-0.5">Insulins &amp; Biologics Safe</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {props.flash?.success && (
+                        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800 flex items-start gap-2.5">
+                            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600" />
+                            <span>{props.flash.success}</span>
+                        </div>
+                    )}
+
+                    {/* Unified White Filter Toolbar + Table Card */}
+                    <div className="rounded-2xl bg-white border border-slate-200/85 shadow-[0_12px_34px_-16px_rgba(15,23,42,0.1)] overflow-hidden">
+                        {/* Filter Toolbar */}
+                        <form
+                            onSubmit={applyFilters}
+                            className="p-4 sm:p-5 border-b border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-center print:hidden"
+                        >
+                            <div className="md:col-span-4 relative">
+                                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="search"
+                                    value={q}
+                                    onChange={(e) => setQ(e.target.value)}
+                                    placeholder={
+                                        contents.medicines_search_placeholder ||
+                                        'Search by medicine, brand, generic...'
+                                    }
+                                    className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200/90 bg-white text-xs sm:text-[13px] text-slate-800 placeholder:text-slate-400 theme-ring transition"
+                                />
+                            </div>
+
+                            <div className="md:col-span-2">
+                                <CustomSelect
+                                    value={category}
+                                    options={categoryOptions}
+                                    onChange={(val) => {
+                                        setCategory(val);
+                                        navigateFilters({ category: val });
+                                    }}
+                                />
+                            </div>
+
+                            <div className="md:col-span-2">
+                                <CustomSelect
+                                    value={schedule}
+                                    options={SCHEDULE_OPTIONS}
+                                    onChange={(val) => {
+                                        setSchedule(val);
+                                        navigateFilters({ schedule: val });
+                                    }}
+                                />
+                            </div>
+
+                            <div className="md:col-span-1">
+                                <CustomSelect
+                                    value={availability}
+                                    options={AVAILABILITY_OPTIONS}
+                                    onChange={(val) => {
+                                        setAvailability(val);
+                                        navigateFilters({ availability: val });
+                                    }}
+                                />
+                            </div>
+
+                            <div className="md:col-span-1">
+                                <CustomSelect
+                                    value={sort}
+                                    options={SORT_OPTIONS}
+                                    onChange={(val) => {
+                                        setSort(val);
+                                        navigateFilters({ sort: val });
+                                    }}
+                                />
+                            </div>
+
+                            <div className="md:col-span-2 flex gap-2">
+                                <motion.button
+                                    whileTap={{ scale: 0.97 }}
+                                    type="submit"
+                                    style={{ backgroundColor: 'var(--p-primary)' }}
+                                    className="flex-1 h-10 rounded-xl text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition theme-focus cursor-pointer"
+                                >
+                                    {contents.medicines_search_button || 'Search'}
+                                </motion.button>
+                                {hasActiveFilters && (
+                                    <button
+                                        type="button"
+                                        onClick={clearFilters}
+                                        className="h-10 px-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                        aria-label="Clear filters"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
+                        </form>
+
+                        {medicines.data.length === 0 ? (
+                            <div className="p-12 text-center space-y-3">
+                                <p className="text-sm sm:text-base text-slate-600">
+                                    {contents.medicines_empty_text ||
+                                        'No medicines found matching your search. Try a different term or clear filters.'}
+                                </p>
+                                {hasActiveFilters && (
+                                    <button
+                                        type="button"
+                                        onClick={clearFilters}
+                                        style={{ color: 'var(--p-primary)' }}
+                                        className="text-sm font-semibold hover:underline cursor-pointer"
+                                    >
+                                        Reset search &amp; filters
+                                    </button>
+                                )}
+                            </div>
+                        ) : (
+                            <>
+                                {/* Desktop Table */}
+                                <div className="hidden md:block overflow-x-auto">
+                                    <table className="w-full text-left">
+                                        <thead className="bg-slate-50/70 border-b border-slate-100 text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">
+                                            <tr>
+                                                <th className="px-6 py-3.5">Medicine &amp; Form</th>
+                                                <th className="px-4 py-3.5">Brand / Generic</th>
+                                                <th className="px-4 py-3.5">Schedule</th>
+                                                <th className="px-4 py-3.5">Availability</th>
+                                                <th className="px-4 py-3.5">Quantity</th>
+                                                <th className="px-4 py-3.5 text-right">MRP (INR)</th>
+                                                {settings?.show_purchase_rate && (
+                                                    <th className="px-4 py-3.5 text-right">PTR</th>
+                                                )}
+                                                {showInquiry && (
+                                                    <th className="px-6 py-3.5 text-right print:hidden">Action</th>
+                                                )}
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {medicines.data.map((m: any) => {
+                                                const Icon = medicineIcon(m.dosage_form);
+                                                const meta = [m.dosage_form, m.pack_size, m.category]
+                                                    .filter(Boolean)
+                                                    .join(' • ');
+                                                const brandLine = [m.brand_name, m.generic_name, m.manufacturer]
+                                                    .filter(Boolean)
+                                                    .join(' • ');
+
+                                                return (
+                                                    <tr key={m.id} className="hover:bg-[var(--p-bg)] transition-colors">
+                                                        <td className="px-6 py-3.5">
+                                                            <div className="flex items-center gap-3">
+                                                                <div className="w-9 h-9 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                                                    <Icon className="w-4 h-4" />
+                                                                </div>
+                                                                <div className="min-w-0">
+                                                                    <p className="text-[13.5px] font-bold text-slate-950 leading-tight">
+                                                                        {m.name}
+                                                                    </p>
+                                                                    {meta && (
+                                                                        <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                                                                            {meta}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-xs sm:text-[13px] text-slate-600">
+                                                            {brandLine || '—'}
+                                                        </td>
+                                                        <td className="px-4 py-3.5">
+                                                            {renderSchedulePill(m.schedule_type)}
+                                                        </td>
+                                                        <td className="px-4 py-3.5">
+                                                            {renderAvailabilityBadge(m.availability)}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-xs sm:text-[13px] font-semibold text-slate-800 tabular-nums whitespace-nowrap">
+                                                            {m.quantity} {quantityUnitLabel(m.dosage_form, m.quantity)}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-right text-[13.5px] font-bold font-mono tabular-nums text-slate-950 whitespace-nowrap">
+                                                            {formatMrp(m.mrp)}
+                                                        </td>
+                                                        {settings?.show_purchase_rate && (
+                                                            <td className="px-4 py-3.5 text-right text-xs font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                                                                {m.purchase_rate ? formatMrp(m.purchase_rate) : '—'}
+                                                            </td>
+                                                        )}
+                                                        {showInquiry && (
+                                                            <td className="px-6 py-3.5 text-right print:hidden">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openReserveModal(m)}
+                                                                    style={{ backgroundColor: 'var(--p-primary)' }}
+                                                                    className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold text-white hover:opacity-95 transition whitespace-nowrap cursor-pointer"
+                                                                >
+                                                                    <span>
+                                                                        {contents.medicines_reserve_btn || 'Reserve / Inquire'}
+                                                                    </span>
+                                                                    <ArrowUpRight className="w-3.5 h-3.5" />
+                                                                </button>
+                                                            </td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                {/* Mobile Cards */}
+                                <div className="md:hidden divide-y divide-slate-100">
+                                    {medicines.data.map((m: any) => {
+                                        const Icon = medicineIcon(m.dosage_form);
+                                        return (
+                                            <div key={m.id} className="p-4 space-y-3">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="flex items-start gap-3 min-w-0">
+                                                        <div className="w-9 h-9 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                                            <Icon className="w-4 h-4" />
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <p className="font-bold text-sm text-slate-950">{m.name}</p>
+                                                            <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                                                                {[m.brand_name, m.generic_name].filter(Boolean).join(' • ')}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    {renderAvailabilityBadge(m.availability)}
+                                                </div>
+                                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                                    <div className="flex items-center gap-2">
+                                                        {renderSchedulePill(m.schedule_type)}
+                                                        <span className="font-semibold text-slate-700 tabular-nums">
+                                                            {m.quantity} {quantityUnitLabel(m.dosage_form, m.quantity)}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2.5">
+                                                        <span className="font-mono font-bold text-slate-950">
+                                                            {formatMrp(m.mrp)}
+                                                        </span>
+                                                        {showInquiry && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openReserveModal(m)}
+                                                                style={{ backgroundColor: 'var(--p-primary)' }}
+                                                                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                                                            >
+                                                                <span>Reserve</span>
+                                                                <ArrowUpRight className="w-3 h-3" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </div>
-                                            {(m.brand_name || m.generic_name) && (
-                                                <p className="text-sm text-slate-600 mt-0.5">
-                                                    {[m.brand_name, m.generic_name].filter(Boolean).join(' • ')}
-                                                </p>
-                                            )}
-                                            {(m.dosage_form || m.pack_size || m.category) && (
-                                                <p className="text-xs text-slate-500 mt-0.5">
-                                                    {[m.category, m.dosage_form, m.pack_size].filter(Boolean).join(' • ')}
-                                                </p>
-                                            )}
-                                        </div>
-                                        {badge(m.availability)}
-                                    </div>
-                                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                                        <div className="flex flex-wrap gap-4 text-sm text-slate-700 tabular-nums">
-                                            <span>
-                                                Qty: <strong className="text-slate-950">{m.quantity}</strong>
-                                            </span>
-                                            <span>
-                                                MRP: <strong className="text-slate-950">₹{m.mrp}</strong>
-                                            </span>
-                                            {settings?.show_purchase_rate && m.purchase_rate && (
-                                                <span>
-                                                    PTR: <strong className="text-slate-950">₹{m.purchase_rate}</strong>
-                                                </span>
-                                            )}
-                                        </div>
-                                        {showInquiry && (
-                                            <button
-                                                type="button"
-                                                onClick={() => openReserveModal(m)}
-                                                style={{ color: 'var(--p-primary)', borderColor: 'color-mix(in srgb, var(--p-primary) 30%, transparent)' }}
-                                                className="inline-flex items-center justify-center min-h-[38px] px-3.5 rounded-xl border text-xs font-semibold hover:bg-slate-50 transition theme-focus"
-                                            >
-                                                {contents.medicines_reserve_btn || 'Check / Reserve'}
-                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Footer Strip: Pagination + Compliance Notice */}
+                                <div className="px-4 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                    <div className="flex flex-wrap items-center gap-4">
+                                        <p className="text-xs text-slate-600 tabular-nums">
+                                            Showing <strong className="text-slate-900">{medicines.from ?? 1}</strong>–
+                                            <strong className="text-slate-900">{medicines.to ?? medicines.data.length}</strong>{' '}
+                                            of <strong className="text-slate-900">{medicines.total}</strong> medicines (Page{' '}
+                                            {medicines.current_page} of {medicines.last_page})
+                                        </p>
+
+                                        {medicines.links?.length > 3 && (
+                                            <div className="flex flex-wrap items-center gap-1.5 print:hidden">
+                                                {medicines.links.map((link: any, i: number) => (
+                                                    <button
+                                                        key={i}
+                                                        type="button"
+                                                        disabled={!link.url}
+                                                        onClick={() =>
+                                                            link.url && router.get(link.url, {}, { preserveScroll: false })
+                                                        }
+                                                        style={
+                                                            link.active
+                                                                ? {
+                                                                      backgroundColor: 'var(--p-primary)',
+                                                                      color: '#fff',
+                                                                      borderColor: 'var(--p-primary)',
+                                                                  }
+                                                                : undefined
+                                                        }
+                                                        className={`px-2.5 h-8 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                                                            link.active
+                                                                ? ''
+                                                                : link.url
+                                                                  ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                                                                  : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                                                        }`}
+                                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                                    />
+                                                ))}
+                                            </div>
                                         )}
                                     </div>
-                                </BentoCard>
-                            ))}
-                        </div>
 
-                        {/* Pagination */}
-                        <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <p className="text-sm text-slate-600 tabular-nums">
-                                Showing <strong className="text-slate-900">{medicines.from ?? 1}</strong>–
-                                <strong className="text-slate-900">{medicines.to ?? medicines.data.length}</strong> of{' '}
-                                <strong className="text-slate-900">{medicines.total}</strong> medicines (Page {medicines.current_page} of{' '}
-                                {medicines.last_page})
-                            </p>
-                            {medicines.links?.length > 3 && (
-                                <div className="flex flex-wrap items-center gap-2">
-                                    {medicines.links.map((link: any, i: number) => (
-                                        <button
-                                            key={i}
-                                            type="button"
-                                            disabled={!link.url}
-                                            onClick={() => link.url && router.get(link.url, {}, { preserveScroll: false })}
-                                            style={
-                                                link.active
-                                                    ? { backgroundColor: 'var(--p-primary)', color: '#fff', borderColor: 'var(--p-primary)' }
-                                                    : undefined
-                                            }
-                                            className={`px-3.5 min-h-[40px] rounded-xl text-sm font-medium border transition ${
-                                                link.active
-                                                    ? ''
-                                                    : link.url
-                                                      ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                                                      : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
-                                            }`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
-                                        />
-                                    ))}
+                                    <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-2 text-[11px] font-medium text-[var(--p-primary-deep)]">
+                                        <Info className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
+                                        <span>
+                                            {contents.medicines_disclaimer ||
+                                                'Stock and prices are updated regularly. Prescription medicines require a valid medical prescription at the counter.'}
+                                        </span>
+                                    </div>
                                 </div>
-                            )}
-                        </div>
-                    </>
-                )}
-
-                {contents.medicines_disclaimer && (
-                    <div className="mt-8 rounded-2xl border border-slate-200 bg-white/80 px-5 py-4 text-sm text-slate-600 flex items-start gap-3">
-                        <Info className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--p-primary)' }} />
-                        <p className="leading-relaxed">{contents.medicines_disclaimer}</p>
+                            </>
+                        )}
                     </div>
-                )}
+                </div>
             </div>
 
             {/* Medicine Availability / Reservation Modal */}
             <AnimatePresence>
                 {reserveMed && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 print:hidden">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -457,7 +700,10 @@ export default function PublicMedicines({
                         >
                             <div className="flex items-start justify-between gap-4 mb-5">
                                 <div>
-                                    <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-xl font-bold text-slate-950">
+                                    <h2
+                                        style={{ fontFamily: 'var(--font-display)' }}
+                                        className="text-xl font-bold text-slate-950"
+                                    >
                                         {contents.medicines_reserve_modal_title || 'Check / Reserve Medicine'}
                                     </h2>
                                     <p className="text-sm text-slate-600 mt-1">
@@ -469,7 +715,7 @@ export default function PublicMedicines({
                                     type="button"
                                     onClick={() => setReserveMed(null)}
                                     aria-label="Close modal"
-                                    className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition"
+                                    className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition cursor-pointer"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
@@ -525,14 +771,14 @@ export default function PublicMedicines({
                                     <button
                                         type="button"
                                         onClick={() => setReserveMed(null)}
-                                        className="h-11 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                                        className="h-11 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                                     >
                                         Cancel
                                     </button>
                                     {(settings?.whatsapp_number || settings?.phone) && (
                                         <a
                                             href={`https://wa.me/${(settings.whatsapp_number || settings.phone).replace(/\D/g, '')}?text=${encodeURIComponent(
-                                                `${data.name ? `Hi, I am ${data.name}. ` : ''}${data.message}`,
+                                                `${data.name ? `Hi, I am ${data.name}. ` : ''}${data.message}`
                                             )}`}
                                             target="_blank"
                                             rel="noreferrer"
@@ -547,7 +793,7 @@ export default function PublicMedicines({
                                         type="submit"
                                         disabled={processing}
                                         style={{ backgroundColor: 'var(--p-primary)' }}
-                                        className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-60 theme-focus"
+                                        className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-60 theme-focus cursor-pointer"
                                     >
                                         <Send className="w-4 h-4" />
                                         <span>{processing ? 'Sending...' : contents.contact_form_submit || 'Send Inquiry'}</span>
