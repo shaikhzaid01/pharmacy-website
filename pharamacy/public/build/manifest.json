@@ -276,12 +276,12 @@
     "name": "vendor-react"
   },
   "resources/css/app.css": {
-    "file": "assets/css-BxrETbXU.css",
+    "file": "assets/css-BudOgwjj.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-Cl-qVinG.js",
+    "file": "assets/app-DUtrCNxR.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -314,7 +314,7 @@
       "resources/js/pages/Public/Unpublished.tsx"
     ],
     "css": [
-      "assets/css-BxrETbXU.css"
+      "assets/css-BudOgwjj.css"
     ]
   },
   "resources/js/pages/Admin/Appearance.tsx": {
@@ -637,7 +637,7 @@
     ]
   },
   "resources/js/pages/Public/Home.tsx": {
-    "file": "assets/Home-BCeqPV2j.js",
+    "file": "assets/Home-2VRFLqDM.js",
     "name": "Home",
     "src": "resources/js/pages/Public/Home.tsx",
     "isDynamicEntry": true,
