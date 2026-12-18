@@ -77,7 +77,13 @@ export default function PublicHome({
             )}
 
             {/* Clinical quality & safety pillars */}
-            {isEnabled('home_guarantees') && <GuaranteesSection contents={contents} />}
+            {isEnabled('home_guarantees') && (
+                <GuaranteesSection
+                    contents={contents}
+                    settings={settings}
+                    pharmacists={pharmacists}
+                />
+            )}
 
             {/* How counter verification & pickup works */}
             {isEnabled('home_how_it_works') && <HowItWorksSection contents={contents} />}
