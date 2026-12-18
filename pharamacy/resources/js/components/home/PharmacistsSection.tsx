@@ -1,101 +1,235 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Award, Clock } from 'lucide-react';
-import { BentoCard, StaggerGrid, StaggerItem } from '@/components/MotionPrimitives';
+import { ArrowRight, Check, Clock, Sparkles } from 'lucide-react';
+import { RevealSection } from '@/components/MotionPrimitives';
 import { getInitials } from '@/components/pharmacy-badges';
+
+interface PharmacistRecord {
+    id: number;
+    full_name: string;
+    role?: string;
+    qualification: string;
+    registration_number: string;
+    registration_authority: string;
+    specialization?: string;
+    experience_years?: number;
+    duty_schedule?: string;
+    photo_path?: string | null;
+    status?: string;
+}
 
 interface PharmacistsSectionProps {
     contents: any;
-    pharmacists: any[];
+    pharmacists: PharmacistRecord[];
+}
+
+function splitSpecializationTags(spec?: string): string[] {
+    if (!spec) return [];
+    return spec
+        .split(/\s*(?:&|,|\/|\|)\s*/)
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 2);
+}
+
+function shortCouncilLabel(authority?: string): string {
+    if (!authority) return 'State Council';
+    const lower = authority.toLowerCase();
+    if (lower.includes('uttar pradesh')) return 'UPPC';
+    if (lower.includes('maharashtra')) return 'MSPC';
+    if (lower.includes('delhi')) return 'DPCI';
+    if (lower.includes('karnataka')) return 'KSPC';
+    return 'State Council';
 }
 
 /**
- * Registered pharmacists grid with photo/initials, registration details and
- * specialization / experience / duty-schedule chips.
+ * Registered Pharmacists section matching the exact 2-column reference UI:
+ * - Left: eyebrow pill, bold deep-teal headline, subheading, editorial copy,
+ *   2 check pills, dark-teal "View All Pharmacists ->" button, and micro caption.
+ * - Right: 3-col grid of clean vertical pharmacist cards (no overlays on photo).
  */
 export default function PharmacistsSection({ contents, pharmacists }: PharmacistsSectionProps) {
-    return (
-        <section id="pharmacists" className="bg-slate-100/80 border-y border-slate-200/80 py-16 sm:py-20">
-            <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10">
-                    <div>
-                        <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-2xl sm:text-3xl font-bold text-slate-950 text-balance">
-                            {contents.pharmacist_section_title || 'Registered Pharmacists'}
-                        </h2>
-                        <p className="text-base text-slate-600 mt-1.5">{contents.pharmacist_section_subtitle}</p>
-                    </div>
-                    <Link
-                        href="/registered-pharmacists"
-                        style={{ color: 'var(--p-primary)' }}
-                        className="text-base font-semibold hover:underline inline-flex items-center gap-1 min-h-[44px]"
-                    >
-                        <span>{contents.pharmacist_view_all_cta || 'View all pharmacists'}</span>
-                        <ArrowRight className="w-4 h-4" />
-                    </Link>
-                </div>
+    const activePharmacists = pharmacists.filter(
+        (p) => (p.status || 'currently_appointed') === 'currently_appointed'
+    );
 
-                <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                    {pharmacists.map((p: any) => (
-                        <StaggerItem key={p.id}>
-                            <BentoCard className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5 h-full">
-                                {p.photo_path ? (
-                                    <img
-                                        src={`/storage/${p.photo_path}`}
-                                        alt={p.full_name}
-                                        className="w-22 h-22 rounded-2xl object-cover border border-slate-200 shrink-0"
-                                    />
-                                ) : (
-                                    <div
-                                        style={{ backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' }}
-                                        className="w-22 h-22 rounded-2xl flex items-center justify-center font-bold text-2xl shrink-0 border border-current/15"
+    const primaryCouncil = shortCouncilLabel(activePharmacists[0]?.registration_authority);
+    const gridClass =
+        activePharmacists.length === 1
+            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
+            : activePharmacists.length === 2
+              ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
+              : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5';
+
+    return (
+        <RevealSection>
+            <section
+                id="pharmacists"
+                className="relative overflow-hidden bg-[#f8fbfb] py-10 sm:py-12"
+            >
+                <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                        {/* Left Column: Editorial Intro + Check Pills + CTA */}
+                        <div className="lg:col-span-4 space-y-5">
+                            {/* Top Eyebrow Pill */}
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf4f2] border border-teal-800/10 px-3.5 py-1.5">
+                                <Sparkles className="w-3.5 h-3.5 text-[#0f5e56] shrink-0" />
+                                <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f4c45]">
+                                    {contents.pharmacist_section_eyebrow || 'Meet Our Pharmacists • Verified Appointments'}
+                                </span>
+                            </div>
+
+                            {/* Bold Deep-Teal Display Heading */}
+                            <h2
+                                style={{ fontFamily: 'var(--font-display)' }}
+                                className="text-3xl sm:text-[40px] font-extrabold text-[#0f443d] tracking-tight leading-[1.1] text-balance"
+                            >
+                                {contents.pharmacist_hero_heading || 'Your Partner in Health and Healing'}
+                            </h2>
+
+                            {/* Subheading */}
+                            <h3 className="text-base sm:text-[17px] font-bold text-slate-900 leading-snug">
+                                {contents.pharmacist_section_title || 'Registered Pharmacists Appointed at Our Pharmacy'}
+                            </h3>
+
+                            {/* Body Copy */}
+                            <p className="text-sm text-slate-600 leading-relaxed">
+                                {contents.pharmacist_section_subtitle ||
+                                    `Only pharmacists whose appointment is currently active are verified and listed here. Every dispensing professional is duly registered with the ${primaryCouncil === 'UPPC' ? 'Uttar Pradesh Pharmacy Council (UPPC)' : 'State Pharmacy Council'} under the Pharmacy Act, 1948, ensuring safe, qualified, and trustworthy medical supervision.`}
+                            </p>
+
+                            {/* Stacked Check Pills */}
+                            <div className="flex flex-col items-start gap-2.5 pt-1">
+                                <span className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)]">
+                                    <Check className="w-3.5 h-3.5 text-[#0f645c] shrink-0" />
+                                    <span>{primaryCouncil} State Council Registered</span>
+                                </span>
+                                <span className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)]">
+                                    <Check className="w-3.5 h-3.5 text-[#0f645c] shrink-0" />
+                                    <span>100% Active Appointments</span>
+                                </span>
+                            </div>
+
+                            {/* Dark Teal CTA Button */}
+                            <div className="pt-2 space-y-2.5">
+                                <Link
+                                    href="/registered-pharmacists"
+                                    style={{ backgroundColor: '#114f48' }}
+                                    className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition"
+                                >
+                                    <span>{contents.pharmacist_view_all_cta || 'View All Pharmacists'}</span>
+                                    <ArrowRight className="w-4 h-4" />
+                                </Link>
+                                <p className="text-[11.5px] text-slate-500 leading-snug max-w-[260px]">
+                                    All licenses &amp; qualifications are verified live on official regulatory records.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Right Column: Clean Vertical Pharmacist Cards */}
+                        <div className={`lg:col-span-8 ${gridClass}`}>
+                            {activePharmacists.map((p, idx) => {
+                                const specTags = splitSpecializationTags(p.specialization);
+                                const council = shortCouncilLabel(p.registration_authority);
+                                const roleLabel =
+                                    p.role ||
+                                    (idx === 0
+                                        ? 'Lead Registered Pharmacist'
+                                        : idx === 1
+                                          ? 'Senior Clinical Pharmacist'
+                                          : 'Pharmacist & Counselor');
+
+                                return (
+                                    <article
+                                        key={p.id}
+                                        className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.1)] overflow-hidden flex flex-col hover:shadow-[0_14px_34px_-12px_rgba(15,94,86,0.16)] hover:border-teal-700/20 transition-all duration-300"
                                     >
-                                        {getInitials(p.full_name)}
-                                    </div>
-                                )}
-                                <div className="min-w-0 space-y-2 flex-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <h3 style={{ fontFamily: 'var(--font-display)' }} className="font-bold text-xl text-slate-950">
-                                            {p.full_name}
-                                        </h3>
-                                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                            {contents.pharmacist_status_badge || 'Currently Appointed'}
-                                        </span>
-                                    </div>
-                                    <p className="text-[15px] text-slate-700 flex flex-wrap items-center gap-1.5">
-                                        <Award className="w-4 h-4 shrink-0" style={{ color: 'var(--p-primary)' }} />
-                                        <span className="font-medium">{p.qualification}</span>
-                                        <span>•</span>
-                                        <span className="font-mono font-semibold text-slate-900">{p.registration_number}</span>
-                                    </p>
-                                    <p className="text-sm text-slate-600">{p.registration_authority}</p>
-                                    {(p.specialization || p.experience_years || p.duty_schedule) && (
-                                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                                            {p.specialization && (
-                                                <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                                                    {p.specialization}
-                                                </span>
-                                            )}
-                                            {p.experience_years && (
-                                                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200 tabular-nums">
-                                                    {p.experience_years}+ yrs exp
-                                                </span>
-                                            )}
-                                            {p.duty_schedule && (
-                                                <span
-                                                    style={{ backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' }}
-                                                    className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                                        {/* Clean Portrait Image (no overlays) */}
+                                        <div className="aspect-[4/4.2] w-full overflow-hidden bg-slate-100">
+                                            {p.photo_path ? (
+                                                <img
+                                                    src={`/storage/${p.photo_path}`}
+                                                    alt={p.full_name}
+                                                    className="w-full h-full object-cover object-top"
+                                                />
+                                            ) : (
+                                                <div
+                                                    style={{ backgroundColor: '#e8f4f2', color: '#0f5e56' }}
+                                                    className="w-full h-full flex items-center justify-center font-extrabold text-4xl"
                                                 >
-                                                    <Clock className="w-3 h-3" />
-                                                    {p.duty_schedule}
-                                                </span>
+                                                    {getInitials(p.full_name)}
+                                                </div>
                                             )}
                                         </div>
-                                    )}
-                                </div>
-                            </BentoCard>
-                        </StaggerItem>
-                    ))}
-                </StaggerGrid>
-            </div>
-        </section>
+
+                                        {/* Card Body */}
+                                        <div className="p-4 sm:p-5 flex-1 flex flex-col">
+                                            <h3
+                                                style={{ fontFamily: 'var(--font-display)' }}
+                                                className="text-[17px] font-extrabold text-slate-950 leading-tight"
+                                            >
+                                                {p.full_name}
+                                            </h3>
+                                            <p className="text-xs text-slate-500 mt-0.5">{roleLabel}</p>
+
+                                            {/* Active Status Pill */}
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] text-[#117a54] px-2.5 py-0.5 text-[11px] font-semibold mt-2.5 w-fit">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                                <span>{contents.pharmacist_status_badge || 'Currently Appointed'}</span>
+                                            </span>
+
+                                            {/* Qualification + Registration Number */}
+                                            <p className="text-xs font-semibold text-slate-800 mt-3 leading-snug">
+                                                <span>{p.qualification}</span>
+                                                <span className="mx-1.5 text-slate-400">•</span>
+                                                <span className="font-mono">{p.registration_number}</span>
+                                            </p>
+                                            <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+                                                {p.registration_authority}
+                                            </p>
+
+                                            {/* Specialization & Experience Chips */}
+                                            {(specTags.length > 0 || p.experience_years) && (
+                                                <div className="flex flex-wrap gap-1.5 mt-3">
+                                                    {specTags.map((tag) => (
+                                                        <span
+                                                            key={tag}
+                                                            className="rounded-lg bg-slate-100 border border-slate-200/70 px-2.5 py-1 text-[10.5px] font-semibold text-slate-700 leading-none"
+                                                        >
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                    {p.experience_years && (
+                                                        <span className="rounded-lg bg-slate-100 border border-slate-200/70 px-2.5 py-1 text-[10.5px] font-semibold text-slate-700 leading-none tabular-nums">
+                                                            {p.experience_years}+ Yrs Exp
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {/* Divider + Duty Schedule + Verify Link */}
+                                            <div className="mt-auto pt-3.5">
+                                                <div className="border-t border-slate-100 pt-3 flex items-center gap-1.5 text-[11.5px] text-slate-600 font-medium">
+                                                    <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                    <span className="truncate">
+                                                        {p.duty_schedule || 'Mon–Sat: 9:00 AM – 6:00 PM'}
+                                                    </span>
+                                                </div>
+                                                <Link
+                                                    href="/registered-pharmacists"
+                                                    className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0f645c] hover:underline mt-2"
+                                                >
+                                                    <span>Verify {council} Registration</span>
+                                                    <Check className="w-3.5 h-3.5" />
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </RevealSection>
     );
 }

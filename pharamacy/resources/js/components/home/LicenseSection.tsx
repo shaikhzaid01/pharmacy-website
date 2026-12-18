@@ -124,7 +124,7 @@ export default function LicenseSection({
         <RevealSection>
             <section
                 id="license"
-                className="relative overflow-hidden py-16 sm:py-24"
+                className="relative overflow-hidden py-10 sm:py-14"
                 style={{
                     background:
                         'radial-gradient(circle at 82% 20%, rgba(20, 128, 114, 0.08), transparent 42%), radial-gradient(circle at 12% 85%, rgba(20, 128, 114, 0.07), transparent 40%), linear-gradient(180deg, #f5fbfa 0%, #eff7f6 100%)',

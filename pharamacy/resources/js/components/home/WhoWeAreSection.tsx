@@ -77,7 +77,7 @@ export default function WhoWeAreSection({
 
     return (
         <section
-            className="relative overflow-hidden py-14 sm:py-20"
+            className="relative overflow-hidden py-10 sm:py-12"
             style={{
                 background: 'linear-gradient(180deg, #ffffff 0%, #f6fbfa 100%)',
             }}

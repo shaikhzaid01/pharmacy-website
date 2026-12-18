@@ -93,14 +93,25 @@ export default function PublicHome({
 
             {/* Live stock highlights */}
             {isEnabled('home_stock') && featuredMedicines.length > 0 && (
-                <StockSection contents={contents} featuredMedicines={featuredMedicines} />
+                <StockSection
+                    contents={contents}
+                    featuredMedicines={featuredMedicines}
+                    totalMedicinesCount={totalMedicinesCount}
+                    primaryLicense={primaryLicense}
+                />
             )}
 
             {/* Patient & regulatory FAQ accordion */}
-            {isEnabled('home_faq') && <FaqSection contents={contents} />}
+            {isEnabled('home_faq') && <FaqSection contents={contents} settings={settings} />}
 
             {/* Contact & premises */}
-            {isEnabled('home_contact') && <ContactSection contents={contents} settings={settings} />}
+            {isEnabled('home_contact') && (
+                <ContactSection
+                    contents={contents}
+                    settings={settings}
+                    primaryLicense={primaryLicense}
+                />
+            )}
         </PublicLayout>
     );
 }

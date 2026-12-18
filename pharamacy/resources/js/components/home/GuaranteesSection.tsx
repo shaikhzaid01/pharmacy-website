@@ -78,7 +78,7 @@ export default function GuaranteesSection({
 
     return (
         <RevealSection>
-            <section id="guarantees" className="relative overflow-hidden bg-[#fafcfb] border-t border-slate-200/70 py-16 sm:py-24">
+            <section id="guarantees" className="relative overflow-hidden bg-[#fafcfb] py-10 sm:py-12">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
                         {/* Left Column: Heading, 2x2 Cards, Bottom Check Pills */}
