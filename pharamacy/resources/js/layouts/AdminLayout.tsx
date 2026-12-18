@@ -33,6 +33,7 @@ const navItems = [
     { label: 'Pharmacists', href: '/admin/pharmacists', icon: Users },
     { label: 'Medicines & Stock', href: '/admin/medicines', icon: Pill },
     { label: 'Appearance & CMS', href: '/admin/appearance', icon: Palette },
+    { label: 'Brands & Who We Are', href: '/admin/brands', icon: Palette },
     { label: 'SMTP Mail Settings', href: '/admin/mail-settings', icon: Mail },
     { label: 'QR Code', href: '/admin/qr-code', icon: QrCode },
 ];

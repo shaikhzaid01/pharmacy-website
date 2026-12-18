@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ContactInquiry;
 use App\Models\License;
 use App\Models\Medicine;
+use App\Models\PartnerBrand;
 use App\Models\Pharmacist;
 use App\Models\PharmacySetting;
 use App\Models\SiteContent;
@@ -84,6 +85,7 @@ class PublicPharmacyController extends Controller
                 ->take(6)
                 ->get(),
             'totalMedicinesCount' => Medicine::count(),
+            'partnerBrands' => PartnerBrand::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
             'qrSvg' => $this->generateQrSvg(url('/license-details')),
         ]);
     }

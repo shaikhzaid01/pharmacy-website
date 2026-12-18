@@ -1,37 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { Clock, FileBadge, Info, Printer, QrCode, ShieldCheck } from 'lucide-react';
 import { BentoCard, StaggerGrid, StaggerItem } from '@/components/MotionPrimitives';
+import { fmtDate, getValidityBadge } from '@/components/pharmacy-badges';
 import PublicLayout from '@/layouts/PublicLayout';
-
-const fmtDate = (d?: string) =>
-    d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-
-const getValidityBadge = (expiryDate: string) => {
-    const diffDays = Math.ceil((new Date(expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-    if (diffDays > 30) {
-        return {
-            label: `Valid until ${fmtDate(expiryDate)}`,
-            countdown: `${diffDays} days remaining`,
-            cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-            countdownCls: 'text-emerald-700',
-        };
-    }
-    if (diffDays > 0) {
-        return {
-            label: `Expiring Soon (${fmtDate(expiryDate)})`,
-            countdown: `${diffDays} ${diffDays === 1 ? 'day' : 'days'} remaining`,
-            cls: 'bg-amber-50 text-amber-800 border-amber-200',
-            countdownCls: 'text-amber-700',
-        };
-    }
-    const daysAgo = Math.abs(diffDays);
-    return {
-        label: `Expired on ${fmtDate(expiryDate)}`,
-        countdown: daysAgo === 0 ? 'Expires today' : `Expired ${daysAgo} ${daysAgo === 1 ? 'day' : 'days'} ago`,
-        cls: 'bg-red-50 text-red-800 border-red-200',
-        countdownCls: 'text-red-700',
-    };
-};
 
 export default function PublicLicenses({ settings, contents = {}, primaryLicense, licenses = [], qrSvg }: any) {
     return (

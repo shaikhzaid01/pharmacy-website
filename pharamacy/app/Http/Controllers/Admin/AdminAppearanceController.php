@@ -8,6 +8,8 @@ use App\Models\PharmacySetting;
 use App\Models\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -41,6 +43,8 @@ class AdminAppearanceController extends Controller
 
         PharmacySetting::firstOrFail()->update($validated + ['info_last_updated_at' => now()]);
 
+        Cache::forget('public_shared_props');
+
         return back()->with('success', 'Theme & color palette updated.');
     }
 
@@ -57,6 +61,8 @@ class AdminAppearanceController extends Controller
         }
 
         PharmacySetting::first()?->update(['info_last_updated_at' => now()]);
+
+        Cache::forget('public_shared_props');
 
         return back()->with('success', 'All website text & labels updated.');
     }
@@ -78,6 +84,37 @@ class AdminAppearanceController extends Controller
             'info_last_updated_at' => now(),
         ]);
 
+        Cache::forget('public_shared_props');
+
         return back()->with('success', 'Section visibility toggles updated.');
+    }
+
+    public function updateHeroBanner(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'hero_banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'remove_hero_banner' => ['nullable', 'boolean'],
+        ]);
+
+        $settings = PharmacySetting::firstOrFail();
+
+        if ($request->boolean('remove_hero_banner') && $settings->hero_banner_path) {
+            Storage::disk('public')->delete($settings->hero_banner_path);
+            $settings->hero_banner_path = null;
+        }
+
+        if ($request->hasFile('hero_banner')) {
+            if ($settings->hero_banner_path) {
+                Storage::disk('public')->delete($settings->hero_banner_path);
+            }
+            $settings->hero_banner_path = $request->file('hero_banner')->store('branding', 'public');
+        }
+
+        $settings->info_last_updated_at = now();
+        $settings->save();
+
+        Cache::forget('public_shared_props');
+
+        return back()->with('success', 'Hero banner updated.');
     }
 }

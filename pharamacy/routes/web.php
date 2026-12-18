@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAppearanceController;
+use App\Http\Controllers\Admin\PartnerBrandController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminInquiryController;
@@ -63,6 +64,14 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::post('/appearance/theme', [AdminAppearanceController::class, 'updateTheme'])->name('appearance.theme');
     Route::post('/appearance/contents', [AdminAppearanceController::class, 'updateContents'])->name('appearance.contents');
     Route::post('/appearance/toggles', [AdminAppearanceController::class, 'updateToggles'])->name('appearance.toggles');
+    Route::post('/appearance/hero-banner', [AdminAppearanceController::class, 'updateHeroBanner'])->name('appearance.hero-banner');
+
+    // Brands & Who We Are Management
+    Route::get('/brands', [PartnerBrandController::class, 'index'])->name('brands');
+    Route::post('/brands', [PartnerBrandController::class, 'store'])->name('brands.store');
+    Route::post('/brands/{brand}', [PartnerBrandController::class, 'update'])->name('brands.update');
+    Route::delete('/brands/{brand}', [PartnerBrandController::class, 'destroy'])->name('brands.destroy');
+    Route::post('/who-we-are', [PartnerBrandController::class, 'updateWhoWeAre'])->name('who-we-are.update');
 
     Route::get('/mail-settings', [AdminMailSettingController::class, 'edit'])->name('mail-settings');
     Route::post('/mail-settings', [AdminMailSettingController::class, 'update'])->name('mail-settings.update');

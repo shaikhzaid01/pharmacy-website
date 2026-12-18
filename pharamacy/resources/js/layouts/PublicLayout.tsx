@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Clock, Menu, Phone, Search, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, Clock, Mail, Menu, Phone, Search, ShieldCheck, X } from 'lucide-react';
 import { PropsWithChildren, useState } from 'react';
 import { PageTransition } from '@/components/MotionPrimitives';
 import { getThemeCssVars } from '@/lib/palettes';
@@ -82,31 +82,46 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
             </a>
 
             {/* Top Regulatory Utility Bar */}
-            <div style={{ backgroundColor: 'var(--p-secondary)' }} className="text-slate-200 text-xs border-b border-white/10 print:hidden">
+            {/* Top Utility Bar */}
+            <div style={{ backgroundColor: 'var(--p-primary)' }} className="text-white/95 text-xs border-b border-white/15 print:hidden">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-9 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="inline-flex items-center gap-1.5 font-medium text-white shrink-0">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
                             <span>{safeContents.trust_dock_compliance_code}</span>
                         </span>
-                        {safeSettings?.business_hours && (
-                            <span className="hidden md:inline-flex items-center gap-1.5 text-slate-300 truncate">
-                                <span className="text-white/30">|</span>
-                                <Clock className="w-3.5 h-3.5 shrink-0" />
-                                <span className="truncate">{safeSettings.business_hours}</span>
-                            </span>
+                        {primaryLicense?.license_number && (
+                            <Link href="/license-details" className="hidden sm:inline-flex items-center gap-2 text-white/80 hover:text-white transition truncate">
+                                <span className="text-white/35">|</span>
+                                <span>{primaryLicense.license_number}</span>
+                            </Link>
                         )}
                     </div>
-                    <div className="flex items-center gap-4 shrink-0">
-                        {safeSettings?.phone && (
-                            <a href={`tel:${safeSettings.phone}`} className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white transition font-medium tabular-nums">
-                                <Phone className="w-3 h-3" />
-                                <span>{safeSettings.phone}</span>
+                    <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                        {safeSettings?.email && (
+                            <a href={`mailto:${safeSettings.email}`} className="hidden md:inline-flex items-center gap-1.5 text-white/90 hover:text-white transition">
+                                <Mail className="w-3.5 h-3.5" />
+                                <span>{safeSettings.email}</span>
                             </a>
                         )}
-                        <Link href="/license-details" className="hidden sm:inline-flex items-center gap-1 text-slate-300 hover:text-white transition">
-                            <span>{primaryLicense?.license_number}</span>
-                        </Link>
+                        {safeSettings?.phone && (
+                            <>
+                                {safeSettings?.email && <span className="hidden md:inline text-white/35">|</span>}
+                                <a href={`tel:${safeSettings.phone}`} className="inline-flex items-center gap-1.5 text-white/95 hover:text-white transition font-medium tabular-nums">
+                                    <Phone className="w-3.5 h-3.5" />
+                                    <span>{safeSettings.phone}</span>
+                                </a>
+                            </>
+                        )}
+                        {safeSettings?.business_hours && (
+                            <>
+                                <span className="hidden lg:inline text-white/35">|</span>
+                                <span className="hidden lg:inline-flex items-center gap-1.5 text-white/90 truncate">
+                                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                                    <span className="truncate">{safeSettings.business_hours}</span>
+                                </span>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

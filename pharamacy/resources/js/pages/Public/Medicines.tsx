@@ -4,6 +4,7 @@ import { CheckCircle2, Info, MessageCircle, Search, Send, X } from 'lucide-react
 import { FormEvent, useMemo, useState } from 'react';
 import CustomSelect from '@/components/CustomSelect';
 import { BentoCard } from '@/components/MotionPrimitives';
+import { scheduleBadge } from '@/components/pharmacy-badges';
 import PublicLayout from '@/layouts/PublicLayout';
 
 const AVAILABILITY_OPTIONS = [
@@ -28,37 +29,6 @@ const SORT_OPTIONS = [
     { value: 'mrp_asc', label: 'MRP (Low)' },
     { value: 'mrp_desc', label: 'MRP (High)' },
 ];
-
-const scheduleBadge = (schedule?: string) => {
-    if (!schedule) return null;
-    const normalized = schedule.trim().toUpperCase();
-    if (normalized === 'OTC') {
-        return (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
-                {schedule}
-            </span>
-        );
-    }
-    if (normalized.includes('X')) {
-        return (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 whitespace-nowrap">
-                {schedule}
-            </span>
-        );
-    }
-    if (normalized.includes('H1')) {
-        return (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                {schedule}
-            </span>
-        );
-    }
-    return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 whitespace-nowrap">
-            {schedule}
-        </span>
-    );
-};
 
 export default function PublicMedicines({
     settings,

@@ -85,6 +85,27 @@ const SECTION_TOGGLES = [
 type ToggleKey = (typeof SECTION_TOGGLES)[number]['key'];
 
 export default function AdminAppearance({ settings, contents }: { settings: any; contents: ContentItem[] }) {
+    const heroForm = useForm<{ hero_banner: File | null; remove_hero_banner: boolean }>({
+        hero_banner: null,
+        remove_hero_banner: false,
+    });
+
+    const submitHeroBanner = (e: FormEvent) => {
+        e.preventDefault();
+        heroForm.post('/admin/appearance/hero-banner', {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => heroForm.reset('hero_banner', 'remove_hero_banner'),
+        });
+    };
+
+    const removeHeroBanner = () => {
+        heroForm.transform(() => ({ hero_banner: null, remove_hero_banner: true }));
+        heroForm.post('/admin/appearance/hero-banner', {
+            preserveScroll: true,
+            onFinish: () => heroForm.transform((data) => data),
+        });
+    };
     const [activeTab, setActiveTab] = useState<'theme' | 'text' | 'toggles'>('theme');
     const [showCustomColors, setShowCustomColors] = useState(false);
     const [activePageId, setActivePageId] = useState<string>('home');
@@ -199,6 +220,55 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                     <span>3. Section & Feature Toggles</span>
                 </button>
             </div>
+
+            {activeTab === 'theme' && (
+                    <form onSubmit={submitHeroBanner} className="mb-6 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900">Hero Banner Image</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">Upload a wide, high-resolution pharmacy photo (JPG, PNG, WebP, max 4MB) for the homepage hero background.</p>
+                            </div>
+                            {settings?.hero_banner_path && (
+                                <button
+                                    type="button"
+                                    onClick={removeHeroBanner}
+                                    disabled={heroForm.processing}
+                                    className="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition shrink-0"
+                                >
+                                    Remove Banner
+                                </button>
+                            )}
+                        </div>
+                        {settings?.hero_banner_path && (
+                            <div className="mb-4 rounded-xl overflow-hidden border border-slate-200 h-40 bg-slate-100">
+                                <img
+                                    src={`/storage/${settings.hero_banner_path}`}
+                                    alt="Current Hero Banner"
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                        )}
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                            <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) => heroForm.setData('hero_banner', e.target.files?.[0] ?? null)}
+                                className="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                            />
+                            <button
+                                type="submit"
+                                disabled={heroForm.processing || !heroForm.data.hero_banner}
+                                style={{ backgroundColor: 'var(--p-primary)' }}
+                                className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs disabled:opacity-50 shrink-0"
+                            >
+                                {heroForm.processing ? 'Uploading...' : 'Save Banner'}
+                            </button>
+                        </div>
+                        {heroForm.errors.hero_banner && (
+                            <p className="text-xs text-rose-600 mt-2">{heroForm.errors.hero_banner}</p>
+                        )}
+                    </form>
+            )}
 
             {activeTab === 'theme' && (
                 <form onSubmit={submitTheme} className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">

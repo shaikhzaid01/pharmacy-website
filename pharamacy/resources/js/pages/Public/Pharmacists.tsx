@@ -1,13 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { Award, Clock, Info, ShieldCheck } from 'lucide-react';
 import { BentoCard, StaggerGrid, StaggerItem } from '@/components/MotionPrimitives';
+import { getInitials } from '@/components/pharmacy-badges';
 import PublicLayout from '@/layouts/PublicLayout';
-
-const getInitials = (name: string) => {
-    const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    return name.slice(0, 2).toUpperCase();
-};
 
 export default function PublicPharmacists({ settings, contents = {}, primaryLicense, pharmacists = [] }: any) {
     return (
