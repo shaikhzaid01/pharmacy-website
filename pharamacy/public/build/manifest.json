@@ -276,12 +276,12 @@
     "name": "vendor-react"
   },
   "resources/css/app.css": {
-    "file": "assets/css-DMGfChpz.css",
+    "file": "assets/css-BxrETbXU.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-CKyfRrOi.js",
+    "file": "assets/app-Cl-qVinG.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -314,7 +314,7 @@
       "resources/js/pages/Public/Unpublished.tsx"
     ],
     "css": [
-      "assets/css-DMGfChpz.css"
+      "assets/css-BxrETbXU.css"
     ]
   },
   "resources/js/pages/Admin/Appearance.tsx": {
@@ -637,7 +637,7 @@
     ]
   },
   "resources/js/pages/Public/Home.tsx": {
-    "file": "assets/Home-Dbu0OHNo.js",
+    "file": "assets/Home-BCeqPV2j.js",
     "name": "Home",
     "src": "resources/js/pages/Public/Home.tsx",
     "isDynamicEntry": true,
@@ -655,10 +655,10 @@
       "_arrow-up-right-D1HPQYMM.js",
       "_pill-DXIrdbJV.js",
       "_pharmacy-badges-DiAPnfPY.js",
-      "_qr-code-CVieJdP0.js",
+      "_circle-check-D1v-XHdX.js",
+      "_download-BsgHiNw0.js",
       "_award-Ck-Kkgjj.js",
-      "_PublicLayout-BZcz3p0L.js",
-      "_circle-check-D1v-XHdX.js"
+      "_PublicLayout-BZcz3p0L.js"
     ]
   },
   "resources/js/pages/Public/Legal.tsx": {

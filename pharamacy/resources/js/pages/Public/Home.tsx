@@ -24,6 +24,7 @@ export default function PublicHome({
     settings,
     contents = {},
     primaryLicense,
+    licenses = [],
     totalLicensesCount = 0,
     pharmacists = [],
     featuredMedicines = [],
@@ -56,13 +57,20 @@ export default function PublicHome({
             />
 
             {/* Who we are + floating checklist + brand logo marquee */}
-            <WhoWeAreSection contents={contents} settings={settings} partnerBrands={partnerBrands} />
+            <WhoWeAreSection
+                contents={contents}
+                settings={settings}
+                primaryLicense={primaryLicense}
+                partnerBrands={partnerBrands}
+            />
 
             {/* Primary license dossier + verification QR */}
             {isEnabled('home_license') && primaryLicense && (
                 <LicenseSection
                     contents={contents}
                     primaryLicense={primaryLicense}
+                    licenses={licenses}
+                    settings={settings}
                     totalLicensesCount={totalLicensesCount}
                     qrSvg={qrSvg}
                 />

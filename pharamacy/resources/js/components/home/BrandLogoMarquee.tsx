@@ -13,6 +13,7 @@ const FALLBACK_BRANDS: PartnerBrand[] = [
     { id: 3, name: "Dr. Reddy's", logo_path: null, website_url: null },
     { id: 4, name: 'Lupin', logo_path: null, website_url: null },
     { id: 5, name: 'Alkem Labs', logo_path: null, website_url: null },
+    { id: 6, name: 'Abbott', logo_path: null, website_url: null },
 ];
 
 /**
@@ -158,8 +159,35 @@ function FallbackBrandLogo({ name }: { name: string }) {
         );
     }
 
+    if (normalized === 'abbott') {
+        return (
+            <svg viewBox="0 0 136 36" className="h-8 sm:h-9 w-auto" role="img" aria-label="Abbott">
+                <g transform="translate(2, 6)">
+                    <path
+                        d="M4 6 H24 V20 H14 V14 H20 V10 H8 V16 H14 V20 H4 Z"
+                        fill="none"
+                        stroke="#0096D6"
+                        strokeWidth="2.8"
+                        strokeLinejoin="round"
+                    />
+                </g>
+                <text
+                    x="34"
+                    y="24"
+                    fill="#0F3D5E"
+                    fontFamily="'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif"
+                    fontSize="21"
+                    fontWeight="800"
+                    letterSpacing="-0.2"
+                >
+                    Abbott
+                </text>
+            </svg>
+        );
+    }
+
     return (
-        <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-700 whitespace-nowrap">
+        <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-600 whitespace-nowrap">
             {name}
         </span>
     );
@@ -167,9 +195,8 @@ function FallbackBrandLogo({ name }: { name: string }) {
 
 /**
  * Seamless infinite partner/brand logo marquee (no boxes/borders).
- * Uses two identical flex tracks side-by-side; each track repeats the brand
- * list enough times to overflow wide viewports so the -50% loop reset is
- * completely invisible on both desktop and mobile.
+ * Uses two identical flex tracks side-by-side with equal gap & trailing padding
+ * so the -50% loop reset is completely invisible on desktop and mobile.
  */
 export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands?: PartnerBrand[] }) {
     const brands = partnerBrands.length > 0 ? partnerBrands : FALLBACK_BRANDS;
@@ -187,7 +214,7 @@ export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands
                 <img
                     src={`/storage/${brand.logo_path}`}
                     alt={brand.name}
-                    className="h-9 sm:h-11 w-auto max-w-[160px] object-contain opacity-75 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 select-none"
+                    className="h-9 sm:h-10 w-auto max-w-[160px] object-contain opacity-65 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 select-none"
                     loading="lazy"
                     draggable={false}
                 />
@@ -195,7 +222,7 @@ export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands
         }
 
         return (
-            <div className="opacity-75 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 select-none flex items-center">
+            <div className="opacity-65 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 select-none flex items-center">
                 <FallbackBrandLogo name={brand.name} />
             </div>
         );
@@ -211,7 +238,7 @@ export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands
                     href={brand.website_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-shrink-0 inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/40 rounded-md"
+                    className="flex-shrink-0 inline-flex items-center justify-center p-1"
                     aria-label={brand.name}
                 >
                     {content}
@@ -220,10 +247,7 @@ export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands
         }
 
         return (
-            <div
-                key={key}
-                className="flex-shrink-0 inline-flex items-center justify-center"
-            >
+            <div key={key} className="flex-shrink-0 inline-flex items-center justify-center p-1">
                 {content}
             </div>
         );
@@ -231,11 +255,10 @@ export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-            className="mt-10 pt-6"
+            className="pt-6 pb-2"
         >
             <div
                 className="marquee-wrapper relative overflow-hidden w-full"
@@ -246,14 +269,14 @@ export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands
             >
                 <div className="marquee-content flex w-max items-center">
                     {/* Track A */}
-                    <div className="flex shrink-0 items-center gap-12 sm:gap-16 pr-12 sm:pr-16">
+                    <div className="flex shrink-0 items-center gap-14 sm:gap-20 pr-14 sm:pr-20">
                         {singleTrackBrands.map((brand, idx) =>
                             renderItem(brand, `a-${brand.id}-${idx}`)
                         )}
                     </div>
 
                     {/* Track B (exact clone for seamless -50% infinite loop) */}
-                    <div className="flex shrink-0 items-center gap-12 sm:gap-16 pr-12 sm:pr-16" aria-hidden="true">
+                    <div className="flex shrink-0 items-center gap-14 sm:gap-20 pr-14 sm:pr-20" aria-hidden="true">
                         {singleTrackBrands.map((brand, idx) =>
                             renderItem(brand, `b-${brand.id}-${idx}`)
                         )}

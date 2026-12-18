@@ -1,6 +1,16 @@
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import {
+    ArrowRight,
+    ArrowUpRight,
+    Award,
+    CheckCircle2,
+    PackageCheck,
+    ShieldCheck,
+    Sparkles,
+    Star,
+    Thermometer,
+} from 'lucide-react';
 import BrandLogoMarquee from '@/components/home/BrandLogoMarquee';
 
 const CHECK_ITEMS_FALLBACK = [
@@ -10,34 +20,92 @@ const CHECK_ITEMS_FALLBACK = [
     'who_we_are_check_4',
 ];
 
+const DEFAULT_CHECK_LABELS = [
+    '100% Genuine Medicines',
+    'Registered Pharmacists on Duty',
+    '2°C–8°C Cold-Chain Storage',
+    'Complete Batch Traceability',
+];
+
 interface WhoWeAreSectionProps {
     contents: any;
     settings?: any;
+    primaryLicense?: any;
     partnerBrands?: any[];
 }
 
 /**
- * "Who We Are" editorial section: rounded pharmacy image with a floating
- * teal checklist card, plus the auto-scrolling brand-logo marquee below.
+ * "Who We Are" editorial section matching the reference UI:
+ * rounded pharmacy image with floating cold-chain pill, deep-teal checklist card,
+ * and rating badge; right column with eyebrow pill, copy, 2x2 trust cards,
+ * dual CTAs; bottom "TRUSTED PARTNER" divider line + seamless logo marquee.
  */
-export default function WhoWeAreSection({ contents, settings, partnerBrands = [] }: WhoWeAreSectionProps) {
-    const checkItems = CHECK_ITEMS_FALLBACK.map((k, i) =>
-        contents[k] || ['Genuine Medicines', 'Registered Pharmacists', '2°C–8°C Cold-Chain', 'Pharmacy Support'][i]
-    );
+export default function WhoWeAreSection({
+    contents,
+    settings,
+    primaryLicense,
+    partnerBrands = [],
+}: WhoWeAreSectionProps) {
+    const checkItems = CHECK_ITEMS_FALLBACK.map((k, i) => contents[k] || DEFAULT_CHECK_LABELS[i]);
+
+    const licenseSubtitle = primaryLicense?.license_number
+        ? `${primaryLicense.license_number} compliant.`
+        : 'Govt verified licensed premises.';
+
+    const featureCards = [
+        {
+            icon: PackageCheck,
+            title: '100% Genuine Stock',
+            subtitle: 'Directly from authorized manufacturers.',
+        },
+        {
+            icon: ShieldCheck,
+            title: 'Registered Pharmacists',
+            subtitle: 'Expert counseling & verified dispensing.',
+        },
+        {
+            icon: Thermometer,
+            title: 'Cold-Chain Preserved',
+            subtitle: 'Strict 2°C–8°C refrigerated storage.',
+        },
+        {
+            icon: Award,
+            title: 'FSDA Licensed',
+            subtitle: licenseSubtitle,
+        },
+    ];
 
     return (
-        <section className="bg-white py-10 sm:py-12 overflow-hidden">
-            <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+        <section
+            className="relative overflow-hidden py-14 sm:py-20"
+            style={{
+                background: 'linear-gradient(180deg, #ffffff 0%, #f6fbfa 100%)',
+            }}
+        >
+            {/* Subtle faint grid accent on right edge */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none hidden lg:block absolute top-0 right-0 w-[38%] h-full opacity-40"
+                style={{
+                    backgroundImage:
+                        'linear-gradient(to right, rgba(15, 100, 92, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 100, 92, 0.06) 1px, transparent 1px)',
+                    backgroundSize: '56px 56px',
+                    maskImage: 'linear-gradient(to left, black, transparent)',
+                    WebkitMaskImage: 'linear-gradient(to left, black, transparent)',
+                }}
+            />
+
+            <div className="relative max-w-[1380px] mx-auto px-5 sm:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-                    {/* Left: Rounded Pharmacy Image + Overlapping Floating Teal Checklist Card */}
+                    {/* Left: Rounded Pharmacy Image + Floating Cold-Chain Pill + Teal Checklist + Rating Badge */}
                     <motion.div
                         initial={{ opacity: 0, x: -24 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true, amount: 0.25 }}
                         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 relative pb-8 sm:pb-10"
+                        className="lg:col-span-6 relative pb-10 sm:pb-12"
                     >
-                        <div className="relative rounded-2xl overflow-hidden shadow-lg border border-slate-200/80 bg-slate-100 aspect-[4/3]">
+                        <div className="relative rounded-3xl overflow-hidden shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)] border border-slate-200/80 bg-slate-100 aspect-[4/3]">
                             <img
                                 src={
                                     contents.who_we_are_image_path
@@ -49,29 +117,51 @@ export default function WhoWeAreSection({ contents, settings, partnerBrands = []
                                 alt={contents.who_we_are_title || 'Our Pharmacy'}
                                 className="w-full h-full object-cover"
                             />
+
+                            {/* Floating Top-Right Cold-Chain Pill */}
+                            <div className="hidden sm:flex items-center gap-2.5 absolute top-4 right-4 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/75 px-3.5 py-2.5 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18)]">
+                                <div className="w-8 h-8 rounded-xl bg-[#e8f4f2] text-[#0f5e56] flex items-center justify-center shrink-0">
+                                    <Thermometer className="w-4 h-4" />
+                                </div>
+                                <div>
+                                    <p className="text-xs font-extrabold text-slate-900 leading-tight">
+                                        2°C–8°C Cold-Chain
+                                    </p>
+                                    <p className="text-[10.5px] text-slate-500 leading-tight mt-0.5">
+                                        100% Insulin &amp; Biologics Safe
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Floating Bottom-Right Rating Pill */}
+                            <div className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-4 right-4 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/75 px-3.5 py-1.5 shadow-[0_10px_24px_-8px_rgba(15,23,42,0.16)]">
+                                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
+                                <span className="text-xs font-extrabold text-slate-900 tabular-nums">4.9</span>
+                                <span className="text-[11px] text-slate-500 font-medium">(1,200+ Trusted Reviews)</span>
+                            </div>
                         </div>
 
-                        {/* Floating Teal Checklist Card */}
+                        {/* Floating Bottom-Left Deep Teal Checklist Card */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 0.3 }}
                             transition={{ duration: 0.45, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                            style={{ backgroundColor: 'var(--p-primary)' }}
-                            className="relative sm:absolute sm:bottom-0 sm:left-6 mt-4 sm:mt-0 rounded-2xl p-5 sm:p-6 text-white shadow-xl border border-white/15 w-full sm:w-64"
+                            style={{ backgroundColor: '#0e4f47' }}
+                            className="relative sm:absolute sm:bottom-0 sm:left-5 mt-4 sm:mt-0 rounded-2xl p-5 sm:p-6 text-white shadow-[0_18px_40px_-14px_rgba(14,79,71,0.55)] border border-white/10 w-full sm:w-[272px]"
                         >
-                            <ul className="space-y-3 text-sm font-medium">
+                            <ul className="space-y-3 text-[13.5px] font-medium">
                                 {checkItems.map((item) => (
                                     <li key={item} className="flex items-center gap-2.5">
                                         <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
-                                        <span>{item}</span>
+                                        <span className="leading-snug">{item}</span>
                                     </li>
                                 ))}
                             </ul>
                         </motion.div>
                     </motion.div>
 
-                    {/* Right: Editorial Copy */}
+                    {/* Right: Editorial Copy + 2x2 Trust Cards + Dual CTAs */}
                     <motion.div
                         initial={{ opacity: 0, x: 24 }}
                         whileInView={{ opacity: 1, x: 0 }}
@@ -79,40 +169,86 @@ export default function WhoWeAreSection({ contents, settings, partnerBrands = []
                         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                         className="lg:col-span-6 space-y-5"
                     >
-                        <p
-                            className="text-xs uppercase tracking-[0.18em] font-bold"
-                            style={{ color: 'var(--p-primary)' }}
-                        >
-                            {contents.who_we_are_eyebrow || 'WHO WE ARE'}
-                        </p>
+                        {/* Eyebrow Pill */}
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f3f1] border border-teal-800/10 px-3.5 py-1">
+                            <Sparkles className="w-3.5 h-3.5 text-[#0f5e56]" />
+                            <span className="text-[11px] uppercase tracking-[0.12em] font-bold text-[#0f5e56]">
+                                {contents.who_we_are_eyebrow || 'WHO WE ARE'}
+                            </span>
+                        </div>
+
                         <h2
                             style={{ fontFamily: 'var(--font-display)' }}
-                            className="text-3xl sm:text-4xl font-extrabold text-slate-950 tracking-tight leading-[1.15] text-balance"
+                            className="text-3xl sm:text-[42px] font-extrabold text-slate-950 tracking-tight leading-[1.12] text-balance"
                         >
                             {contents.who_we_are_title || 'We Are The Most Trusted Pharmacy In This Town'}
                         </h2>
-                        <p className="text-base sm:text-lg text-slate-700 leading-relaxed font-medium">
+
+                        <p className="text-[15px] sm:text-[16.5px] text-slate-700 leading-relaxed font-medium">
                             {contents.who_we_are_lead ||
                                 'Licensed retail pharmacy committed to authentic medicines, transparent regulatory records, and qualified pharmacist supervision.'}
                         </p>
-                        <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+
+                        <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             {contents.who_we_are_body ||
                                 'Every prescription and over-the-counter formulation is sourced directly from authorized pharmaceutical distributors, stored under temperature-monitored conditions, and dispensed with complete batch traceability.'}
                         </p>
-                        <div className="pt-2">
+
+                        {/* 2x2 Feature Cards Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                            {featureCards.map((card) => {
+                                const Icon = card.icon;
+                                return (
+                                    <div
+                                        key={card.title}
+                                        className="rounded-2xl bg-white/95 border border-slate-200/80 p-3.5 sm:p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center gap-3.5"
+                                    >
+                                        <div className="w-10 h-10 rounded-xl bg-[#eef6f5] border border-teal-800/10 flex items-center justify-center text-[#0f5e56] shrink-0">
+                                            <Icon className="w-4.5 h-4.5" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-bold text-slate-950 leading-snug">{card.title}</p>
+                                            <p className="text-xs text-slate-500 leading-snug mt-0.5">{card.subtitle}</p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Dual CTA Buttons */}
+                        <div className="flex flex-wrap items-center gap-3.5 pt-2">
                             <Link
                                 href={contents.who_we_are_cta_href || '/license-details'}
-                                style={{ backgroundColor: 'var(--p-primary)' }}
-                                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95 transition"
+                                style={{ backgroundColor: '#114f48' }}
+                                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95 transition"
                             >
                                 <span>{contents.who_we_are_cta_text || 'More About Us'}</span>
                                 <ArrowRight className="w-4 h-4" />
+                            </Link>
+
+                            <Link
+                                href="/license-details"
+                                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200/90 text-slate-800 font-semibold text-sm shadow-xs hover:border-[#0f5e56]/35 hover:text-[#0f5e56] transition"
+                            >
+                                <span>View License Details</span>
+                                <ArrowUpRight className="w-4 h-4" />
                             </Link>
                         </div>
                     </motion.div>
                 </div>
 
-                <BrandLogoMarquee partnerBrands={partnerBrands} />
+                {/* Trusted Partner Divider Line + Seamless Logo Marquee */}
+                <div className="mt-14 pt-2">
+                    <div className="flex items-center gap-4 sm:gap-6">
+                        <div className="h-px flex-1 bg-slate-200/90" />
+                        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 text-center shrink-0">
+                            {contents.trusted_partners_label || 'Trusted Partner of Leading Healthcare Brands'}
+                        </p>
+                        <div className="h-px flex-1 bg-slate-200/90" />
+                    </div>
+
+                    <BrandLogoMarquee partnerBrands={partnerBrands} />
+                </div>
             </div>
         </section>
     );

@@ -78,6 +78,7 @@ class PublicPharmacyController extends Controller
         }
 
         return Inertia::render('Public/Home', $shared + [
+            'licenses' => License::where('is_active', true)->orderByDesc('is_primary')->orderBy('id')->get(),
             'totalLicensesCount' => License::where('is_active', true)->count(),
             'pharmacists' => Pharmacist::where('status', 'currently_appointed')->orderBy('id')->get(),
             'featuredMedicines' => Medicine::where('availability', '!=', 'out_of_stock')
