@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Building2, Clock, Info, Mail, MapPin, Menu, Phone, Plus, Search, X } from 'lucide-react';
+import { Building2, Clock, Mail, MapPin, Menu, Phone, Plus, Search, X } from 'lucide-react';
 import { PropsWithChildren, useState } from 'react';
 import { PageTransition } from '@/components/MotionPrimitives';
 import { getThemeCssVars } from '@/lib/palettes';
@@ -258,11 +258,10 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                 }}
                 className="text-slate-200 mt-4 print:hidden relative overflow-hidden"
             >
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-10 pb-8">
-                    {/* Top hairline divider */}
-                    <div className="border-t border-white/10 pt-10 pb-10 grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
+                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-12 pb-8">
+                    <div className="pb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
                         {/* Column 1: Brand + About */}
-                        <div className="md:col-span-5 lg:col-span-4 space-y-6">
+                        <div className="sm:col-span-2 lg:col-span-4 space-y-6">
                             {safeSettings?.logo_path ? (
                                 <img
                                     src={`/storage/${safeSettings.logo_path}`}
@@ -300,12 +299,32 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                         </div>
 
                         {/* Column 2: Quick Links */}
-                        <div className="md:col-span-3 lg:col-span-4">
+                        <div className="lg:col-span-2">
                             <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-white/60 mb-4">
                                 {safeContents.footer_quick_links_title || 'Quick Links'}
                             </h3>
                             <ul className="space-y-2.5 text-[13.5px]">
-                                {navLinks.map((n) => (
+                                {navLinks.slice(0, 4).map((n) => (
+                                    <li key={n.href}>
+                                        <Link
+                                            href={n.href}
+                                            className="inline-flex items-center gap-2 text-white/80 hover:text-white transition"
+                                        >
+                                            <span className="text-white/70 font-bold">+</span>
+                                            <span>{n.label}</span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Column 3: Legal & Support */}
+                        <div className="lg:col-span-2">
+                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-white/60 mb-4">
+                                Help &amp; Legal
+                            </h3>
+                            <ul className="space-y-2.5 text-[13.5px]">
+                                {navLinks.slice(4).map((n) => (
                                     <li key={n.href}>
                                         <Link
                                             href={n.href}
@@ -337,8 +356,8 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                             </ul>
                         </div>
 
-                        {/* Column 3: Premises & Contact */}
-                        <div className="md:col-span-4 lg:col-span-4">
+                        {/* Column 4: Premises & Contact */}
+                        <div className="sm:col-span-2 lg:col-span-4">
                             <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-white/60 mb-4">
                                 {safeContents.footer_contact_title || 'Premises & Contact'}
                             </h3>
@@ -385,14 +404,8 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                         </div>
                     </div>
 
-                    {/* Disclaimer Banner */}
-                    <div className="rounded-xl bg-white/[0.04] border border-white/12 px-4 py-3 flex items-start sm:items-center gap-2.5 text-xs text-white/80 leading-relaxed">
-                        <Info className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5 sm:mt-0" />
-                        <span>{safeContents.footer_disclaimer}</span>
-                    </div>
-
                     {/* Bottom Copyright Row */}
-                    <div className="mt-7 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11.5px] text-white/55">
+                    <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11.5px] text-white/55">
                         <p>
                             © {new Date().getFullYear()} {safeSettings?.pharmacy_name || 'Pharmacy'}. All rights reserved.
                         </p>
