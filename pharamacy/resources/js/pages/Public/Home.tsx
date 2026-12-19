@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
-import ContactSection from '@/components/home/ContactSection';
 import FaqSection from '@/components/home/FaqSection';
 import GuaranteesSection from '@/components/home/GuaranteesSection';
 import HeroSection from '@/components/home/HeroSection';
@@ -104,14 +103,6 @@ export default function PublicHome({
             {/* Patient & regulatory FAQ accordion */}
             {isEnabled('home_faq') && <FaqSection contents={contents} settings={settings} />}
 
-            {/* Contact & premises */}
-            {isEnabled('home_contact') && (
-                <ContactSection
-                    contents={contents}
-                    settings={settings}
-                    primaryLicense={primaryLicense}
-                />
-            )}
         </PublicLayout>
     );
 }

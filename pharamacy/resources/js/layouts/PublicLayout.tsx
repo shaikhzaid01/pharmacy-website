@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Building2, Calendar, Check, Clock, Info, Mail, MapPin, Menu, Phone, Plus, Search, ShieldCheck, X } from 'lucide-react';
+import { Building2, Clock, Info, Mail, MapPin, Menu, Phone, Plus, Search, X } from 'lucide-react';
 import { PropsWithChildren, useState } from 'react';
 import { PageTransition } from '@/components/MotionPrimitives';
 import { getThemeCssVars } from '@/lib/palettes';
@@ -46,7 +46,6 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
     ];
 
     const cssVars = getThemeCssVars(safeSettings);
-    const isEnabled = (key: string) => safeSettings?.section_toggles?.[key] !== false;
 
     const initials = (safeSettings?.pharmacy_name || 'PH')
         .split(' ')
@@ -259,104 +258,49 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                 }}
                 className="text-slate-200 mt-4 print:hidden relative overflow-hidden"
             >
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-12 pb-8">
-                    {/* Top Brand Identity + Verification Badges Bar */}
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-9 border-b border-white/10">
-                        <div className="flex items-center gap-3.5">
-                            <div className="w-11 h-11 rounded-full bg-[var(--p-primary)] border border-emerald-300/25 flex items-center justify-center text-emerald-200 shrink-0">
-                                <Plus className="w-5 h-5 stroke-[2.5]" />
-                            </div>
-                            <div>
-                                <p
-                                    style={{ fontFamily: 'var(--font-display)' }}
-                                    className="font-extrabold text-white text-xl sm:text-2xl leading-tight tracking-tight"
-                                >
-                                    {safeSettings?.pharmacy_name || 'Sample Care Pharmacy'}
-                                </p>
-                                <p className="text-xs text-emerald-100/70 mt-0.5">
-                                    {safeSettings?.pharmacy_name || 'Licensed Pharmacy'} • Verified Retail Medical Store
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-50">
-                                <Check className="w-3.5 h-3.5 text-emerald-300" />
-                                <span>FSDA Verified Pharmacy</span>
-                            </span>
-                            {primaryLicense?.license_number && (
-                                <span className="inline-flex items-center rounded-lg bg-white/[0.06] border border-white/10 px-3 py-1.5 text-[11px] font-mono font-semibold text-emerald-50">
-                                    {primaryLicense.license_number}
-                                    {primaryLicense.license_type ? ` (${primaryLicense.license_type})` : ''}
-                                </span>
+                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-10 pb-8">
+                    {/* Top hairline divider */}
+                    <div className="border-t border-white/10 pt-10 pb-10 grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
+                        {/* Column 1: Brand + About */}
+                        <div className="md:col-span-5 lg:col-span-4 space-y-6">
+                            {safeSettings?.logo_path ? (
+                                <img
+                                    src={`/storage/${safeSettings.logo_path}`}
+                                    alt={safeSettings.pharmacy_name}
+                                    className="h-12 w-auto max-w-[220px] object-contain"
+                                />
+                            ) : (
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    <div className="w-11 h-11 rounded-full bg-[var(--p-primary)] border border-emerald-300/25 flex items-center justify-center text-emerald-200 shrink-0">
+                                        <Plus className="w-5 h-5 stroke-[2.5]" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p
+                                            style={{ fontFamily: 'var(--font-display)' }}
+                                            className="font-extrabold text-white text-xl leading-tight tracking-tight"
+                                        >
+                                            {safeSettings?.pharmacy_name || 'Sample Care Pharmacy'}
+                                        </p>
+                                        <p className="text-xs text-emerald-100/70 mt-0.5 leading-snug">
+                                            {safeSettings?.pharmacy_name || 'Licensed Pharmacy'} • Verified Retail Medical Store
+                                        </p>
+                                    </div>
+                                </div>
                             )}
-                            <span className="inline-flex items-center rounded-lg bg-white/[0.06] border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-50">
-                                State Council Registered
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-50">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                                <span>On-Duty Pharmacist Available</span>
-                            </span>
-                        </div>
-                    </div>
 
-                    {/* Main 4-Column Grid */}
-                    <div className="py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
-                        {/* Column 1: About */}
-                        <div className="lg:col-span-4 space-y-4">
-                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60">
-                                About {safeSettings?.pharmacy_name || 'Our Pharmacy'}
-                            </h3>
-                            <p className="text-[13.5px] leading-relaxed text-emerald-50/75 max-w-sm">
-                                {safeSettings?.about ||
-                                    'A licensed retail medical store committed to regulatory transparency, genuine medicines, and qualified pharmacist supervision.'}
-                            </p>
-
-                            <div className="flex flex-col items-start gap-2 pt-1">
-                                {safeContents.trust_dock_compliance_code && (
-                                    <span className="inline-flex items-center rounded-lg bg-white/[0.05] border border-white/12 px-3 py-1.5 text-[11px] font-mono font-semibold text-emerald-100">
-                                        {safeContents.trust_dock_compliance_code}
-                                    </span>
-                                )}
-                                <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.05] border border-white/12 px-3 py-1.5 text-[11px] font-semibold text-emerald-100">
-                                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-                                    <span>Registered • Form 20 &amp; 21</span>
-                                </span>
-                            </div>
-
-                            <div className="space-y-2 pt-1 text-[13px] text-emerald-50/85">
-                                {safeSettings?.phone && (
-                                    <a
-                                        href={`tel:${safeSettings.phone}`}
-                                        className="flex items-center gap-2 hover:text-white transition"
-                                    >
-                                        <Phone className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                                        <span>{safeSettings.phone}</span>
-                                    </a>
-                                )}
-                                {safeSettings?.email && (
-                                    <a
-                                        href={`mailto:${safeSettings.email}`}
-                                        className="flex items-center gap-2 hover:text-white transition"
-                                    >
-                                        <Mail className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                                        <span className="truncate">{safeSettings.email}</span>
-                                    </a>
-                                )}
-                            </div>
-
-                            {/* Payment Chips */}
-                            <div className="flex flex-wrap items-center gap-2 pt-2 text-[10px] font-extrabold tracking-wider text-emerald-100/55">
-                                <span className="rounded bg-white/[0.06] border border-white/10 px-2 py-1">VISA</span>
-                                <span className="rounded bg-white/[0.06] border border-white/10 px-2 py-1">UPI</span>
-                                <span className="rounded bg-white/[0.06] border border-white/10 px-2 py-1">RuPay</span>
-                                <span className="rounded bg-white/[0.06] border border-white/10 px-2 py-1">G Pay</span>
-                                <span className="rounded bg-white/[0.06] border border-white/10 px-2 py-1">CARD</span>
+                            <div className="space-y-3">
+                                <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60">
+                                    About {safeSettings?.pharmacy_name || 'Our Pharmacy'}
+                                </h3>
+                                <p className="text-[13.5px] leading-relaxed text-emerald-50/75 max-w-sm">
+                                    {safeSettings?.about ||
+                                        'A licensed retail medical store committed to regulatory transparency, genuine medicines, and qualified pharmacist supervision.'}
+                                </p>
                             </div>
                         </div>
 
                         {/* Column 2: Quick Links */}
-                        <div className="lg:col-span-2">
+                        <div className="md:col-span-3 lg:col-span-4">
                             <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60 mb-4">
                                 {safeContents.footer_quick_links_title || 'Quick Links'}
                             </h3>
@@ -393,116 +337,51 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                             </ul>
                         </div>
 
-                        {/* Column 3: License Summary + Grievance Officer */}
-                        <div className="lg:col-span-3 space-y-6">
-                            <div>
-                                <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60 mb-4">
-                                    {safeContents.footer_license_title || 'License Summary'}
-                                </h3>
-                                <div className="rounded-xl bg-white/[0.04] border border-white/12 p-4 space-y-2">
-                                    {primaryLicense ? (
-                                        <>
-                                            <p className="text-xs text-emerald-100/70">
-                                                License No:{' '}
-                                                <span className="text-white font-mono font-bold">
-                                                    {primaryLicense.license_number}
-                                                </span>
-                                            </p>
-                                            <p className="text-xs text-emerald-100/70">
-                                                Type: <span className="text-emerald-50">{primaryLicense.license_type}</span>
-                                            </p>
-                                            <Link
-                                                href="/license-details"
-                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:text-emerald-200 transition pt-1"
-                                            >
-                                                <span>View All License Records</span>
-                                                <ArrowRight className="w-3.5 h-3.5" />
-                                            </Link>
-                                        </>
-                                    ) : (
-                                        <p className="text-xs text-emerald-100/60">License details updating.</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {isEnabled('footer_grievance') && safeSettings?.grievance_officer_name && (
-                                <div className="space-y-2 pt-1">
-                                    <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60">
-                                        {safeContents.legal_grievance_title || 'Grievance Redressal Officer'}
-                                    </h3>
-                                    <p className="text-sm font-bold text-white">{safeSettings.grievance_officer_name}</p>
-                                    {safeSettings.grievance_officer_phone && (
-                                        <p className="flex items-center gap-2 text-xs text-emerald-50/80">
-                                            <Phone className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                                            <span>{safeSettings.grievance_officer_phone}</span>
-                                        </p>
-                                    )}
-                                    {(safeSettings.grievance_officer_email || safeSettings.email) && (
-                                        <p className="flex items-center gap-2 text-xs text-emerald-50/80">
-                                            <Mail className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                                            <span className="truncate">
-                                                {safeSettings.grievance_officer_email || safeSettings.email}
-                                            </span>
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Column 4: Premises & Hours */}
-                        <div className="lg:col-span-3 space-y-4">
-                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60">
-                                {safeContents.footer_contact_title || 'Premises & Hours'}
+                        {/* Column 3: Premises & Contact */}
+                        <div className="md:col-span-4 lg:col-span-4">
+                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60 mb-4">
+                                {safeContents.footer_contact_title || 'Premises & Contact'}
                             </h3>
-
-                            <div className="space-y-2 text-[13px] text-emerald-50/80">
+                            <div className="space-y-3 text-[13.5px] text-emerald-50/80">
                                 {safeSettings?.address_line_1 && (
-                                    <p className="flex items-start gap-2">
+                                    <p className="flex items-start gap-2.5">
                                         <Building2 className="w-4 h-4 text-emerald-300/80 shrink-0 mt-0.5" />
                                         <span>{safeSettings.address_line_1}</span>
                                     </p>
                                 )}
                                 {safeSettings?.address_line_2 && (
-                                    <p className="flex items-start gap-2">
+                                    <p className="flex items-start gap-2.5">
                                         <Building2 className="w-4 h-4 text-emerald-300/80 shrink-0 mt-0.5" />
                                         <span>{safeSettings.address_line_2}</span>
                                     </p>
                                 )}
                                 {(safeSettings?.district_state || safeSettings?.pin_code) && (
-                                    <p className="flex items-start gap-2">
+                                    <p className="flex items-start gap-2.5">
                                         <MapPin className="w-4 h-4 text-emerald-300/80 shrink-0 mt-0.5" />
                                         <span>
                                             {[safeSettings?.district_state, safeSettings?.pin_code].filter(Boolean).join(' – ')}
                                         </span>
                                     </p>
                                 )}
-                            </div>
-
-                            {safeSettings?.business_hours && (
-                                <div className="rounded-xl bg-white/[0.04] border border-white/12 p-3.5 space-y-1.5 text-xs text-emerald-50/85">
-                                    <p className="flex items-start gap-2">
-                                        <Calendar className="w-3.5 h-3.5 text-emerald-300 shrink-0 mt-0.5" />
-                                        <span className="leading-snug">{safeSettings.business_hours}</span>
-                                    </p>
-                                    <p className="flex items-center gap-2 text-emerald-100/65">
-                                        <Clock className="w-3.5 h-3.5 text-emerald-300/80 shrink-0" />
-                                        <span>Open for Essential &amp; Counter Dispensing</span>
-                                    </p>
-                                </div>
-                            )}
-
-                            {safeSettings?.phone && (
-                                <div className="pt-1 space-y-1">
-                                    <p className="text-[11px] font-semibold text-emerald-100/60">Emergency / Direct</p>
+                                {safeSettings?.phone && (
                                     <a
                                         href={`tel:${safeSettings.phone}`}
-                                        className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-50 hover:text-white transition"
+                                        className="flex items-center gap-2.5 hover:text-white transition"
                                     >
-                                        <Phone className="w-3.5 h-3.5 text-emerald-300" />
-                                        <span>{safeSettings.phone} (Support Desk)</span>
+                                        <Phone className="w-4 h-4 text-emerald-300/80 shrink-0" />
+                                        <span>{safeSettings.phone}</span>
                                     </a>
-                                </div>
-                            )}
+                                )}
+                                {safeSettings?.email && (
+                                    <a
+                                        href={`mailto:${safeSettings.email}`}
+                                        className="flex items-center gap-2.5 hover:text-white transition"
+                                    >
+                                        <Mail className="w-4 h-4 text-emerald-300/80 shrink-0" />
+                                        <span className="truncate">{safeSettings.email}</span>
+                                    </a>
+                                )}
+                            </div>
                         </div>
                     </div>
 
@@ -513,7 +392,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                     </div>
 
                     {/* Bottom Copyright Row */}
-                    <div className="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11.5px] text-emerald-100/55">
+                    <div className="mt-7 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11.5px] text-emerald-100/55">
                         <p>
                             © {new Date().getFullYear()} {safeSettings?.pharmacy_name || 'Pharmacy'}. All rights reserved.
                         </p>

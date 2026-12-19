@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, HelpCircle, Mail, MessageCircle, Phone } from 'lucide-react';
+import { ChevronDown, HelpCircle } from 'lucide-react';
 import { RevealSection } from '@/components/MotionPrimitives';
 
 interface FaqItemData {
@@ -59,7 +59,7 @@ const DEFAULT_TAGS = [
  * - Right: interactive accordion cards (open item tinted mint with compliance pill;
  *   closed items show a subtle single-line answer preview).
  */
-export default function FaqSection({ contents, settings }: FaqSectionProps) {
+export default function FaqSection({ contents }: FaqSectionProps) {
     const dynamicFaqs: FaqItemData[] = [1, 2, 3, 4]
         .map((n, idx) => ({
             id: `faq-${n}`,
@@ -72,18 +72,12 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
     const items = dynamicFaqs.length > 0 ? dynamicFaqs : FALLBACK_FAQS;
     const [openId, setOpenId] = useState<string | null>(items[0]?.id || null);
 
-    const phone = settings?.phone || '+91 9876543210';
-    const cleanPhone = phone.replace(/[^\d+]/g, '');
-    const waDigits = (settings?.whatsapp_number || cleanPhone).replace(/\D/g, '');
-    const email = settings?.email || 'contact@pharmacy.in';
-    const hours = settings?.opening_hours || 'Mon–Sat: 8:00 AM – 10:00 PM | Sun: 9:00 AM – 2:00 PM';
-
     return (
         <RevealSection>
             <section id="faq" className="bg-[var(--p-bg)] py-10 sm:py-12">
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                        {/* Left Column: Header + "Still have questions?" Support Card */}
+                        {/* Left Column: Header */}
                         <div className="lg:col-span-4 space-y-4">
                             <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary)]">
                                 <HelpCircle className="w-3.5 h-3.5" />
@@ -101,51 +95,6 @@ export default function FaqSection({ contents, settings }: FaqSectionProps) {
                                 {contents.faq_subtitle ||
                                     'Find clear answers about prescriptions, regulatory drug licenses, counter stock, and cold-chain storage.'}
                             </p>
-
-                            {/* Still Have Questions Card */}
-                            <div className="rounded-2xl bg-[var(--p-primary-soft)] border border-teal-800/10 p-5 sm:p-6 space-y-3.5 mt-6">
-                                <div>
-                                    <h3
-                                        style={{ fontFamily: 'var(--font-display)' }}
-                                        className="text-base font-extrabold text-slate-950"
-                                    >
-                                        Still have questions?
-                                    </h3>
-                                    <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                                        Our registered pharmacists are available on duty for direct consultations and stock inquiries.
-                                    </p>
-                                </div>
-
-                                <div className="space-y-2.5 text-xs sm:text-[13px] font-medium text-slate-800 pt-1">
-                                    <a
-                                        href={`tel:${cleanPhone}`}
-                                        className="flex items-center gap-2.5 hover:text-[var(--p-primary)] transition-colors"
-                                    >
-                                        <Phone className="w-4 h-4 text-[var(--p-primary)] shrink-0" />
-                                        <span className="truncate">Call Pharmacist: {phone}</span>
-                                    </a>
-                                    <a
-                                        href={waDigits ? `https://wa.me/${waDigits}` : '/contact'}
-                                        target={waDigits ? '_blank' : undefined}
-                                        rel={waDigits ? 'noopener noreferrer' : undefined}
-                                        className="flex items-center gap-2.5 hover:text-[var(--p-primary)] transition-colors"
-                                    >
-                                        <MessageCircle className="w-4 h-4 text-[var(--p-primary)] shrink-0" />
-                                        <span className="truncate">Chat on WhatsApp: Live Stock Inquiry</span>
-                                    </a>
-                                    <a
-                                        href={`mailto:${email}`}
-                                        className="flex items-center gap-2.5 hover:text-[var(--p-primary)] transition-colors"
-                                    >
-                                        <Mail className="w-4 h-4 text-[var(--p-primary)] shrink-0" />
-                                        <span className="truncate">Email: {email}</span>
-                                    </a>
-                                </div>
-
-                                <p className="text-[11px] text-slate-500 pt-1 border-t border-teal-800/10">
-                                    {hours}
-                                </p>
-                            </div>
                         </div>
 
                         {/* Right Column: Interactive Accordion Cards */}
