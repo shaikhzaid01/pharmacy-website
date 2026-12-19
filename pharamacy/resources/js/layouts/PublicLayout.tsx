@@ -266,7 +266,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                 <img
                                     src={`/storage/${safeSettings.logo_path}`}
                                     alt={safeSettings.pharmacy_name}
-                                    className="h-12 w-auto max-w-[220px] object-contain"
+                                    className="h-12 w-auto max-w-[220px] object-contain rounded-xl bg-white p-1.5 shadow-sm"
                                 />
                             ) : (
                                 <div className="flex items-center gap-3.5 min-w-0">
