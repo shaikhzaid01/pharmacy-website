@@ -333,13 +333,6 @@ export default function PublicContact({ settings, contents = {}, primaryLicense 
                                             <Phone className="w-4 h-4 shrink-0" />
                                             <span>Call {phone}</span>
                                         </a>
-                                        <a
-                                            href={`mailto:${email}`}
-                                            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl border border-slate-200/90 bg-white text-slate-800 text-xs sm:text-[13px] font-semibold hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition"
-                                        >
-                                            <Mail className="w-4 h-4 text-slate-500 shrink-0" />
-                                            <span>Email Pharmacy</span>
-                                        </a>
                                         {whatsappHref && (
                                             <a
                                                 href={whatsappHref}

@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
     AlertCircle,
@@ -9,7 +9,6 @@ import {
     Inbox,
     LayoutDashboard,
     LogOut,
-    Mail,
     Menu,
     Palette,
     Pill,
@@ -34,7 +33,6 @@ const navItems = [
     { label: 'Medicines & Stock', href: '/admin/medicines', icon: Pill },
     { label: 'Appearance & CMS', href: '/admin/appearance', icon: Palette },
     { label: 'Brands & Who We Are', href: '/admin/brands', icon: Palette },
-    { label: 'SMTP Mail Settings', href: '/admin/mail-settings', icon: Mail },
     { label: 'QR Code', href: '/admin/qr-code', icon: QrCode },
 ];
 
@@ -142,6 +140,10 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
             style={{ ...cssVars, backgroundColor: 'var(--p-bg)', color: 'var(--p-text)' }}
             className="min-h-dvh font-sans text-[15px] flex flex-col lg:flex-row antialiased"
         >
+            <Head title={title ? `${title} | ${theme?.pharmacy_name || 'Pharmacy Admin'}` : theme?.pharmacy_name || 'Pharmacy Admin'}>
+                {theme?.favicon_path && <link rel="icon" href={`/storage/${theme.favicon_path}`} />}
+            </Head>
+
             {/* Mobile Topbar */}
             <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white/95 backdrop-blur-md border-b border-slate-200 px-5 py-3.5">
                 <div className="flex items-center gap-2.5 min-w-0">

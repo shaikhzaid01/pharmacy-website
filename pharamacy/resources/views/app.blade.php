@@ -8,6 +8,17 @@
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         <title inertia>{{ config('app.name', 'Pharmacy Portal') }}</title>
+        @php
+            $faviconPath = null;
+            try {
+                $faviconPath = \App\Models\PharmacySetting::query()->value('favicon_path');
+            } catch (\Throwable $e) {
+                $faviconPath = null;
+            }
+        @endphp
+        @if ($faviconPath)
+            <link rel="icon" href="{{ asset('storage/' . $faviconPath) }}">
+        @endif
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx'])
