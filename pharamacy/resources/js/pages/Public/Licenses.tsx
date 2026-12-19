@@ -92,7 +92,7 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
 
                                 {/* Glass Eyebrow Pill */}
                                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3.5 py-1 text-[10.5px] font-semibold text-white/95 backdrop-blur-xs">
-                                    <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
+                                    <Sparkles className="w-3.5 h-3.5 text-white/85" />
                                     <span>
                                         {pharmacyName} • {contents.license_section_eyebrow || 'FSDA Verified Pharmacy'}
                                     </span>
@@ -227,8 +227,8 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                                     {lic.issuing_authority || 'Food Safety & Drug Administration'}
                                                 </span>
                                             </div>
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 whitespace-nowrap tabular-nums">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--p-primary-deep)] whitespace-nowrap tabular-nums">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                                                 <span>
                                                     {validity.label}
                                                     {daysLeft !== null && daysLeft > 0
@@ -401,8 +401,8 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                         {contents.license_qr_subtitle ||
                                             `Scan this secure QR code with any smartphone camera to open the official verification page for ${activePrimary?.license_number || 'our pharmacy licenses'}.`}
                                     </p>
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-3 py-1 text-[11px] font-semibold text-emerald-800 mt-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)] mt-1">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                                         <span>Verified Live on Official Registry</span>
                                     </span>
                                 </div>
@@ -429,8 +429,8 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                     {contents.license_fsda_note ||
                                         'All drug licenses displayed above are legally issued, maintained, and publicly displayed in compliance with the Drugs and Cosmetics Act, 1940 and Rules, 1945.'}
                                 </p>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-3 py-1 text-[11px] font-semibold text-emerald-800">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)]">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--p-primary)]" />
                                     <span>State Drug Control Administration Compliant</span>
                                 </span>
                             </div>

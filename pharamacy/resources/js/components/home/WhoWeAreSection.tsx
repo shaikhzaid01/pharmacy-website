@@ -153,7 +153,7 @@ export default function WhoWeAreSection({
                             <ul className="space-y-3 text-[13.5px] font-medium">
                                 {checkItems.map((item) => (
                                     <li key={item} className="flex items-center gap-2.5">
-                                        <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
+                                        <CheckCircle2 className="w-4 h-4 text-white/85 shrink-0" />
                                         <span className="leading-snug">{item}</span>
                                     </li>
                                 ))}
@@ -170,7 +170,7 @@ export default function WhoWeAreSection({
                         className="lg:col-span-6 space-y-5"
                     >
                         {/* Eyebrow Pill */}
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3.5 py-1">
                             <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)]" />
                             <span className="text-[11px] uppercase tracking-[0.12em] font-bold text-[var(--p-primary)]">
                                 {contents.who_we_are_eyebrow || 'WHO WE ARE'}
@@ -203,7 +203,7 @@ export default function WhoWeAreSection({
                                         key={card.title}
                                         className="rounded-2xl bg-white/95 border border-slate-200/80 p-3.5 sm:p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center gap-3.5"
                                     >
-                                        <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-teal-800/10 flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                        <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                             <Icon className="w-4.5 h-4.5" />
                                         </div>
                                         <div className="min-w-0">

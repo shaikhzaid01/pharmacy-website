@@ -86,7 +86,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-9 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                         <span className="inline-flex items-center gap-1.5 font-medium text-white shrink-0">
-                            <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+                            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                             <span>{safeContents.trust_dock_compliance_code}</span>
                         </span>
                         {primaryLicense?.license_number && (
@@ -271,7 +271,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                 />
                             ) : (
                                 <div className="flex items-center gap-3.5 min-w-0">
-                                    <div className="w-11 h-11 rounded-full bg-[var(--p-primary)] border border-emerald-300/25 flex items-center justify-center text-emerald-200 shrink-0">
+                                    <div className="w-11 h-11 rounded-full bg-[var(--p-primary)] border border-white/20 flex items-center justify-center text-white/85 shrink-0">
                                         <Plus className="w-5 h-5 stroke-[2.5]" />
                                     </div>
                                     <div className="min-w-0">
@@ -281,7 +281,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                         >
                                             {safeSettings?.pharmacy_name || 'Sample Care Pharmacy'}
                                         </p>
-                                        <p className="text-xs text-emerald-100/70 mt-0.5 leading-snug">
+                                        <p className="text-xs text-white/70 mt-0.5 leading-snug">
                                             {safeSettings?.pharmacy_name || 'Licensed Pharmacy'} • Verified Retail Medical Store
                                         </p>
                                     </div>
@@ -289,10 +289,10 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                             )}
 
                             <div className="space-y-3">
-                                <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60">
+                                <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-white/60">
                                     About {safeSettings?.pharmacy_name || 'Our Pharmacy'}
                                 </h3>
-                                <p className="text-[13.5px] leading-relaxed text-emerald-50/75 max-w-sm">
+                                <p className="text-[13.5px] leading-relaxed text-white/75 max-w-sm">
                                     {safeSettings?.about ||
                                         'A licensed retail medical store committed to regulatory transparency, genuine medicines, and qualified pharmacist supervision.'}
                                 </p>
@@ -301,7 +301,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
 
                         {/* Column 2: Quick Links */}
                         <div className="md:col-span-3 lg:col-span-4">
-                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60 mb-4">
+                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-white/60 mb-4">
                                 {safeContents.footer_quick_links_title || 'Quick Links'}
                             </h3>
                             <ul className="space-y-2.5 text-[13.5px]">
@@ -309,9 +309,9 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                     <li key={n.href}>
                                         <Link
                                             href={n.href}
-                                            className="inline-flex items-center gap-2 text-emerald-50/80 hover:text-white transition"
+                                            className="inline-flex items-center gap-2 text-white/80 hover:text-white transition"
                                         >
-                                            <span className="text-emerald-300/70 font-bold">+</span>
+                                            <span className="text-white/70 font-bold">+</span>
                                             <span>{n.label}</span>
                                         </Link>
                                     </li>
@@ -319,18 +319,18 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                 <li>
                                     <Link
                                         href="/privacy-policy"
-                                        className="inline-flex items-center gap-2 text-emerald-50/80 hover:text-white transition"
+                                        className="inline-flex items-center gap-2 text-white/80 hover:text-white transition"
                                     >
-                                        <span className="text-emerald-300/70 font-bold">+</span>
+                                        <span className="text-white/70 font-bold">+</span>
                                         <span>{safeContents.footer_legal_privacy || 'Privacy Policy'}</span>
                                     </Link>
                                 </li>
                                 <li>
                                     <Link
                                         href="/terms"
-                                        className="inline-flex items-center gap-2 text-emerald-50/80 hover:text-white transition"
+                                        className="inline-flex items-center gap-2 text-white/80 hover:text-white transition"
                                     >
-                                        <span className="text-emerald-300/70 font-bold">+</span>
+                                        <span className="text-white/70 font-bold">+</span>
                                         <span>{safeContents.footer_legal_terms || 'Terms & Conditions'}</span>
                                     </Link>
                                 </li>
@@ -339,25 +339,25 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
 
                         {/* Column 3: Premises & Contact */}
                         <div className="md:col-span-4 lg:col-span-4">
-                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-emerald-100/60 mb-4">
+                            <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-white/60 mb-4">
                                 {safeContents.footer_contact_title || 'Premises & Contact'}
                             </h3>
-                            <div className="space-y-3 text-[13.5px] text-emerald-50/80">
+                            <div className="space-y-3 text-[13.5px] text-white/80">
                                 {safeSettings?.address_line_1 && (
                                     <p className="flex items-start gap-2.5">
-                                        <Building2 className="w-4 h-4 text-emerald-300/80 shrink-0 mt-0.5" />
+                                        <Building2 className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
                                         <span>{safeSettings.address_line_1}</span>
                                     </p>
                                 )}
                                 {safeSettings?.address_line_2 && (
                                     <p className="flex items-start gap-2.5">
-                                        <Building2 className="w-4 h-4 text-emerald-300/80 shrink-0 mt-0.5" />
+                                        <Building2 className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
                                         <span>{safeSettings.address_line_2}</span>
                                     </p>
                                 )}
                                 {(safeSettings?.district_state || safeSettings?.pin_code) && (
                                     <p className="flex items-start gap-2.5">
-                                        <MapPin className="w-4 h-4 text-emerald-300/80 shrink-0 mt-0.5" />
+                                        <MapPin className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
                                         <span>
                                             {[safeSettings?.district_state, safeSettings?.pin_code].filter(Boolean).join(' – ')}
                                         </span>
@@ -368,7 +368,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                         href={`tel:${safeSettings.phone}`}
                                         className="flex items-center gap-2.5 hover:text-white transition"
                                     >
-                                        <Phone className="w-4 h-4 text-emerald-300/80 shrink-0" />
+                                        <Phone className="w-4 h-4 text-white/80 shrink-0" />
                                         <span>{safeSettings.phone}</span>
                                     </a>
                                 )}
@@ -377,7 +377,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                         href={`mailto:${safeSettings.email}`}
                                         className="flex items-center gap-2.5 hover:text-white transition"
                                     >
-                                        <Mail className="w-4 h-4 text-emerald-300/80 shrink-0" />
+                                        <Mail className="w-4 h-4 text-white/80 shrink-0" />
                                         <span className="truncate">{safeSettings.email}</span>
                                     </a>
                                 )}
@@ -386,22 +386,22 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                     </div>
 
                     {/* Disclaimer Banner */}
-                    <div className="rounded-xl bg-white/[0.04] border border-white/12 px-4 py-3 flex items-start sm:items-center gap-2.5 text-xs text-emerald-50/80 leading-relaxed">
+                    <div className="rounded-xl bg-white/[0.04] border border-white/12 px-4 py-3 flex items-start sm:items-center gap-2.5 text-xs text-white/80 leading-relaxed">
                         <Info className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5 sm:mt-0" />
                         <span>{safeContents.footer_disclaimer}</span>
                     </div>
 
                     {/* Bottom Copyright Row */}
-                    <div className="mt-7 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11.5px] text-emerald-100/55">
+                    <div className="mt-7 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11.5px] text-white/55">
                         <p>
                             © {new Date().getFullYear()} {safeSettings?.pharmacy_name || 'Pharmacy'}. All rights reserved.
                         </p>
                         <div className="flex flex-wrap items-center gap-3">
-                            <Link href="/terms" className="hover:text-emerald-100 transition">
+                            <Link href="/terms" className="hover:text-white transition">
                                 Terms of Service
                             </Link>
                             <span className="text-white/20">|</span>
-                            <Link href="/privacy-policy" className="hover:text-emerald-100 transition">
+                            <Link href="/privacy-policy" className="hover:text-white transition">
                                 Privacy Policy
                             </Link>
                             {safeSettings?.info_last_updated_at && (

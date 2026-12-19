@@ -136,7 +136,7 @@ export default function PublicContact({ settings, contents = {}, primaryLicense 
                                 </nav>
 
                                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3.5 py-1 text-[10.5px] font-semibold text-white/95 backdrop-blur-xs">
-                                    <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
+                                    <Sparkles className="w-3.5 h-3.5 text-white/85" />
                                     <span>CONTACT &amp; PREMISES • FSDA VERIFIED PREMISES</span>
                                 </div>
 
@@ -241,8 +241,8 @@ export default function PublicContact({ settings, contents = {}, primaryLicense 
                                             {primaryLicense?.license_number ? ` • ${primaryLicense.license_number}` : ''}
                                         </span>
                                     </div>
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-800">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--p-primary-deep)]">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                                         <span>Active</span>
                                     </span>
                                 </div>
@@ -409,8 +409,8 @@ export default function PublicContact({ settings, contents = {}, primaryLicense 
                                     </div>
 
                                     {props.flash?.success && (
-                                        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 flex items-start gap-2.5">
-                                            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600" />
+                                        <div className="mb-5 rounded-xl border border-[var(--p-primary-border)] bg-[var(--p-primary-soft)] px-4 py-3 text-sm font-medium text-[var(--p-primary-deep)] flex items-start gap-2.5">
+                                            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[var(--p-primary)]" />
                                             <span>{props.flash.success}</span>
                                         </div>
                                     )}

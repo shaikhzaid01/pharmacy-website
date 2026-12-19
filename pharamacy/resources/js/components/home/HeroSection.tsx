@@ -64,7 +64,7 @@ export default function HeroSection({
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                 <div
                     className="relative overflow-hidden rounded-3xl shadow-md"
-                    style={{ background: 'linear-gradient(135deg, #276e6a 0%, #3d8c87 55%, #55a5a0 100%)' }}
+                    style={{ background: 'linear-gradient(135deg, var(--p-primary-darker) 0%, var(--p-primary-deep) 55%, color-mix(in srgb, var(--p-primary) 72%, #ffffff) 100%)' }}
                 >
                     {settings?.hero_banner_path && (
                         <div className="absolute inset-0 pointer-events-none z-0">
@@ -93,7 +93,7 @@ export default function HeroSection({
                             className="lg:col-span-7 space-y-6"
                         >
                             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white/20 text-white border border-white/30 backdrop-blur-xs">
-                                <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-200" />
+                                <ShieldCheck className="w-4 h-4 shrink-0 text-white/85" />
                                 <span>
                                     {settings?.pharmacy_name} • {contents.hero_badge_prefix || 'FSDA Verified'}
                                 </span>

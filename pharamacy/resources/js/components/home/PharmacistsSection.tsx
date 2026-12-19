@@ -71,7 +71,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                         {/* Left Column: Editorial Intro + Check Pills + CTA */}
                         <div className="lg:col-span-4 space-y-5">
                             {/* Top Eyebrow Pill */}
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1.5">
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3.5 py-1.5">
                                 <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                 <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
                                     {contents.pharmacist_section_eyebrow || 'Meet Our Pharmacists • Verified Appointments'}
@@ -141,7 +141,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                                 return (
                                     <article
                                         key={p.id}
-                                        className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.1)] overflow-hidden flex flex-col hover:shadow-[0_14px_34px_-12px_rgba(15,94,86,0.16)] hover:border-teal-700/20 transition-all duration-300"
+                                        className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.1)] overflow-hidden flex flex-col hover:shadow-[0_14px_34px_-12px_rgba(15,94,86,0.16)] hover:border-[var(--p-primary-border)] transition-all duration-300"
                                     >
                                         {/* Clean Portrait Image (no overlays) */}
                                         <div className="aspect-[4/4.2] w-full overflow-hidden bg-slate-100">
@@ -172,8 +172,8 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                                             <p className="text-xs text-slate-500 mt-0.5">{roleLabel}</p>
 
                                             {/* Active Status Pill */}
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] text-[#117a54] px-2.5 py-0.5 text-[11px] font-semibold mt-2.5 w-fit">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] text-[var(--p-primary)] px-2.5 py-0.5 text-[11px] font-semibold mt-2.5 w-fit">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                                                 <span>{contents.pharmacist_status_badge || 'Currently Appointed'}</span>
                                             </span>
 

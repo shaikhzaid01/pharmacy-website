@@ -106,8 +106,8 @@ function renderSchedulePill(scheduleType?: string) {
 function renderAvailabilityBadge(status: string) {
     if (status === 'in_stock') {
         return (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-3 py-1 text-[11px] font-semibold text-emerald-800 whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)] whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                 <span>In Stock</span>
             </span>
         );
@@ -296,7 +296,7 @@ export default function PublicMedicines({
                                 </nav>
 
                                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3.5 py-1 text-[10.5px] font-semibold text-white/95 backdrop-blur-xs">
-                                    <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
+                                    <Sparkles className="w-3.5 h-3.5 text-white/85" />
                                     <span>LIVE COUNTER INVENTORY • FSDA VERIFIED STOCK</span>
                                 </div>
 
@@ -390,8 +390,8 @@ export default function PublicMedicines({
                     </div>
 
                     {props.flash?.success && (
-                        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800 flex items-start gap-2.5">
-                            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600" />
+                        <div className="mb-6 rounded-2xl border border-[var(--p-primary-border)] bg-[var(--p-primary-soft)] px-5 py-4 text-sm font-medium text-[var(--p-primary-deep)] flex items-start gap-2.5">
+                            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[var(--p-primary)]" />
                             <span>{props.flash.success}</span>
                         </div>
                     )}

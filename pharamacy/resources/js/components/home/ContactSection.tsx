@@ -50,7 +50,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                     {/* Header Row */}
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                         <div className="space-y-2.5">
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary)]">
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary)]">
                                 <Sparkles className="w-3.5 h-3.5" />
                                 <span>{contents.contact_eyebrow || 'Contact & Location • Licensed Premises'}</span>
                             </div>
@@ -85,8 +85,8 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                                     <MapPin className="w-4.5 h-4.5 text-[var(--p-primary)] shrink-0" />
                                     <span>{contents.contact_premises_title || 'Licensed Premises'}</span>
                                 </div>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--p-primary-deep)]">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--p-primary)]" />
                                     <span>FSDA Verified Address</span>
                                 </span>
                             </div>
@@ -193,8 +193,8 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                                     <Phone className="w-4.5 h-4.5 text-[var(--p-primary)] shrink-0" />
                                     <span>{contents.contact_hours_title || 'Business Hours & Direct Contact'}</span>
                                 </div>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--p-primary-deep)]">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                                     <span>Pharmacist On Duty</span>
                                 </span>
                             </div>
@@ -233,9 +233,9 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                                     href={waDigits ? `https://wa.me/${waDigits}` : '/contact'}
                                     target={waDigits ? '_blank' : undefined}
                                     rel={waDigits ? 'noopener noreferrer' : undefined}
-                                    className="inline-flex items-center gap-2 rounded-xl bg-[#dff4e8] border border-emerald-700/15 px-4 py-2 text-emerald-900 text-xs sm:text-[13px] font-semibold hover:bg-[#d1eedd] transition"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-4 py-2 text-[var(--p-primary-deep)] text-xs sm:text-[13px] font-semibold hover:bg-[var(--p-primary-border)] transition"
                                 >
-                                    <MessageCircle className="w-4 h-4 text-emerald-700" />
+                                    <MessageCircle className="w-4 h-4 text-[var(--p-primary)]" />
                                     <span>WhatsApp Inquiry</span>
                                 </a>
                             </div>

@@ -79,7 +79,7 @@ export default function FaqSection({ contents }: FaqSectionProps) {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                         {/* Left Column: Header */}
                         <div className="lg:col-span-4 space-y-4">
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary)]">
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary)]">
                                 <HelpCircle className="w-3.5 h-3.5" />
                                 <span>{contents.faq_eyebrow || 'Patient & Regulatory FAQ'}</span>
                             </div>
@@ -107,7 +107,7 @@ export default function FaqSection({ contents }: FaqSectionProps) {
                                         className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                                             isOpen
                                                 ? 'bg-[var(--p-primary-soft)] border-[var(--p-primary)]/35 shadow-[0_8px_24px_-12px_rgba(15,100,92,0.14)]'
-                                                : 'bg-white border-slate-200/85 hover:border-teal-700/25 shadow-[0_2px_10px_rgba(15,23,42,0.03)]'
+                                                : 'bg-white border-slate-200/85 hover:border-[var(--p-primary-border)] shadow-[0_2px_10px_rgba(15,23,42,0.03)]'
                                         }`}
                                     >
                                         <button
@@ -132,7 +132,7 @@ export default function FaqSection({ contents }: FaqSectionProps) {
                                             <span
                                                 className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
                                                     isOpen
-                                                        ? 'bg-[#cdeae4] text-[var(--p-primary)] rotate-180'
+                                                        ? 'bg-[var(--p-primary-border)] text-[var(--p-primary)] rotate-180'
                                                         : 'bg-[var(--p-primary-soft)] text-[var(--p-primary)]'
                                                 }`}
                                             >
@@ -146,7 +146,7 @@ export default function FaqSection({ contents }: FaqSectionProps) {
                                                     {item.answer}
                                                 </p>
                                                 {item.tag && (
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff1ed] border border-[var(--p-primary)]/15 px-3 py-1 text-[11px] font-semibold text-[var(--p-primary)]">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary)]/15 px-3 py-1 text-[11px] font-semibold text-[var(--p-primary)]">
                                                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                                         <span>{item.tag}</span>
                                                     </span>

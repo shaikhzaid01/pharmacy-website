@@ -77,7 +77,7 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                 </nav>
 
                                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3.5 py-1 text-[10.5px] font-semibold text-white/95 backdrop-blur-xs">
-                                    <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
+                                    <Sparkles className="w-3.5 h-3.5 text-white/85" />
                                     <span>{pharmacyName} • FSDA Verified Pharmacy</span>
                                 </div>
 
@@ -141,8 +141,8 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                         </div>
 
                         <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[#e8f6ef] flex items-center justify-center shrink-0">
-                                <span className="w-3.5 h-3.5 rounded-full bg-emerald-500" />
+                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
+                                <span className="w-3.5 h-3.5 rounded-full bg-[var(--p-primary-soft)]0" />
                             </div>
                             <div className="min-w-0">
                                 <p className="text-sm font-extrabold text-slate-950 leading-tight">Lead Pharmacist On Duty</p>
@@ -194,8 +194,8 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                                     {p.registration_authority}
                                                 </span>
                                             </div>
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 whitespace-nowrap shrink-0">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--p-primary-deep)] whitespace-nowrap shrink-0">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                                                 <span>
                                                     {idx === 0 ? 'Currently Appointed • On Duty' : contents.pharmacist_status_badge || 'Currently Appointed'}
                                                 </span>
@@ -342,8 +342,8 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                 <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                                     Patients and regulators may independently verify each appointed pharmacist&apos;s registration number with the State Pharmacy Council register or inspect our licensed compliance summary.
                                 </p>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-3 py-1 text-[11px] font-semibold text-emerald-800">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)]">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
                                     <span>Verified Active on {councilShort} State Council</span>
                                 </span>
                             </div>
@@ -365,8 +365,8 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                     {contents.pharmacist_council_note ||
                                         `All appointed pharmacists displayed on this page are duly registered with the ${leadPharmacist?.registration_authority || 'State Pharmacy Council'} under Section 32 of the Pharmacy Act, 1948.`}
                                 </p>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ef] border border-emerald-700/15 px-3 py-1 text-[11px] font-semibold text-emerald-800">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)]">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--p-primary)]" />
                                     <span>{councilShort} Registered &amp; Compliant</span>
                                 </span>
                             </div>

@@ -16,7 +16,7 @@ export const scheduleBadge = (schedule?: string) => {
     const normalized = schedule.trim().toUpperCase();
     if (normalized === 'OTC') {
         return (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--p-primary-soft)] text-[var(--p-primary-deep)] border border-[var(--p-primary-border)] whitespace-nowrap">
                 {schedule}
             </span>
         );
@@ -47,7 +47,7 @@ export const scheduleBadge = (schedule?: string) => {
  */
 export const stockBadge = (status: string) => {
     if (status === 'in_stock') {
-        return <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">In Stock</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--p-primary-soft)] text-[var(--p-primary-deep)] border border-[var(--p-primary-border)] whitespace-nowrap">In Stock</span>;
     }
     if (status === 'low_stock') {
         return <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">Low Stock</span>;
@@ -84,9 +84,9 @@ export const getValidityBadge = (expiryDate: string): LicenseValidity => {
         return {
             label: `Valid until ${fmtDate(expiryDate)}`,
             countdown: `${diffDays} days remaining`,
-            cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-            countdownCls: 'text-emerald-700',
-            lightCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+            cls: 'bg-[var(--p-primary-soft)] text-[var(--p-primary-deep)] border-[var(--p-primary-border)]',
+            countdownCls: 'text-[var(--p-primary)]',
+            lightCls: 'bg-[var(--p-primary-soft)]0/15 text-emerald-300 border-emerald-400/30',
         };
     }
     if (diffDays > 0) {

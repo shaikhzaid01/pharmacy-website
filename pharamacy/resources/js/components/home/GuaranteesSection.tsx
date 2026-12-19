@@ -84,7 +84,7 @@ export default function GuaranteesSection({
                         {/* Left Column: Heading, 2x2 Cards, Bottom Check Pills */}
                         <div className="lg:col-span-7 space-y-6">
                             {/* Top Eyebrow Pill */}
-                            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--p-primary-soft)] border border-teal-800/10 px-4 py-1.5">
+                            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-4 py-1.5">
                                 <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                 <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
                                     {contents.guarantees_eyebrow || 'Why Choose Us • Clinical & Regulatory Guarantees'}
@@ -112,7 +112,7 @@ export default function GuaranteesSection({
                                     return (
                                         <div
                                             key={idx}
-                                            className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_28px_-10px_rgba(15,94,86,0.12)] hover:border-teal-700/20 transition-all duration-300 space-y-3"
+                                            className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_28px_-10px_rgba(15,94,86,0.12)] hover:border-[var(--p-primary-border)] transition-all duration-300 space-y-3"
                                         >
                                             <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
                                                 <Icon className="w-5 h-5" />
@@ -159,7 +159,7 @@ export default function GuaranteesSection({
 
                             {/* Floating Top-Right Pill: Registered Pharmacist on Duty */}
                             <div className="hidden sm:flex items-center gap-2.5 absolute top-8 -right-2 lg:-right-4 rounded-2xl bg-white border border-slate-200/80 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.16)] px-4 py-3 z-10">
-                                <div className="w-7 h-7 rounded-full bg-[#e6f6f0] text-[#118a65] flex items-center justify-center shrink-0">
+                                <div className="w-7 h-7 rounded-full bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
                                     <CheckCircle2 className="w-4 h-4" />
                                 </div>
                                 <div>
