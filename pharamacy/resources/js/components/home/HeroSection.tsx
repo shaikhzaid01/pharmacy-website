@@ -78,7 +78,7 @@ export default function HeroSection({
                             <div
                                 className="absolute inset-0"
                                 style={{
-                                    background: 'linear-gradient(115deg, rgba(28, 86, 82, 0.88) 0%, rgba(44, 114, 109, 0.74) 55%, rgba(64, 140, 134, 0.52) 100%)',
+                                    background: 'linear-gradient(115deg, color-mix(in srgb, var(--p-primary-darker) 88%, transparent) 0%, color-mix(in srgb, var(--p-primary-deep) 74%, transparent) 55%, color-mix(in srgb, var(--p-primary) 52%, transparent) 100%)',
                                 }}
                             />
                         </div>

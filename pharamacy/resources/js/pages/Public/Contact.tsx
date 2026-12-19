@@ -99,7 +99,7 @@ export default function PublicContact({ settings, contents = {}, primaryLicense 
                         className="relative overflow-hidden rounded-3xl px-6 sm:px-9 py-7 sm:py-8 mb-6 shadow-[0_18px_40px_-18px_rgba(15,76,71,0.35)]"
                         style={{
                             background:
-                                'linear-gradient(115deg, var(--p-primary-deep) 0%, var(--p-primary) 62%, color-mix(in srgb, var(--p-primary) 80%, #17a38e) 100%)',
+                                'linear-gradient(115deg, var(--p-primary-deep) 0%, var(--p-primary) 62%, color-mix(in srgb, var(--p-primary) 75%, var(--p-accent)) 100%)',
                         }}
                     >
                         <svg

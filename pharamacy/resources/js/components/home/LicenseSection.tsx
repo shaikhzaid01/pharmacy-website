@@ -136,7 +136,7 @@ export default function LicenseSection({
                     className="pointer-events-none absolute inset-0 opacity-45"
                     style={{
                         backgroundImage:
-                            'linear-gradient(to right, rgba(15, 100, 92, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 100, 92, 0.06) 1px, transparent 1px)',
+                            'linear-gradient(to right, color-mix(in srgb, var(--p-primary) 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--p-primary) 6%, transparent) 1px, transparent 1px)',
                         backgroundSize: '56px 56px',
                     }}
                 />

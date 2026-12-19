@@ -88,7 +88,7 @@ export default function WhoWeAreSection({
                 className="pointer-events-none hidden lg:block absolute top-0 right-0 w-[38%] h-full opacity-40"
                 style={{
                     backgroundImage:
-                        'linear-gradient(to right, rgba(15, 100, 92, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 100, 92, 0.06) 1px, transparent 1px)',
+                        'linear-gradient(to right, color-mix(in srgb, var(--p-primary) 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--p-primary) 6%, transparent) 1px, transparent 1px)',
                     backgroundSize: '56px 56px',
                     maskImage: 'linear-gradient(to left, black, transparent)',
                     WebkitMaskImage: 'linear-gradient(to left, black, transparent)',
