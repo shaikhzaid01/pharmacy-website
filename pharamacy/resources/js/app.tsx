@@ -2,7 +2,7 @@ import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
-import { MotionConfig } from 'framer-motion';
+import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion';
 import NavigationLoader from '@/components/NavigationLoader';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -15,13 +15,15 @@ void createInertiaApp({
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
         const app = (
-            <MotionConfig reducedMotion="user">
-                <TooltipProvider delayDuration={0}>
-                    <NavigationLoader />
-                    <App {...props} />
-                    <Toaster />
-                </TooltipProvider>
-            </MotionConfig>
+            <LazyMotion features={domAnimation}>
+                <MotionConfig reducedMotion="user">
+                    <TooltipProvider delayDuration={0}>
+                        <NavigationLoader />
+                        <App {...props} />
+                        <Toaster />
+                    </TooltipProvider>
+                </MotionConfig>
+            </LazyMotion>
         );
 
         if (!el) return;
@@ -29,9 +31,7 @@ void createInertiaApp({
         const root = createRoot(el);
         root.render(app);
     },
-    progress: {
-        color: '#0F766E',
-    },
+    progress: false,
 });
 
 // This will set light / dark mode on load...

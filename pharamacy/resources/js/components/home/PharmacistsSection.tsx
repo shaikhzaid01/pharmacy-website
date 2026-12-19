@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArrowRight, Check, Clock, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { RevealSection } from '@/components/MotionPrimitives';
+import SmartImage from '@/components/SmartImage';
 import { getInitials } from '@/components/pharmacy-badges';
 
 interface PharmacistRecord {
@@ -201,9 +202,10 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                                             {/* Compact Portrait Image */}
                                             <div className="aspect-[16/11] lg:aspect-[4/4.2] w-full overflow-hidden bg-slate-100">
                                                 {p.photo_path ? (
-                                                    <img
+                                                    <SmartImage
                                                         src={`/storage/${p.photo_path}`}
                                                         alt={p.full_name}
+                                                        wrapperClassName="w-full h-full"
                                                         className="w-full h-full object-cover object-top"
                                                     />
                                                 ) : (

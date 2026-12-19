@@ -1,8 +1,9 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Clock, Mail, MapPin, Menu, Phone, Plus, Search, X } from 'lucide-react';
-import { PropsWithChildren, useState } from 'react';
+import { PropsWithChildren, useEffect, useRef, useState } from 'react';
 import { PageTransition } from '@/components/MotionPrimitives';
+import { RouteSkeleton } from '@/components/skeletons/PageSkeletons';
 import { getThemeCssVars } from '@/lib/palettes';
 
 interface PublicLayoutProps extends PropsWithChildren {
@@ -15,6 +16,42 @@ interface PublicLayoutProps extends PropsWithChildren {
 export default function PublicLayout({ settings, contents, primaryLicense, title, children }: PublicLayoutProps) {
     const { url } = usePage();
     const [menuOpen, setMenuOpen] = useState(false);
+    const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+    const navTimerRef = useRef<number | null>(null);
+
+    // Show route-matched skeleton only when cross-page navigation takes >120ms
+    useEffect(() => {
+        const currentPath = url.split('?')[0];
+        const removeStart = router.on('start', (event) => {
+            const visitUrl = event.detail?.visit?.url;
+            if (!visitUrl) return;
+            const targetPath = visitUrl.pathname;
+            // Ignore same-page filter/sort/pagination queries & non-GET form submits
+            if (event.detail?.visit?.method !== 'get' || targetPath === currentPath) return;
+
+            if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+            navTimerRef.current = window.setTimeout(() => {
+                setPendingRoute(targetPath);
+                setMenuOpen(false);
+            }, 120);
+        });
+
+        const stop = () => {
+            if (navTimerRef.current) {
+                window.clearTimeout(navTimerRef.current);
+                navTimerRef.current = null;
+            }
+            setPendingRoute(null);
+        };
+
+        const removeFinish = router.on('finish', stop);
+
+        return () => {
+            removeStart();
+            removeFinish();
+            if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+        };
+    }, [url]);
 
     // Default content fallbacks
     const defaultContents = {
@@ -166,6 +203,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                 <Link
                                     key={item.href}
                                     href={item.href}
+                                    prefetch="hover"
                                     aria-current={active ? 'page' : undefined}
                                     style={active ? { color: 'var(--p-primary)' } : undefined}
                                     className={`relative px-3.5 py-2 min-h-[42px] inline-flex items-center rounded-lg text-[14.5px] transition-colors theme-focus ${
@@ -191,6 +229,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                     <div className="flex items-center gap-2.5">
                         <Link
                             href="/medicines"
+                            prefetch="hover"
                             style={{ backgroundColor: 'var(--p-primary)' }}
                             className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.98] transition theme-focus shrink-0"
                         >
@@ -269,7 +308,21 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
 
             {/* Main */}
             <main id="main" className="flex-1">
-                <PageTransition pageKey={url.split('?')[0]}>{children}</PageTransition>
+                <AnimatePresence mode="wait" initial={false}>
+                    {pendingRoute ? (
+                        <motion.div
+                            key={`skeleton-${pendingRoute}`}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.16 }}
+                        >
+                            <RouteSkeleton targetUrl={pendingRoute} />
+                        </motion.div>
+                    ) : (
+                        <PageTransition pageKey={url.split('?')[0]}>{children}</PageTransition>
+                    )}
+                </AnimatePresence>
             </main>
 
             {/* Deep-Emerald Editorial Footer */}

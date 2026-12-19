@@ -1,5 +1,6 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { TableRowsSkeleton } from '@/components/skeletons/PageSkeletons';
 import {
     ArrowUpRight,
     Check,
@@ -204,6 +205,8 @@ export default function PublicMedicines({
         });
     };
 
+    const [isFiltering, setIsFiltering] = useState(false);
+
     const navigateFilters = (overrides: Record<string, string> = {}) => {
         router.get(
             '/medicines',
@@ -215,7 +218,11 @@ export default function PublicMedicines({
                 sort,
                 ...overrides,
             },
-            { preserveState: true }
+            {
+                preserveState: true,
+                onStart: () => setIsFiltering(true),
+                onFinish: () => setIsFiltering(false),
+            }
         );
     };
 
@@ -485,7 +492,9 @@ export default function PublicMedicines({
                             </div>
                         </form>
 
-                        {medicines.data.length === 0 ? (
+                        {isFiltering ? (
+                            <TableRowsSkeleton rows={8} />
+                        ) : medicines.data.length === 0 ? (
                             <div className="p-12 text-center space-y-3">
                                 <p className="text-sm sm:text-base text-slate-600">
                                     {contents.medicines_empty_text ||

@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
+import SmartImage from '@/components/SmartImage';
 import {
     ArrowRight,
     ArrowUpRight,
@@ -99,14 +100,14 @@ export default function WhoWeAreSection({
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
                     {/* Left: Rounded Pharmacy Image + Floating Cold-Chain Pill + Teal Checklist + Rating Badge */}
                     <motion.div
-                        initial={{ opacity: 0, x: -24 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 0.25 }}
-                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 'some' }}
+                        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                         className="lg:col-span-6 relative pb-0 md:pb-12"
                     >
                         <div className="relative rounded-3xl overflow-hidden shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)] border border-slate-200/80 bg-slate-100 aspect-[4/3]">
-                            <img
+                            <SmartImage
                                 src={
                                     contents.who_we_are_image_path
                                         ? `/storage/${contents.who_we_are_image_path}`
@@ -115,6 +116,7 @@ export default function WhoWeAreSection({
                                           : '/images/pharmacy-placeholder.jpg'
                                 }
                                 alt={contents.who_we_are_title || 'Our Pharmacy'}
+                                wrapperClassName="w-full h-full"
                                 className="w-full h-full object-cover"
                             />
 
@@ -163,10 +165,10 @@ export default function WhoWeAreSection({
 
                     {/* Right: Editorial Copy + 2x2 Trust Cards + Dual CTAs */}
                     <motion.div
-                        initial={{ opacity: 0, x: 24 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, amount: 0.25 }}
-                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 'some' }}
+                        transition={{ duration: 0.36, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                         className="lg:col-span-6 space-y-5"
                     >
                         {/* Eyebrow Pill */}

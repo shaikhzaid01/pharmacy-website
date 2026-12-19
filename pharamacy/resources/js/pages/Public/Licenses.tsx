@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
     ArrowUpRight,
     Check,
@@ -443,17 +444,26 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
             </div>
 
             {/* Clean Certificate Preview Modal */}
-            {selectedCert && (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm print:hidden"
-                    onClick={() => setSelectedCert(null)}
-                >
-                    <div
-                        className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4"
-                        onClick={(e) => e.stopPropagation()}
+            <AnimatePresence>
+                {selectedCert && (
+                    <motion.div
+                        role="dialog"
+                        aria-modal="true"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm print:hidden"
+                        onClick={() => setSelectedCert(null)}
                     >
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                            className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4"
+                            onClick={(e) => e.stopPropagation()}
+                        >
                         <div className="flex items-start justify-between gap-3">
                             <div>
                                 <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--p-primary)]">
@@ -518,9 +528,10 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                 <span>Print</span>
                             </button>
                         </div>
-                    </div>
-                </div>
-            )}
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </PublicLayout>
     );
 }

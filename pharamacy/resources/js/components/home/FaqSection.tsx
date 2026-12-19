@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { RevealSection } from '@/components/MotionPrimitives';
+import SmartImage from '@/components/SmartImage';
 
 interface FaqItemData {
     id: string;
@@ -98,11 +100,11 @@ export default function FaqSection({ contents }: FaqSectionProps) {
 
                             <div className="pt-2">
                                 <div className="relative overflow-hidden rounded-2xl border border-[var(--p-primary-border)] bg-white shadow-[0_12px_30px_-14px_rgba(15,23,42,0.14)]">
-                                    <img
+                                    <SmartImage
                                         src="/images/faq-pharmacist.jpg"
                                         alt="Pharmacist ready to answer prescription and medicine questions"
-                                        loading="lazy"
-                                        className="w-full h-[200px] sm:h-[250px] object-cover object-top"
+                                        wrapperClassName="w-full h-[200px] sm:h-[250px]"
+                                        className="w-full h-full object-cover object-top"
                                     />
                                     <div
                                         className="absolute inset-x-0 bottom-0 p-4 text-white"
@@ -165,19 +167,29 @@ export default function FaqSection({ contents }: FaqSectionProps) {
                                             </span>
                                         </button>
 
-                                        {isOpen && (
-                                            <div className="px-5 sm:px-6 pb-5 pt-0 space-y-3 border-t border-[var(--p-primary)]/10">
-                                                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-3.5">
-                                                    {item.answer}
-                                                </p>
-                                                {item.tag && (
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary)]/15 px-3 py-1 text-[11px] font-semibold text-[var(--p-primary)]">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
-                                                        <span>{item.tag}</span>
-                                                    </span>
-                                                )}
-                                            </div>
-                                        )}
+                                        <AnimatePresence initial={false}>
+                                            {isOpen && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, height: 0 }}
+                                                    animate={{ opacity: 1, height: 'auto' }}
+                                                    exit={{ opacity: 0, height: 0 }}
+                                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                                    className="overflow-hidden"
+                                                >
+                                                    <div className="px-5 sm:px-6 pb-5 pt-0 space-y-3 border-t border-[var(--p-primary)]/10">
+                                                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-3.5">
+                                                            {item.answer}
+                                                        </p>
+                                                        {item.tag && (
+                                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary)]/15 px-3 py-1 text-[11px] font-semibold text-[var(--p-primary)]">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
+                                                                <span>{item.tag}</span>
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
                                     </div>
                                 );
                             })}

@@ -9,6 +9,7 @@ import {
     UserCheck,
 } from 'lucide-react';
 import { RevealSection } from '@/components/MotionPrimitives';
+import SmartImage from '@/components/SmartImage';
 
 interface GuaranteesSectionProps {
     contents: any;
@@ -150,9 +151,10 @@ export default function GuaranteesSection({
                         {/* Right Column: Tall Rounded Pharmacist Portrait + 3 Floating Cards */}
                         <div className="lg:col-span-5 relative sm:px-4">
                             <div className="relative rounded-3xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-[0_24px_55px_-22px_rgba(15,23,42,0.2)] aspect-[4/5]">
-                                <img
+                                <SmartImage
                                     src={portraitSrc}
                                     alt={featuredPharmacist?.name || 'Registered Pharmacist on Duty'}
+                                    wrapperClassName="w-full h-full"
                                     className="w-full h-full object-cover object-top"
                                 />
                             </div>
