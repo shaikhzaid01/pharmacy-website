@@ -95,6 +95,31 @@ export default function FaqSection({ contents }: FaqSectionProps) {
                                 {contents.faq_subtitle ||
                                     'Find clear answers about prescriptions, regulatory drug licenses, counter stock, and cold-chain storage.'}
                             </p>
+
+                            <div className="pt-2">
+                                <div className="relative overflow-hidden rounded-2xl border border-[var(--p-primary-border)] bg-white shadow-[0_12px_30px_-14px_rgba(15,23,42,0.14)]">
+                                    <img
+                                        src="/images/faq-pharmacist.jpg"
+                                        alt="Pharmacist ready to answer prescription and medicine questions"
+                                        loading="lazy"
+                                        className="w-full h-[220px] sm:h-[250px] object-cover object-top"
+                                    />
+                                    <div
+                                        className="absolute inset-x-0 bottom-0 p-4 text-white"
+                                        style={{
+                                            background:
+                                                'linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--p-primary-darker) 82%, transparent) 100%)',
+                                        }}
+                                    >
+                                        <p className="text-xs font-bold tracking-wide text-white/95">
+                                            Pharmacist Guidance Available
+                                        </p>
+                                        <p className="text-[11px] text-white/80 mt-0.5">
+                                            Visit our counter or contact us for prescription verification.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         {/* Right Column: Interactive Accordion Cards */}
