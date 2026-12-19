@@ -134,6 +134,13 @@
       "_palettes-0z65hslW.js"
     ]
   },
+  "_image-plus-B_rIYwWK.js": {
+    "file": "assets/image-plus-B_rIYwWK.js",
+    "name": "image-plus",
+    "imports": [
+      "_palettes-0z65hslW.js"
+    ]
+  },
   "_instrument-sans-400-normal-D1W7dsQl.woff": {
     "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
     "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
@@ -296,12 +303,12 @@
     "name": "vendor-react"
   },
   "resources/css/app.css": {
-    "file": "assets/css-UuNoq1Dr.css",
+    "file": "assets/css-Dvb0rvzQ.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-QC6k6YFL.js",
+    "file": "assets/app-CAnQskfz.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -334,7 +341,7 @@
       "resources/js/pages/Public/Unpublished.tsx"
     ],
     "css": [
-      "assets/css-UuNoq1Dr.css"
+      "assets/css-Dvb0rvzQ.css"
     ]
   },
   "resources/js/pages/Admin/Appearance.tsx": {
@@ -362,7 +369,7 @@
     ]
   },
   "resources/js/pages/Admin/Brands.tsx": {
-    "file": "assets/Brands-DVIr6nYD.js",
+    "file": "assets/Brands-GocAcXGw.js",
     "name": "Brands",
     "src": "resources/js/pages/Admin/Brands.tsx",
     "isDynamicEntry": true,
@@ -372,6 +379,7 @@
       "_NicEditor-B9fvj-1p.js",
       "_AdminLayout-BW-zjVlY.js",
       "_palettes-0z65hslW.js",
+      "_image-plus-B_rIYwWK.js",
       "_plus-BdeVd2IU.js",
       "_eye-BxFopk7C.js",
       "_trash-2-BWvRWrc1.js",
@@ -534,7 +542,7 @@
     ]
   },
   "resources/js/pages/Admin/Profile.tsx": {
-    "file": "assets/Profile-CZhrIuY4.js",
+    "file": "assets/Profile-CW7lzTiD.js",
     "name": "Profile",
     "src": "resources/js/pages/Admin/Profile.tsx",
     "isDynamicEntry": true,
@@ -544,14 +552,16 @@
       "_CustomSelect-CR7wBSMY.js",
       "_NicEditor-B9fvj-1p.js",
       "_AdminLayout-BW-zjVlY.js",
-      "_chevron-down-fTEi3n09.js",
+      "_circle-check-CR5Ztc0N.js",
+      "_image-plus-B_rIYwWK.js",
       "_palettes-0z65hslW.js",
+      "_trash-2-BWvRWrc1.js",
+      "_chevron-down-fTEi3n09.js",
       "_vendor-motion-BJOe8qkG.js",
       "_check-Bu-xcdcT.js",
       "_MotionPrimitives-DCnxwdGH.js",
       "_file-badge-u7a6Iwhr.js",
       "_pill-CClm4cbo.js",
-      "_circle-check-CR5Ztc0N.js",
       "_circle-alert-ixNUthv8.js"
     ]
   },

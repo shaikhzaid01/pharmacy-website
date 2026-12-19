@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PharmacySetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -48,15 +49,27 @@ class AdminProfileController extends Controller
             'seo_title' => ['nullable', 'string', 'max:160'],
             'seo_description' => ['nullable', 'string', 'max:320'],
             'seo_keywords' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
             'favicon' => ['nullable', 'file', 'mimes:png,svg,ico', 'max:512'],
+            'remove_logo' => ['nullable', 'boolean'],
+            'remove_favicon' => ['nullable', 'boolean'],
         ]);
+
+        if ($request->boolean('remove_logo') && $settings->logo_path) {
+            Storage::disk('public')->delete($settings->logo_path);
+            $validated['logo_path'] = null;
+        }
 
         if ($request->hasFile('logo')) {
             if ($settings->logo_path) {
                 Storage::disk('public')->delete($settings->logo_path);
             }
             $validated['logo_path'] = $request->file('logo')->store('branding', 'public');
+        }
+
+        if ($request->boolean('remove_favicon') && $settings->favicon_path) {
+            Storage::disk('public')->delete($settings->favicon_path);
+            $validated['favicon_path'] = null;
         }
 
         if ($request->hasFile('favicon')) {
@@ -66,10 +79,11 @@ class AdminProfileController extends Controller
             $validated['favicon_path'] = $request->file('favicon')->store('branding', 'public');
         }
 
-        unset($validated['logo'], $validated['favicon']);
+        unset($validated['logo'], $validated['favicon'], $validated['remove_logo'], $validated['remove_favicon']);
         $validated['info_last_updated_at'] = now();
 
         $settings->update($validated);
+        Cache::forget('public_shared_props');
 
         return back()->with('success', 'Pharmacy profile & settings updated successfully.');
     }

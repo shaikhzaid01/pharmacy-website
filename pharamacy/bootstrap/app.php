@@ -5,11 +5,16 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetTeamUrlDefaults;
 use App\Models\PharmacySetting;
 use App\Models\SiteContent;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -85,6 +90,21 @@ return Application::configure(basePath: dirname(__DIR__))
             ];
         };
 
+        // Handle file/request payloads exceeding PHP post_max_size across the whole project
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            $maxSize = ini_get('post_max_size') ?: 'server limit';
+            $message = "The uploaded file is too large. Maximum allowed upload size is {$maxSize}. Please choose a smaller file.";
+
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => $message], 413);
+            }
+
+            return back()
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->with('error', $message)
+                ->withErrors(['file' => $message, 'logo' => $message, 'image' => $message, 'hero_banner' => $message]);
+        });
+
         // Custom error pages for Inertia
         $exceptions->render(function (NotFoundHttpException $e, Request $request) use ($getThemeData) {
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -122,6 +142,16 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (Throwable $e, Request $request) use ($getThemeData) {
+            // Let Laravel handle validation, auth, authorization, and HTTP response exceptions natively
+            if (
+                $e instanceof ValidationException ||
+                $e instanceof AuthenticationException ||
+                $e instanceof AuthorizationException ||
+                $e instanceof HttpResponseException
+            ) {
+                return null;
+            }
+
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'message' => 'Internal Server Error',
