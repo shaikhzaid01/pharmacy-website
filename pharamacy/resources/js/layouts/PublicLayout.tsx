@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Building2, Clock, Mail, MapPin, Menu, Phone, Plus, Search, X } from 'lucide-react';
+import { Clock, Mail, MapPin, Menu, Phone, Plus, Search, X } from 'lucide-react';
 import { PropsWithChildren, useState } from 'react';
 import { PageTransition } from '@/components/MotionPrimitives';
 import { getThemeCssVars } from '@/lib/palettes';
@@ -356,32 +356,28 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                             </ul>
                         </div>
 
-                        {/* Column 4: Premises & Contact */}
+                        {/* Column 4: Premises & Hours */}
                         <div className="sm:col-span-2 lg:col-span-4">
                             <h3 className="text-[11px] uppercase tracking-[0.12em] font-bold text-white/60 mb-4">
-                                {safeContents.footer_contact_title || 'Premises & Contact'}
+                                Premises &amp; Hours
                             </h3>
                             <div className="space-y-3 text-[13.5px] text-white/80">
-                                {safeSettings?.address_line_1 && (
-                                    <p className="flex items-start gap-2.5">
-                                        <Building2 className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
-                                        <span>{safeSettings.address_line_1}</span>
-                                    </p>
-                                )}
-                                {safeSettings?.address_line_2 && (
-                                    <p className="flex items-start gap-2.5">
-                                        <Building2 className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
-                                        <span>{safeSettings.address_line_2}</span>
-                                    </p>
-                                )}
-                                {(safeSettings?.district_state || safeSettings?.pin_code) && (
-                                    <p className="flex items-start gap-2.5">
-                                        <MapPin className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
-                                        <span>
-                                            {[safeSettings?.district_state, safeSettings?.pin_code].filter(Boolean).join(' – ')}
-                                        </span>
-                                    </p>
-                                )}
+                                {(() => {
+                                    const fullAddress = [
+                                        safeSettings?.address_line_1,
+                                        safeSettings?.address_line_2,
+                                        [safeSettings?.district_state, safeSettings?.pin_code].filter(Boolean).join(' – '),
+                                    ]
+                                        .filter(Boolean)
+                                        .join(', ');
+                                    if (!fullAddress) return null;
+                                    return (
+                                        <p className="flex items-center gap-2.5" title={fullAddress}>
+                                            <MapPin className="w-4 h-4 text-white/80 shrink-0" />
+                                            <span className="truncate">{fullAddress}</span>
+                                        </p>
+                                    );
+                                })()}
                                 {safeSettings?.phone && (
                                     <a
                                         href={`tel:${safeSettings.phone}`}
@@ -399,6 +395,12 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
                                         <Mail className="w-4 h-4 text-white/80 shrink-0" />
                                         <span className="truncate">{safeSettings.email}</span>
                                     </a>
+                                )}
+                                {safeSettings?.business_hours && (
+                                    <p className="flex items-center gap-2.5">
+                                        <Clock className="w-4 h-4 text-white/80 shrink-0" />
+                                        <span>{safeSettings.business_hours}</span>
+                                    </p>
                                 )}
                             </div>
                         </div>
