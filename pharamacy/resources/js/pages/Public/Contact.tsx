@@ -242,7 +242,7 @@ export default function PublicContact({ settings, contents = {}, primaryLicense 
                                         </span>
                                     </div>
                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--p-primary-deep)]">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                         <span>Active</span>
                                     </span>
                                 </div>

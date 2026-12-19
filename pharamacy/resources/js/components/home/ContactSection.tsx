@@ -194,7 +194,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                                     <span>{contents.contact_hours_title || 'Business Hours & Direct Contact'}</span>
                                 </div>
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--p-primary-deep)]">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                     <span>Pharmacist On Duty</span>
                                 </span>
                             </div>

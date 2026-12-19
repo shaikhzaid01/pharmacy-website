@@ -86,7 +86,7 @@ export const getValidityBadge = (expiryDate: string): LicenseValidity => {
             countdown: `${diffDays} days remaining`,
             cls: 'bg-[var(--p-primary-soft)] text-[var(--p-primary-deep)] border-[var(--p-primary-border)]',
             countdownCls: 'text-[var(--p-primary)]',
-            lightCls: 'bg-[var(--p-primary-soft)]0/15 text-emerald-300 border-emerald-400/30',
+            lightCls: 'bg-[var(--p-primary)]/15 text-[var(--p-primary)] border-[var(--p-primary-border)]',
         };
     }
     if (diffDays > 0) {

@@ -142,7 +142,7 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
 
                         <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
                             <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
-                                <span className="w-3.5 h-3.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                <span className="w-3.5 h-3.5 rounded-full bg-[var(--p-primary)]" />
                             </div>
                             <div className="min-w-0">
                                 <p className="text-sm font-extrabold text-slate-950 leading-tight">Lead Pharmacist On Duty</p>
@@ -195,7 +195,7 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                                 </span>
                                             </div>
                                             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--p-primary-deep)] whitespace-nowrap shrink-0">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                                 <span>
                                                     {idx === 0 ? 'Currently Appointed • On Duty' : contents.pharmacist_status_badge || 'Currently Appointed'}
                                                 </span>
@@ -343,7 +343,7 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                     Patients and regulators may independently verify each appointed pharmacist&apos;s registration number with the State Pharmacy Council register or inspect our licensed compliance summary.
                                 </p>
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)]">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                     <span>Verified Active on {councilShort} State Council</span>
                                 </span>
                             </div>

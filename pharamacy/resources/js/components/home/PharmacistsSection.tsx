@@ -173,7 +173,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
 
                                             {/* Active Status Pill */}
                                             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] text-[var(--p-primary)] px-2.5 py-0.5 text-[11px] font-semibold mt-2.5 w-fit">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                                 <span>{contents.pharmacist_status_badge || 'Currently Appointed'}</span>
                                             </span>
 

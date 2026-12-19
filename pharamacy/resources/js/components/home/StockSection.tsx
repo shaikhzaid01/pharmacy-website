@@ -115,7 +115,7 @@ export default function StockSection({
                 <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
                     {/* Eyebrow Pill */}
                     <div className="inline-flex items-center gap-2 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3.5 py-1 mb-4">
-                        <span className="w-2 h-2 rounded-full bg-[var(--p-primary-soft)]0" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--p-primary)]" />
                         <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
                             {contents.home_stock_eyebrow || 'Live Stock Tracker • Real-Time Counter Updates'}
                         </span>
@@ -188,7 +188,7 @@ export default function StockSection({
                         {/* Top Info Chips Strip */}
                         <div className="px-4 sm:px-6 py-3.5 border-b border-slate-100 flex flex-wrap items-center gap-2.5">
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                 <span>{displayTotal} Active Medicines</span>
                             </span>
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
@@ -337,7 +337,7 @@ export default function StockSection({
                         {/* Bottom Footer Bar */}
                         <div className="px-4 sm:px-6 py-3 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                             <span className="inline-flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0 shrink-0" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)] shrink-0" />
                                 <span>
                                     Live Stock Counter synced with physical pharmacy inventory
                                     {primaryLicense?.license_number ? ` • ${primaryLicense.license_number} verified` : ''}

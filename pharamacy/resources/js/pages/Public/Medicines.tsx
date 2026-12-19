@@ -107,7 +107,7 @@ function renderAvailabilityBadge(status: string) {
     if (status === 'in_stock') {
         return (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)] whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                 <span>In Stock</span>
             </span>
         );

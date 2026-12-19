@@ -457,7 +457,7 @@ export default function LicenseSection({
                                                 'Scan with your smartphone camera to verify this active license on our official portal.'}
                                         </p>
                                         <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--p-primary-deep)]">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                             <span>Live Sync: Verified on Official Registry</span>
                                         </div>
                                     </div>

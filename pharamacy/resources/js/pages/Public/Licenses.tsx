@@ -228,7 +228,7 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                                 </span>
                                             </div>
                                             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--p-primary-deep)] whitespace-nowrap tabular-nums">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                                 <span>
                                                     {validity.label}
                                                     {daysLeft !== null && daysLeft > 0
@@ -402,7 +402,7 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                             `Scan this secure QR code with any smartphone camera to open the official verification page for ${activePrimary?.license_number || 'our pharmacy licenses'}.`}
                                     </p>
                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1 text-[11px] font-semibold text-[var(--p-primary-deep)] mt-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary-soft)]0" />
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                         <span>Verified Live on Official Registry</span>
                                     </span>
                                 </div>
