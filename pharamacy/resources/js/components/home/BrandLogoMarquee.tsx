@@ -214,7 +214,7 @@ export default function BrandLogoMarquee({ partnerBrands = [] }: { partnerBrands
                 <img
                     src={`/storage/${brand.logo_path}`}
                     alt={brand.name}
-                    className="h-9 sm:h-10 w-auto max-w-[160px] object-contain opacity-65 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 select-none"
+                    className="h-7 sm:h-10 w-auto max-w-[130px] sm:max-w-[160px] object-contain opacity-65 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 select-none"
                     loading="lazy"
                     draggable={false}
                 />

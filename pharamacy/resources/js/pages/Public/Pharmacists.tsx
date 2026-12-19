@@ -33,10 +33,10 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
     return (
         <PublicLayout settings={settings} contents={contents} primaryLicense={primaryLicense} title="Registered Pharmacists">
             <div className="bg-[var(--p-bg)] min-h-[70vh] print:bg-white">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-8 sm:py-12 print:py-4">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-6 sm:py-12 print:py-4">
                     {/* Deep-Theme Hero Banner */}
                     <div
-                        className="relative overflow-hidden rounded-3xl px-6 sm:px-9 py-7 sm:py-8 mb-6 shadow-[0_18px_40px_-18px_rgba(15,76,71,0.35)] print:bg-white print:text-slate-950 print:shadow-none print:border print:border-slate-200"
+                        className="relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 sm:px-9 py-5 sm:py-8 mb-4 sm:mb-6 shadow-[0_18px_40px_-18px_rgba(15,76,71,0.35)] print:bg-white print:text-slate-950 print:shadow-none print:border print:border-slate-200"
                         style={{
                             background:
                                 'linear-gradient(115deg, var(--p-primary-deep) 0%, var(--p-primary) 62%, color-mix(in srgb, var(--p-primary) 75%, var(--p-accent)) 100%)',
@@ -64,9 +64,9 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                             </g>
                         </svg>
 
-                        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                            <div className="max-w-2xl space-y-3">
-                                <nav aria-label="Breadcrumb" className="text-xs text-white/75 print:hidden">
+                        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
+                            <div className="max-w-2xl space-y-2 sm:space-y-3">
+                                <nav aria-label="Breadcrumb" className="text-[11px] sm:text-xs text-white/75 print:hidden">
                                     <Link href="/" className="hover:text-white transition-colors">
                                         {contents.nav_home || 'Home'}
                                     </Link>
@@ -76,89 +76,91 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                     </span>
                                 </nav>
 
-                                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3.5 py-1 text-[10.5px] font-semibold text-white/95 backdrop-blur-xs">
-                                    <Sparkles className="w-3.5 h-3.5 text-white/85" />
-                                    <span>{pharmacyName} • FSDA Verified Pharmacy</span>
+                                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3 py-1 text-[10px] sm:text-[10.5px] font-semibold text-white/95 backdrop-blur-xs max-w-full">
+                                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/85 shrink-0" />
+                                    <span className="truncate">{pharmacyName} • FSDA Verified Pharmacy</span>
                                 </div>
 
                                 <h1
                                     style={{ fontFamily: 'var(--font-display)' }}
-                                    className="text-3xl sm:text-[38px] font-extrabold text-white tracking-tight leading-tight text-balance print:text-slate-950"
+                                    className="text-[22px] sm:text-[38px] font-extrabold text-white tracking-tight leading-[1.15] text-balance print:text-slate-950"
                                 >
                                     {contents.pharmacist_section_title || 'Registered Pharmacists Appointed at Our Pharmacy'}
                                 </h1>
-                                <p className="text-sm sm:text-[15px] text-white/80 leading-relaxed print:text-slate-600">
+                                <p className="text-[12.5px] sm:text-[15px] text-white/80 leading-relaxed print:text-slate-600">
                                     {contents.pharmacist_section_subtitle ||
                                         'Only pharmacists whose appointment is currently active are verified and listed on this page.'}
                                 </p>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-3 print:hidden shrink-0">
+                            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 print:hidden shrink-0">
                                 <Link
                                     href="/license-details"
-                                    className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition"
+                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition whitespace-nowrap"
                                 >
-                                    <span>Verify on {councilShort} Portal</span>
-                                    <ArrowUpRight className="w-4 h-4" />
+                                    <span className="sm:hidden">Verify Portal</span>
+                                    <span className="hidden sm:inline">Verify on {councilShort} Portal</span>
+                                    <ArrowUpRight className="w-4 h-4 shrink-0" />
                                 </Link>
 
                                 <button
                                     type="button"
                                     onClick={() => window.print()}
-                                    className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[12px] sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer whitespace-nowrap"
                                 >
-                                    <Download className="w-4 h-4" />
-                                    <span>Download Pharmacist Roster</span>
+                                    <Download className="w-4 h-4 shrink-0" />
+                                    <span className="sm:hidden">Download Roster</span>
+                                    <span className="hidden sm:inline">Download Pharmacist Roster</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    {/* 4-Column Summary Stats Strip */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
-                                <span className="w-3.5 h-3.5 rounded-full bg-[var(--p-primary)]" />
+                    {/* 4-Column Summary Stats Strip (2x2 on mobile) */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-7">
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
+                                <span className="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[var(--p-primary)]" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight">
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight">
                                     {pharmacists.length} Registered {pharmacists.length === 1 ? 'Pharmacist' : 'Pharmacists'}
                                 </p>
-                                <p className="text-xs text-slate-500 mt-0.5">Currently Appointed &amp; Active</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">Currently Appointed &amp; Active</p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
-                                <Check className="w-4.5 h-4.5 stroke-[2.5]" />
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
+                                <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight">
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight">
                                     {councilShort} State Verified
                                 </p>
-                                <p className="text-xs text-slate-500 mt-0.5 truncate">Registered under Pharmacy Act, 1948</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">Registered under Pharmacy Act, 1948</p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
-                                <span className="w-3.5 h-3.5 rounded-full bg-[var(--p-primary)]" />
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
+                                <span className="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[var(--p-primary)]" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight">Lead Pharmacist On Duty</p>
-                                <p className="text-xs text-slate-500 mt-0.5 truncate">
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight">Lead Pharmacist On Duty</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
                                     {leadPharmacist?.full_name ? `${leadPharmacist.full_name} • Active Now` : 'Active Duty Desk'}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
-                                <Clock className="w-4.5 h-4.5" />
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
+                                <Clock className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight">100% Shift Coverage</p>
-                                <p className="text-xs text-slate-500 mt-0.5 truncate">{hoursText}</p>
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight">100% Shift Coverage</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">{hoursText}</p>
                             </div>
                         </div>
                     </div>
@@ -305,14 +307,14 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                                 <div className="flex items-center gap-1.5">
                                                     <Link
                                                         href="/license-details"
-                                                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200/90 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition"
+                                                        className="inline-flex items-center gap-1 rounded-xl bg-white border border-slate-200/90 px-3 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition"
                                                     >
                                                         <span>Verify {council}</span>
                                                         <Check className="w-3 h-3 text-[var(--p-primary)]" />
                                                     </Link>
                                                     <a
                                                         href={settings?.phone ? `tel:${settings.phone}` : '/contact'}
-                                                        className="inline-flex items-center rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:text-[var(--p-primary)] transition"
+                                                        className="inline-flex items-center rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:text-[var(--p-primary)] transition"
                                                     >
                                                         Ext: #{101 + idx}
                                                     </a>

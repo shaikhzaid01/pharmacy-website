@@ -79,7 +79,7 @@ export default function GuaranteesSection({
     return (
         <RevealSection>
             <section id="guarantees" className="relative overflow-hidden bg-[var(--p-bg)] py-10 sm:py-12">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
                         {/* Left Column: Heading, 2x2 Cards, Bottom Check Pills */}
                         <div className="lg:col-span-7 space-y-6">
@@ -106,21 +106,21 @@ export default function GuaranteesSection({
                             </p>
 
                             {/* 2x2 Guarantee Cards Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-1">
+                            <div className="grid grid-cols-2 gap-2.5 sm:gap-5 pt-1">
                                 {guaranteePillars.map((pillar, idx) => {
                                     const Icon = pillar.icon;
                                     return (
                                         <div
                                             key={idx}
-                                            className="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_28px_-10px_rgba(15,94,86,0.12)] hover:border-[var(--p-primary-border)] transition-all duration-300 space-y-3"
+                                            className="rounded-2xl bg-white border border-slate-200/80 p-3.5 sm:p-6 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_28px_-10px_rgba(15,94,86,0.12)] hover:border-[var(--p-primary-border)] transition-all duration-300 space-y-2 sm:space-y-3"
                                         >
-                                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
-                                                <Icon className="w-5 h-5" />
+                                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
+                                                <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                                             </div>
-                                            <div className="space-y-1.5">
+                                            <div className="space-y-1 sm:space-y-1.5">
                                                 <h3
                                                     style={{ fontFamily: 'var(--font-display)' }}
-                                                    className="font-bold text-[16px] text-slate-950 leading-snug"
+                                                    className="font-bold text-[14px] sm:text-[16px] text-slate-950 leading-snug"
                                                 >
                                                     {pillar.title}
                                                 </h3>
@@ -134,11 +134,11 @@ export default function GuaranteesSection({
                             </div>
 
                             {/* Bottom 3 Trust Check Pills */}
-                            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 pt-1">
                                 {trustPills.map((label) => (
                                     <span
                                         key={label}
-                                        className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/80 px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white border border-slate-200/80 px-3 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-[13px] font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)] whitespace-nowrap"
                                     >
                                         <Check className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                         <span>{label}</span>
@@ -158,7 +158,7 @@ export default function GuaranteesSection({
                             </div>
 
                             {/* Floating Top-Right Pill: Registered Pharmacist on Duty */}
-                            <div className="hidden sm:flex items-center gap-2.5 absolute top-8 -right-2 lg:-right-4 rounded-2xl bg-white border border-slate-200/80 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.16)] px-4 py-3 z-10">
+                            <div className="hidden md:flex items-center gap-2.5 absolute top-8 -right-2 lg:-right-4 rounded-2xl bg-white border border-slate-200/80 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.16)] px-4 py-3 z-10">
                                 <div className="w-7 h-7 rounded-full bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
                                     <CheckCircle2 className="w-4 h-4" />
                                 </div>
@@ -171,7 +171,7 @@ export default function GuaranteesSection({
                             </div>
 
                             {/* Floating Bottom-Left Gold-Bordered Card: 15+ Years Experience */}
-                            <div className="relative mt-4 sm:mt-0 sm:absolute sm:bottom-5 sm:-left-4 lg:-left-6 z-10 w-full sm:w-[205px] rounded-2xl bg-white border border-[#e3c874] shadow-[0_18px_38px_-14px_rgba(15,23,42,0.18)] px-5 py-4 text-center">
+                            <div className="relative -mt-10 mx-4 md:mx-0 md:mt-0 md:absolute md:bottom-5 md:-left-4 lg:-left-6 z-10 md:w-[205px] rounded-2xl bg-white border border-[#e3c874] shadow-[0_18px_38px_-14px_rgba(15,23,42,0.18)] px-4 py-3.5 sm:px-5 sm:py-4 text-center">
                                 <p
                                     style={{ fontFamily: 'var(--font-display)' }}
                                     className="text-3xl sm:text-[34px] font-extrabold text-[#e4c15a] leading-none"
@@ -188,7 +188,7 @@ export default function GuaranteesSection({
                             </div>
 
                             {/* Floating Bottom-Right Rating Card: 4.9 Trusted Care */}
-                            <div className="hidden sm:flex flex-col items-center justify-center absolute bottom-8 -right-1 lg:-right-3 z-10 rounded-2xl bg-white border border-slate-200/80 shadow-[0_14px_30px_-12px_rgba(15,23,42,0.16)] px-4 py-2.5">
+                            <div className="hidden md:flex flex-col items-center justify-center absolute bottom-8 -right-1 lg:-right-3 z-10 rounded-2xl bg-white border border-slate-200/80 shadow-[0_14px_30px_-12px_rgba(15,23,42,0.16)] px-4 py-2.5">
                                 <div className="inline-flex items-center gap-1">
                                     <span className="text-sm font-extrabold text-slate-900 tabular-nums">4.9</span>
                                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />

@@ -252,10 +252,10 @@ export default function PublicMedicines({
     return (
         <PublicLayout settings={settings} contents={contents} primaryLicense={primaryLicense} title="Medicines & Stock">
             <div className="bg-[var(--p-bg)] min-h-[70vh] print:bg-white">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-8 sm:py-12 print:py-4">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-6 sm:py-12 print:py-4">
                     {/* Deep-Theme Hero Banner */}
                     <div
-                        className="relative overflow-hidden rounded-3xl px-6 sm:px-9 py-7 sm:py-8 mb-6 shadow-[0_18px_40px_-18px_rgba(15,76,71,0.35)] print:bg-white print:text-slate-950 print:shadow-none print:border print:border-slate-200"
+                        className="relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 sm:px-9 py-5 sm:py-8 mb-4 sm:mb-6 shadow-[0_18px_40px_-18px_rgba(15,76,71,0.35)] print:bg-white print:text-slate-950 print:shadow-none print:border print:border-slate-200"
                         style={{
                             background:
                                 'linear-gradient(115deg, var(--p-primary-deep) 0%, var(--p-primary) 62%, color-mix(in srgb, var(--p-primary) 75%, var(--p-accent)) 100%)',
@@ -283,9 +283,9 @@ export default function PublicMedicines({
                             </g>
                         </svg>
 
-                        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                            <div className="max-w-2xl space-y-3">
-                                <nav aria-label="Breadcrumb" className="text-xs text-white/75 print:hidden">
+                        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
+                            <div className="max-w-2xl space-y-2 sm:space-y-3">
+                                <nav aria-label="Breadcrumb" className="text-[11px] sm:text-xs text-white/75 print:hidden">
                                     <Link href="/" className="hover:text-white transition-colors">
                                         {contents.nav_home || 'Home'}
                                     </Link>
@@ -295,96 +295,98 @@ export default function PublicMedicines({
                                     </span>
                                 </nav>
 
-                                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3.5 py-1 text-[10.5px] font-semibold text-white/95 backdrop-blur-xs">
-                                    <Sparkles className="w-3.5 h-3.5 text-white/85" />
-                                    <span>LIVE COUNTER INVENTORY • FSDA VERIFIED STOCK</span>
+                                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3 py-1 text-[10px] sm:text-[10.5px] font-semibold text-white/95 backdrop-blur-xs max-w-full">
+                                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/85 shrink-0" />
+                                    <span className="truncate">LIVE COUNTER INVENTORY • FSDA VERIFIED STOCK</span>
                                 </div>
 
                                 <h1
                                     style={{ fontFamily: 'var(--font-display)' }}
-                                    className="text-3xl sm:text-[38px] font-extrabold text-white tracking-tight leading-tight text-balance print:text-slate-950"
+                                    className="text-[22px] sm:text-[38px] font-extrabold text-white tracking-tight leading-tight text-balance print:text-slate-950"
                                 >
                                     {contents.medicines_page_title || 'Medicines & Live Stock'}
                                 </h1>
-                                <p className="text-sm sm:text-[15px] text-white/80 leading-relaxed tabular-nums print:text-slate-600">
+                                <p className="text-[12.5px] sm:text-[15px] text-white/80 leading-relaxed tabular-nums print:text-slate-600">
                                     Real-time counter availability, pricing, and drug schedules.
                                     {lastUpdatedLabel ? ` Stock last updated on ${lastUpdatedLabel}.` : ''}
                                 </p>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-3 print:hidden shrink-0">
+                            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 print:hidden shrink-0">
                                 {showInquiry && (
                                     <button
                                         type="button"
                                         onClick={() => openReserveModal(null)}
-                                        className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap"
                                     >
-                                        <ClipboardCheck className="w-4 h-4" />
-                                        <span>Check / Reserve Medicine</span>
+                                        <ClipboardCheck className="w-4 h-4 shrink-0" />
+                                        <span className="sm:hidden">Reserve Med</span>
+                                        <span className="hidden sm:inline">Check / Reserve Medicine</span>
                                     </button>
                                 )}
 
                                 <button
                                     type="button"
                                     onClick={() => window.print()}
-                                    className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[12px] sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer whitespace-nowrap"
                                 >
-                                    <Download className="w-4 h-4" />
-                                    <span>Download Full Inventory</span>
+                                    <Download className="w-4 h-4 shrink-0" />
+                                    <span className="sm:hidden">Download PDF</span>
+                                    <span className="hidden sm:inline">Download Full Inventory</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    {/* 4-Column Summary Stats Strip */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
-                                <span className="w-3.5 h-3.5 rounded-full bg-[var(--p-primary)]" />
+                    {/* 4-Column Summary Stats Strip (2x2 on mobile) */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] flex items-center justify-center shrink-0">
+                                <span className="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[var(--p-primary)]" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight tabular-nums">
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight tabular-nums">
                                     {medicines.total} Total Medicines
                                 </p>
-                                <p className="text-xs text-slate-500 mt-0.5">Live Counter Inventory</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">Live Counter Inventory</p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
-                                <Check className="w-4.5 h-4.5 stroke-[2.5]" />
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
+                                <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight tabular-nums">
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight tabular-nums">
                                     {inStockOnPage} In Stock (Page)
                                 </p>
-                                <p className="text-xs text-slate-500 mt-0.5">Frequently Requested</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">Frequently Requested</p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
-                                <Clock className="w-4.5 h-4.5" />
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] text-[var(--p-primary)] flex items-center justify-center shrink-0">
+                                <Clock className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight">
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight">
                                     Live Counter Sync
                                 </p>
-                                <p className="text-xs text-slate-500 truncate mt-0.5">
+                                <p className="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
                                     {lastUpdatedLabel || 'Real-time Stock Updates'}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                                <Snowflake className="w-4.5 h-4.5" />
+                        <div className="rounded-2xl bg-white border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                                <Snowflake className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-slate-950 leading-tight">
+                                <p className="text-[13px] sm:text-sm font-extrabold text-slate-950 leading-tight">
                                     Cold-Chain Monitored
                                 </p>
-                                <p className="text-xs text-slate-500 mt-0.5">Insulins &amp; Biologics Safe</p>
+                                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">Insulins &amp; Biologics Safe</p>
                             </div>
                         </div>
                     </div>
@@ -398,12 +400,12 @@ export default function PublicMedicines({
 
                     {/* Unified White Filter Toolbar + Table Card */}
                     <div className="rounded-2xl bg-white border border-slate-200/85 shadow-[0_12px_34px_-16px_rgba(15,23,42,0.1)] overflow-hidden">
-                        {/* Filter Toolbar */}
+                        {/* Filter Toolbar (compact 2x2 grid on mobile) */}
                         <form
                             onSubmit={applyFilters}
-                            className="p-4 sm:p-5 border-b border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-center print:hidden"
+                            className="p-3.5 sm:p-5 border-b border-slate-100 grid grid-cols-2 md:grid-cols-12 gap-2.5 sm:gap-3 items-center print:hidden"
                         >
-                            <div className="md:col-span-4 relative">
+                            <div className="col-span-2 md:col-span-4 relative">
                                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 <input
                                     type="search"
@@ -417,7 +419,7 @@ export default function PublicMedicines({
                                 />
                             </div>
 
-                            <div className="md:col-span-2">
+                            <div className="col-span-1 md:col-span-2">
                                 <CustomSelect
                                     value={category}
                                     options={categoryOptions}
@@ -428,7 +430,7 @@ export default function PublicMedicines({
                                 />
                             </div>
 
-                            <div className="md:col-span-2">
+                            <div className="col-span-1 md:col-span-2">
                                 <CustomSelect
                                     value={schedule}
                                     options={SCHEDULE_OPTIONS}
@@ -439,7 +441,7 @@ export default function PublicMedicines({
                                 />
                             </div>
 
-                            <div className="md:col-span-1">
+                            <div className="col-span-1 md:col-span-1">
                                 <CustomSelect
                                     value={availability}
                                     options={AVAILABILITY_OPTIONS}
@@ -450,7 +452,7 @@ export default function PublicMedicines({
                                 />
                             </div>
 
-                            <div className="md:col-span-1">
+                            <div className="col-span-1 md:col-span-1">
                                 <CustomSelect
                                     value={sort}
                                     options={SORT_OPTIONS}
@@ -461,7 +463,7 @@ export default function PublicMedicines({
                                 />
                             </div>
 
-                            <div className="md:col-span-2 flex gap-2">
+                            <div className="col-span-2 md:col-span-2 flex gap-2">
                                 <motion.button
                                     whileTap={{ scale: 0.97 }}
                                     type="submit"
@@ -597,14 +599,14 @@ export default function PublicMedicines({
                                     {medicines.data.map((m: any) => {
                                         const Icon = medicineIcon(m.dosage_form);
                                         return (
-                                            <div key={m.id} className="p-4 space-y-3">
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <div className="flex items-start gap-3 min-w-0">
+                                            <div key={m.id} className="p-3.5 space-y-2.5">
+                                                <div className="flex items-start justify-between gap-2.5">
+                                                    <div className="flex items-start gap-2.5 min-w-0">
                                                         <div className="w-9 h-9 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                                             <Icon className="w-4 h-4" />
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <p className="font-bold text-sm text-slate-950">{m.name}</p>
+                                                            <p className="font-bold text-[13.5px] text-slate-950 leading-snug">{m.name}</p>
                                                             <p className="text-[11px] text-slate-500 truncate mt-0.5">
                                                                 {[m.brand_name, m.generic_name].filter(Boolean).join(' • ')}
                                                             </p>
@@ -612,14 +614,14 @@ export default function PublicMedicines({
                                                     </div>
                                                     {renderAvailabilityBadge(m.availability)}
                                                 </div>
-                                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                                    <div className="flex items-center gap-2">
+                                                <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 border border-slate-100 px-2.5 py-2 text-xs">
+                                                    <div className="flex items-center gap-2 min-w-0">
                                                         {renderSchedulePill(m.schedule_type)}
-                                                        <span className="font-semibold text-slate-700 tabular-nums">
+                                                        <span className="font-semibold text-slate-700 tabular-nums whitespace-nowrap">
                                                             {m.quantity} {quantityUnitLabel(m.dosage_form, m.quantity)}
                                                         </span>
                                                     </div>
-                                                    <div className="flex items-center gap-2.5">
+                                                    <div className="flex items-center gap-2 shrink-0">
                                                         <span className="font-mono font-bold text-slate-950">
                                                             {formatMrp(m.mrp)}
                                                         </span>
@@ -628,7 +630,7 @@ export default function PublicMedicines({
                                                                 type="button"
                                                                 onClick={() => openReserveModal(m)}
                                                                 style={{ backgroundColor: 'var(--p-primary)' }}
-                                                                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                                                                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:opacity-95 transition cursor-pointer whitespace-nowrap"
                                                             >
                                                                 <span>Reserve</span>
                                                                 <ArrowUpRight className="w-3 h-3" />
@@ -643,8 +645,8 @@ export default function PublicMedicines({
 
                                 {/* Footer Strip: Pagination + Compliance Notice */}
                                 <div className="px-4 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                                    <div className="flex flex-wrap items-center gap-4">
-                                        <p className="text-xs text-slate-600 tabular-nums">
+                                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-4 w-full lg:w-auto">
+                                        <p className="text-xs text-slate-600 tabular-nums text-center sm:text-left">
                                             Showing <strong className="text-slate-900">{medicines.from ?? 1}</strong>–
                                             <strong className="text-slate-900">{medicines.to ?? medicines.data.length}</strong>{' '}
                                             of <strong className="text-slate-900">{medicines.total}</strong> medicines (Page{' '}
@@ -652,7 +654,7 @@ export default function PublicMedicines({
                                         </p>
 
                                         {medicines.links?.length > 3 && (
-                                            <div className="flex flex-wrap items-center gap-1.5 print:hidden">
+                                            <div className="flex flex-wrap items-center justify-center gap-1.5 print:hidden">
                                                 {medicines.links.map((link: any, i: number) => (
                                                     <button
                                                         key={i}
@@ -670,7 +672,7 @@ export default function PublicMedicines({
                                                                   }
                                                                 : undefined
                                                         }
-                                                        className={`px-2.5 h-8 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                                                        className={`px-3 h-8.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                                                             link.active
                                                                 ? ''
                                                                 : link.url
@@ -701,7 +703,7 @@ export default function PublicMedicines({
             {/* Medicine Availability / Reservation Modal */}
             <AnimatePresence>
                 {reserveMed && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 print:hidden">
+                    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-4 print:hidden">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -715,7 +717,7 @@ export default function PublicMedicines({
                             exit={{ opacity: 0, scale: 0.96, y: 12 }}
                             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                             style={{ backgroundColor: 'var(--p-surface)' }}
-                            className="relative z-10 w-full max-w-[560px] rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-2xl space-y-4"
+                            className="relative z-10 w-full max-w-[560px] max-h-[90dvh] overflow-y-auto rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-2xl space-y-4"
                         >
                             {/* Modal Header */}
                             <div className="flex items-center justify-between gap-4">
@@ -882,7 +884,7 @@ export default function PublicMedicines({
                                 </div>
 
                                 {/* Footer Buttons */}
-                                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                                <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2.5 pt-1">
                                     <button
                                         type="button"
                                         onClick={() => setReserveMed(null)}

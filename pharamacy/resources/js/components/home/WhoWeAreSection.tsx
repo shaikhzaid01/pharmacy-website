@@ -77,7 +77,7 @@ export default function WhoWeAreSection({
 
     return (
         <section
-            className="relative overflow-hidden py-10 sm:py-12"
+            className="relative overflow-x-clip py-8 sm:py-12"
             style={{
                 background: 'linear-gradient(180deg, #ffffff 0%, var(--p-bg) 100%)',
             }}
@@ -95,7 +95,7 @@ export default function WhoWeAreSection({
                 }}
             />
 
-            <div className="relative max-w-[1380px] mx-auto px-5 sm:px-8">
+            <div className="relative max-w-[1380px] mx-auto px-4 sm:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
                     {/* Left: Rounded Pharmacy Image + Floating Cold-Chain Pill + Teal Checklist + Rating Badge */}
                     <motion.div
@@ -103,7 +103,7 @@ export default function WhoWeAreSection({
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true, amount: 0.25 }}
                         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 relative pb-10 sm:pb-12"
+                        className="lg:col-span-6 relative pb-0 md:pb-12"
                     >
                         <div className="relative rounded-3xl overflow-hidden shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)] border border-slate-200/80 bg-slate-100 aspect-[4/3]">
                             <img
@@ -148,7 +148,7 @@ export default function WhoWeAreSection({
                             viewport={{ once: true, amount: 0.3 }}
                             transition={{ duration: 0.45, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                             style={{ backgroundColor: 'var(--p-primary)' }}
-                            className="relative sm:absolute sm:bottom-0 sm:left-5 mt-4 sm:mt-0 rounded-2xl p-5 sm:p-6 text-white shadow-[0_18px_40px_-14px_rgba(14,79,71,0.55)] border border-white/10 w-full sm:w-[272px]"
+                            className="relative md:absolute md:bottom-0 md:left-5 mt-4 md:mt-0 rounded-2xl p-4 sm:p-6 text-white shadow-[0_18px_40px_-14px_rgba(14,79,71,0.55)] border border-white/10 w-full md:w-[272px]"
                         >
                             <ul className="space-y-3 text-[13.5px] font-medium">
                                 {checkItems.map((item) => (
@@ -195,13 +195,13 @@ export default function WhoWeAreSection({
                         </p>
 
                         {/* 2x2 Feature Cards Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-1">
                             {featureCards.map((card) => {
                                 const Icon = card.icon;
                                 return (
                                     <div
                                         key={card.title}
-                                        className="rounded-2xl bg-white/95 border border-slate-200/80 p-3.5 sm:p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center gap-3.5"
+                                        className="rounded-2xl bg-white/95 border border-slate-200/80 p-3 sm:p-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5"
                                     >
                                         <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                             <Icon className="w-4.5 h-4.5" />
@@ -216,35 +216,36 @@ export default function WhoWeAreSection({
                         </div>
 
                         {/* Dual CTA Buttons */}
-                        <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 pt-2">
                             <Link
                                 href={contents.who_we_are_cta_href || '/license-details'}
                                 style={{ backgroundColor: 'var(--p-primary)' }}
-                                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95 transition"
+                                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-11 px-3 sm:px-5 rounded-xl text-white font-semibold text-[12.5px] sm:text-sm shadow-sm hover:opacity-95 transition whitespace-nowrap"
                             >
                                 <span>{contents.who_we_are_cta_text || 'More About Us'}</span>
-                                <ArrowRight className="w-4 h-4" />
+                                <ArrowRight className="w-4 h-4 shrink-0" />
                             </Link>
 
                             <Link
                                 href="/license-details"
-                                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200/90 text-slate-800 font-semibold text-sm shadow-xs hover:border-[var(--p-primary)]/35 hover:text-[var(--p-primary)] transition"
+                                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-11 px-3 sm:px-5 rounded-xl bg-white border border-slate-200/90 text-slate-800 font-semibold text-[12.5px] sm:text-sm shadow-xs hover:border-[var(--p-primary)]/35 hover:text-[var(--p-primary)] transition whitespace-nowrap"
                             >
-                                <span>View License Details</span>
-                                <ArrowUpRight className="w-4 h-4" />
+                                <span className="sm:hidden">License Details</span>
+                                <span className="hidden sm:inline">View License Details</span>
+                                <ArrowUpRight className="w-4 h-4 shrink-0" />
                             </Link>
                         </div>
                     </motion.div>
                 </div>
 
                 {/* Trusted Partner Divider Line + Seamless Logo Marquee */}
-                <div className="mt-14 pt-2">
-                    <div className="flex items-center gap-4 sm:gap-6">
-                        <div className="h-px flex-1 bg-slate-200/90" />
-                        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 text-center shrink-0">
+                <div className="mt-10 sm:mt-14 pt-2">
+                    <div className="flex items-center justify-center gap-3 sm:gap-6">
+                        <div className="hidden sm:block h-px flex-1 bg-slate-200/90" />
+                        <p className="text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-slate-500 text-center leading-snug">
                             {contents.trusted_partners_label || 'Trusted Partner of Leading Healthcare Brands'}
                         </p>
-                        <div className="h-px flex-1 bg-slate-200/90" />
+                        <div className="hidden sm:block h-px flex-1 bg-slate-200/90" />
                     </div>
 
                     <BrandLogoMarquee partnerBrands={partnerBrands} />

@@ -112,12 +112,13 @@ export default function StockSection({
     return (
         <RevealSection>
             <section id="stock-highlights" className="bg-[var(--p-bg)] py-10 sm:py-12">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8">
                     {/* Eyebrow Pill */}
-                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3.5 py-1 mb-4">
-                        <span className="w-2 h-2 rounded-full bg-[var(--p-primary)]" />
-                        <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
-                            {contents.home_stock_eyebrow || 'Live Stock Tracker • Real-Time Counter Updates'}
+                    <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 sm:px-3.5 py-1 mb-3 sm:mb-4 max-w-full">
+                        <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[var(--p-primary)] shrink-0" />
+                        <span className="text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.1em] text-[var(--p-primary-deep)] whitespace-nowrap truncate">
+                            <span className="sm:hidden">Live Stock • Real-Time Updates</span>
+                            <span className="hidden sm:inline">{contents.home_stock_eyebrow || 'Live Stock Tracker • Real-Time Counter Updates'}</span>
                         </span>
                     </div>
 
@@ -151,7 +152,7 @@ export default function StockSection({
                             </div>
 
                             {/* Filter Pills */}
-                            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                                 {FILTER_TABS.map((tab) => {
                                     const active = activeFilter === tab;
                                     return (
@@ -185,21 +186,21 @@ export default function StockSection({
 
                     {/* Main Elevated White Table Card */}
                     <div className="rounded-2xl bg-white border border-slate-200/85 shadow-[0_14px_38px_-18px_rgba(15,23,42,0.1)] overflow-hidden">
-                        {/* Top Info Chips Strip */}
-                        <div className="px-4 sm:px-6 py-3.5 border-b border-slate-100 flex flex-wrap items-center gap-2.5">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                        {/* Top Info Chips Strip (single-line scroll on mobile) */}
+                        <div className="px-4 sm:px-6 py-3 border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap">
+                            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
                                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--p-primary)]" />
                                 <span>{displayTotal} Active Medicines</span>
                             </span>
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
                                 <RefreshCw className="w-3 h-3 text-slate-500" />
                                 <span>Last Synced: Live</span>
                             </span>
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
                                 <Check className="w-3 h-3 text-[var(--p-primary)]" />
                                 <span>100% Genuine Batch Sourced</span>
                             </span>
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-3 py-1 text-[11px] font-semibold text-slate-700">
                                 <Snowflake className="w-3 h-3 text-sky-600" />
                                 <span>Cold-Chain Monitored</span>
                             </span>
@@ -293,14 +294,14 @@ export default function StockSection({
                                 filteredMedicines.map((med: any) => {
                                     const Icon = medicineIcon(med.dosage_form);
                                     return (
-                                        <div key={med.id} className="p-4 space-y-3">
-                                            <div className="flex items-start justify-between gap-2">
-                                                <div className="flex items-start gap-3 min-w-0">
+                                    <div key={med.id} className="p-3.5 space-y-2.5">
+                                            <div className="flex items-start justify-between gap-2.5">
+                                                <div className="flex items-start gap-2.5 min-w-0">
                                                     <div className="w-9 h-9 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
                                                         <Icon className="w-4 h-4" />
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <h3 className="font-bold text-sm text-slate-900">{med.name}</h3>
+                                                        <h3 className="font-bold text-[13.5px] text-slate-900 leading-snug">{med.name}</h3>
                                                         <p className="text-[11px] text-slate-500 truncate mt-0.5">
                                                             {[med.brand_name, med.generic_name].filter(Boolean).join(' • ')}
                                                         </p>
@@ -308,20 +309,21 @@ export default function StockSection({
                                                 </div>
                                                 {stockBadge(med.availability)}
                                             </div>
-                                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                                                <div className="flex items-center gap-2">
+                                            <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 border border-slate-100 px-2.5 py-2 text-xs">
+                                                <div className="flex items-center gap-2 min-w-0">
                                                     {renderSchedulePill(med.schedule_type)}
-                                                    <span className="font-semibold text-slate-700 tabular-nums">
+                                                    <span className="font-semibold text-slate-700 tabular-nums whitespace-nowrap">
                                                         {med.quantity} {quantityUnitLabel(med.dosage_form, med.quantity)}
                                                     </span>
                                                 </div>
-                                                <div className="flex items-center gap-2.5">
+                                                <div className="flex items-center gap-2 shrink-0">
                                                     <span className="font-mono font-bold text-slate-950">
                                                         {formatMrp(med.mrp)}
                                                     </span>
                                                     <Link
                                                         href={`/medicines?q=${encodeURIComponent(med.name)}`}
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-800"
+                                                        style={{ backgroundColor: 'var(--p-primary)' }}
+                                                        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:opacity-95 transition whitespace-nowrap"
                                                     >
                                                         <span>Check</span>
                                                         <ArrowRight className="w-3 h-3" />

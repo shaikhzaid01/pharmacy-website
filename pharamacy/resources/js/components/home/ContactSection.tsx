@@ -46,7 +46,7 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
     return (
         <RevealSection>
             <section id="contact" className="bg-[var(--p-bg)] py-10 sm:py-12">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8">
                     {/* Header Row */}
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                         <div className="space-y-2.5">

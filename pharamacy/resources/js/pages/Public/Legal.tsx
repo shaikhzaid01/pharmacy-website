@@ -67,7 +67,7 @@ export default function PublicLegal({ settings, contents = {}, primaryLicense, p
 
     return (
         <PublicLayout settings={settings} contents={contents} primaryLicense={primaryLicense} title={resolvedTitle}>
-            <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-10 sm:py-12">
+            <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-8 sm:py-12">
                 <nav aria-label="Breadcrumb" className="text-sm text-slate-600 mb-3">
                     <Link href="/" className="hover:underline">
                         {contents.nav_home || 'Home'}

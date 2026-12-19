@@ -141,15 +141,15 @@ export default function LicenseSection({
                     }}
                 />
 
-                <div className="relative max-w-[1380px] mx-auto px-5 sm:px-8">
+                <div className="relative max-w-[1380px] mx-auto px-4 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
                         {/* Left Column: Editorial Info, Switcher Tabs, 2x2 Mini Cards & CTAs */}
                         <div className="lg:col-span-6 space-y-6">
                             {/* Top Eyebrow Pill */}
-                            <div className="inline-flex items-center gap-2 rounded-full bg-white/90 border border-[var(--p-primary-border)] px-4 py-1.5 shadow-[0_2px_10px_rgba(15,100,92,0.06)]">
+                            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white/90 border border-[var(--p-primary-border)] px-3 sm:px-4 py-1 sm:py-1.5 shadow-[0_2px_10px_rgba(15,100,92,0.06)] max-w-full">
                                 <Sparkles className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
-                                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--p-primary-deep)]">
-                                    {contents.license_section_eyebrow || 'Regulatory Transparency'} • Government Verified
+                                <span className="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.1em] text-[var(--p-primary-deep)] whitespace-nowrap truncate">
+                                    {contents.license_section_eyebrow || 'Regulatory Transparency'} • <span className="sm:hidden">Govt Verified</span><span className="hidden sm:inline">Government Verified</span>
                                 </span>
                             </div>
 
@@ -187,7 +187,7 @@ export default function LicenseSection({
 
                             {/* Segmented License Switcher Pill Tabs */}
                             {availableLicenses.length > 1 && (
-                                <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-white/75 border border-slate-200/80 p-1 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                                <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-full bg-white/75 border border-slate-200/80 p-1 shadow-[0_2px_10px_rgba(15,23,42,0.04)] w-full sm:w-auto">
                                     {availableLicenses.slice(0, 3).map((lic) => {
                                         const selected = lic.id === activeLicense.id;
                                         return (
@@ -195,7 +195,7 @@ export default function LicenseSection({
                                                 key={lic.id}
                                                 type="button"
                                                 onClick={() => setActiveId(lic.id)}
-                                                className={`px-4 py-1.5 rounded-full text-xs sm:text-[13px] transition-all cursor-pointer ${
+                                                className={`px-2.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-[13px] transition-all cursor-pointer whitespace-nowrap truncate text-center ${
                                                     selected
                                                         ? 'bg-white text-slate-900 font-bold shadow-sm border border-slate-200/80'
                                                         : 'text-slate-500 font-medium hover:text-slate-800 border border-transparent'
@@ -209,68 +209,71 @@ export default function LicenseSection({
                             )}
 
                             {/* 2x2 Mini Feature Cards Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-xl pt-1">
-                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
-                                        <CreditCard className="w-4.5 h-4.5" />
+                            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 max-w-xl pt-1">
+                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                        <CreditCard className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="font-mono text-sm font-bold text-slate-900 truncate">
+                                        <p className="font-mono text-[12.5px] sm:text-sm font-bold text-slate-900 truncate">
                                             {activeLicense.license_number}
                                         </p>
-                                        <p className="text-xs text-slate-500">Official License Number</p>
+                                        <p className="text-[11px] sm:text-xs text-slate-500">Official License Number</p>
                                     </div>
                                 </div>
 
-                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
-                                        <CheckCircle2 className="w-4.5 h-4.5" />
+                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                        <CheckCircle2 className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-bold text-slate-900 truncate tabular-nums">
+                                        <p className="text-[13px] sm:text-sm font-bold text-slate-900 truncate tabular-nums">
                                             {activeLicense.expiry_date
                                                 ? `Valid Until ${fmtDate(activeLicense.expiry_date)}`
                                                 : 'Active License'}
                                         </p>
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-[11px] sm:text-xs text-slate-500">
                                             {isActiveValid ? 'Active & Fully Valid' : 'Renewal Required'}
                                         </p>
                                     </div>
                                 </div>
 
-                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
-                                        <UserCheck className="w-4.5 h-4.5" />
+                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                        <UserCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-bold text-slate-900 truncate">Registered Pharmacist</p>
-                                        <p className="text-xs text-slate-500">Qualified Supervision</p>
+                                        <p className="text-[13px] sm:text-sm font-bold text-slate-900 truncate">Registered Pharmacist</p>
+                                        <p className="text-[11px] sm:text-xs text-slate-500">Qualified Supervision</p>
                                     </div>
                                 </div>
 
-                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
-                                        <ShieldCheck className="w-4.5 h-4.5" />
+                                <div className="bg-white/95 rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] flex items-center justify-center text-[var(--p-primary)] shrink-0">
+                                        <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-bold text-slate-900 truncate">{shortAuthority}</p>
-                                        <p className="text-xs text-slate-500">Govt Verified Premises</p>
+                                        <p className="text-[13px] sm:text-sm font-bold text-slate-900 truncate">{shortAuthority}</p>
+                                        <p className="text-[11px] sm:text-xs text-slate-500">Govt Verified Premises</p>
                                     </div>
                                 </div>
                             </div>
 
                             {/* CTA Buttons */}
-                            <div className="flex flex-wrap items-center gap-5 pt-2">
+                            <div className="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-2.5 sm:gap-5 pt-2">
                                 <Link
                                     href="/license-details"
-                                    className="inline-flex items-center gap-2 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 font-bold text-sm px-5 py-3 shadow-[0_8px_20px_-8px_rgba(217,164,29,0.75)] transition-colors"
+                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 font-bold text-[12.5px] sm:text-sm h-11 px-3 sm:px-5 shadow-[0_8px_20px_-8px_rgba(217,164,29,0.75)] transition-colors whitespace-nowrap"
                                 >
-                                    <span>
+                                    <span className="sm:hidden">
+                                        {totalLicensesCount > 1 ? `All ${totalLicensesCount} Licenses` : 'View License'}
+                                    </span>
+                                    <span className="hidden sm:inline">
                                         {totalLicensesCount > 1
                                             ? `View All ${totalLicensesCount} Licenses`
                                             : 'View License Details'}
                                     </span>
-                                    <ArrowRight className="w-4 h-4" />
+                                    <ArrowRight className="w-4 h-4 shrink-0" />
                                 </Link>
 
                                 {isExternalPdf ? (
@@ -278,18 +281,20 @@ export default function LicenseSection({
                                         href={pdfUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors"
+                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-11 px-3 sm:px-0 rounded-xl sm:rounded-none border border-slate-200 sm:border-0 bg-white sm:bg-transparent text-[12.5px] sm:text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors whitespace-nowrap"
                                     >
-                                        <span>Download Official PDF</span>
-                                        <Download className="w-4 h-4" />
+                                        <span className="sm:hidden">Download PDF</span>
+                                        <span className="hidden sm:inline">Download Official PDF</span>
+                                        <Download className="w-4 h-4 shrink-0" />
                                     </a>
                                 ) : (
                                     <Link
                                         href="/license-details"
-                                        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors"
+                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-11 px-3 sm:px-0 rounded-xl sm:rounded-none border border-slate-200 sm:border-0 bg-white sm:bg-transparent text-[12.5px] sm:text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors whitespace-nowrap"
                                     >
-                                        <span>Download Official PDF</span>
-                                        <Download className="w-4 h-4" />
+                                        <span className="sm:hidden">Download PDF</span>
+                                        <span className="hidden sm:inline">Download Official PDF</span>
+                                        <Download className="w-4 h-4 shrink-0" />
                                     </Link>
                                 )}
                             </div>
@@ -350,7 +355,7 @@ export default function LicenseSection({
                                         </div>
 
                                         {/* 2x3 Certificate Fields Grid */}
-                                        <div className="px-4 sm:px-5 pt-4 pb-8 sm:pb-24 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div className="px-4 sm:px-5 pt-4 pb-6 md:pb-24 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {/* Licensee */}
                                             <div className="rounded-xl border border-slate-200/85 bg-slate-50/55 px-3.5 py-3">
                                                 <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
@@ -421,7 +426,7 @@ export default function LicenseSection({
 
                             {/* Overlapping Floating QR Digital Verification Card */}
                             {qrSvg && (
-                                <div className="relative mt-4 sm:mt-0 sm:absolute sm:bottom-0 sm:-right-2 lg:-right-4 z-30 w-full sm:w-[405px] max-w-full rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_20px_45px_-16px_rgba(15,23,42,0.2)] p-4 flex items-center gap-4">
+                                <div className="relative mt-4 md:mt-0 md:absolute md:bottom-0 md:-right-2 lg:-right-4 z-30 w-full md:w-[405px] max-w-full rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_20px_45px_-16px_rgba(15,23,42,0.2)] p-3.5 sm:p-4 flex flex-col min-[380px]:flex-row items-center gap-3.5 sm:gap-4">
                                     {/* QR Scanner Frame with Corner Brackets */}
                                     <div className="flex flex-col items-center shrink-0">
                                         <div className="relative p-2 bg-white rounded-xl">

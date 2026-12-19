@@ -75,7 +75,7 @@ export default function FaqSection({ contents }: FaqSectionProps) {
     return (
         <RevealSection>
             <section id="faq" className="bg-[var(--p-bg)] py-10 sm:py-12">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                         {/* Left Column: Header */}
                         <div className="lg:col-span-4 space-y-4">
@@ -102,7 +102,7 @@ export default function FaqSection({ contents }: FaqSectionProps) {
                                         src="/images/faq-pharmacist.jpg"
                                         alt="Pharmacist ready to answer prescription and medicine questions"
                                         loading="lazy"
-                                        className="w-full h-[220px] sm:h-[250px] object-cover object-top"
+                                        className="w-full h-[200px] sm:h-[250px] object-cover object-top"
                                     />
                                     <div
                                         className="absolute inset-x-0 bottom-0 p-4 text-white"
