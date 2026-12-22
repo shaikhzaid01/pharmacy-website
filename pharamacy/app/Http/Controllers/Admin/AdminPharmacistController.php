@@ -2,91 +2,114 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PharmacistStatus;
+use App\Exceptions\PharmacyException;
 use App\Http\Controllers\Controller;
 use App\Models\Pharmacist;
-use App\Models\PharmacySetting;
+use App\Services\PharmacistService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class AdminPharmacistController extends Controller
 {
-    public function index(): Response
+    public function __construct(
+        protected PharmacistService $pharmacistService,
+    ) {}
+
+    public function index(Request $request): Response|RedirectResponse|JsonResponse
     {
-        return Inertia::render('Admin/Pharmacists', [
-            'pharmacists' => Pharmacist::orderByDesc('id')->get(),
-        ]);
+        try {
+            $this->authorize('viewAny', Pharmacist::class);
+
+            return Inertia::render('Admin/Pharmacists', [
+                'pharmacists' => $this->pharmacistService->allOrdered(),
+            ]);
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to load pharmacists.', $e, 'admin.dashboard');
+        }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:120'],
-            'qualification' => ['required', 'string', 'max:100'],
-            'specialization' => ['nullable', 'string', 'max:255'],
-            'experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
-            'duty_schedule' => ['nullable', 'string', 'max:255'],
-            'registration_number' => ['required', 'string', 'max:100', 'unique:pharmacists,registration_number'],
-            'registration_authority' => ['required', 'string', 'max:255'],
-            'status' => ['required', 'in:currently_appointed,inactive'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        try {
+            $this->authorize('create', Pharmacist::class);
 
-        if ($request->hasFile('photo')) {
-            $validated['photo_path'] = $request->file('photo')->store('pharmacists', 'public');
+            $validated = $request->validate([
+                'full_name' => ['required', 'string', 'max:120'],
+                'qualification' => ['required', 'string', 'max:100'],
+                'specialization' => ['nullable', 'string', 'max:255'],
+                'experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
+                'duty_schedule' => ['nullable', 'string', 'max:255'],
+                'registration_number' => ['required', 'string', 'max:100', 'unique:pharmacists,registration_number'],
+                'registration_authority' => ['required', 'string', 'max:255'],
+                'status' => ['required', Rule::enum(PharmacistStatus::class)],
+                'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            ]);
+
+            $this->pharmacistService->create($validated, $request->file('photo'));
+
+            return back()->with('success', 'Pharmacist added successfully.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to add pharmacist.', $e);
         }
-
-        unset($validated['photo']);
-        Pharmacist::create($validated);
-        PharmacySetting::first()?->update(['info_last_updated_at' => now()]);
-
-        return back()->with('success', 'Pharmacist added successfully.');
     }
 
-    public function update(Request $request, Pharmacist $pharmacist): RedirectResponse
+    public function update(Request $request, Pharmacist $pharmacist): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:120'],
-            'qualification' => ['required', 'string', 'max:100'],
-            'specialization' => ['nullable', 'string', 'max:255'],
-            'experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
-            'duty_schedule' => ['nullable', 'string', 'max:255'],
-            'registration_number' => ['required', 'string', 'max:100', 'unique:pharmacists,registration_number,' . $pharmacist->id],
-            'registration_authority' => ['required', 'string', 'max:255'],
-            'status' => ['required', 'in:currently_appointed,inactive'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        try {
+            $this->authorize('update', $pharmacist);
 
-        if ($request->hasFile('photo')) {
-            if ($pharmacist->photo_path) {
-                Storage::disk('public')->delete($pharmacist->photo_path);
-            }
-            $validated['photo_path'] = $request->file('photo')->store('pharmacists', 'public');
+            $validated = $request->validate([
+                'full_name' => ['required', 'string', 'max:120'],
+                'qualification' => ['required', 'string', 'max:100'],
+                'specialization' => ['nullable', 'string', 'max:255'],
+                'experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
+                'duty_schedule' => ['nullable', 'string', 'max:255'],
+                'registration_number' => ['required', 'string', 'max:100', 'unique:pharmacists,registration_number,'.$pharmacist->id],
+                'registration_authority' => ['required', 'string', 'max:255'],
+                'status' => ['required', Rule::enum(PharmacistStatus::class)],
+                'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            ]);
+
+            $this->pharmacistService->update($pharmacist, $validated, $request->file('photo'));
+
+            return back()->with('success', 'Pharmacist updated successfully.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update pharmacist.', $e);
         }
-
-        unset($validated['photo']);
-        $pharmacist->update($validated);
-        PharmacySetting::first()?->update(['info_last_updated_at' => now()]);
-
-        return back()->with('success', 'Pharmacist updated successfully.');
     }
 
-    public function destroy(Pharmacist $pharmacist): RedirectResponse
+    public function destroy(Request $request, Pharmacist $pharmacist): RedirectResponse|JsonResponse
     {
-        $settings = PharmacySetting::first();
-        if ($settings?->is_published && Pharmacist::where('status', 'currently_appointed')->count() <= 1 && $pharmacist->status === 'currently_appointed') {
-            return back()->with('error', 'At least one currently appointed pharmacist is required for a published website.');
+        try {
+            $this->authorize('delete', $pharmacist);
+
+            $this->pharmacistService->delete($pharmacist);
+
+            return back()->with('success', 'Pharmacist deleted.');
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to delete pharmacist.', $e);
         }
-
-        if ($pharmacist->photo_path) {
-            Storage::disk('public')->delete($pharmacist->photo_path);
-        }
-
-        $pharmacist->delete();
-        $settings?->update(['info_last_updated_at' => now()]);
-
-        return back()->with('success', 'Pharmacist deleted.');
     }
 }

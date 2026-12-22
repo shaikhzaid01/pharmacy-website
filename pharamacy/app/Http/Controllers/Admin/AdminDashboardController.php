@@ -2,67 +2,54 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\PharmacyException;
 use App\Http\Controllers\Controller;
-use App\Models\License;
-use App\Models\Medicine;
-use App\Models\Pharmacist;
 use App\Models\PharmacySetting;
+use App\Services\PharmacyService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class AdminDashboardController extends Controller
 {
-    public function index(): Response
+    public function __construct(
+        protected PharmacyService $pharmacyService,
+    ) {}
+
+    public function index(Request $request): Response|RedirectResponse|JsonResponse
     {
-        $settings = PharmacySetting::first();
-        $primaryLicense = License::where('is_active', true)->orderByDesc('is_primary')->first();
-        $activePharmacistsCount = Pharmacist::where('status', 'currently_appointed')->count();
-        $totalMedicinesCount = Medicine::count();
-        $expiringLicenses = License::where('is_active', true)
-            ->whereDate('expiry_date', '<=', now()->addDays(30))
-            ->get();
+        try {
+            $this->authorize('viewAny', PharmacySetting::class);
 
-        $stockDaysOld = $settings?->stock_last_updated_at
-            ? (int) $settings->stock_last_updated_at->diffInDays(now())
-            : null;
-
-        return Inertia::render('Admin/Dashboard', [
-            'settings' => $settings,
-            'primaryLicense' => $primaryLicense,
-            'activePharmacistsCount' => $activePharmacistsCount,
-            'totalMedicinesCount' => $totalMedicinesCount,
-            'expiringLicenses' => $expiringLicenses,
-            'stockDaysOld' => $stockDaysOld,
-        ]);
+            return Inertia::render('Admin/Dashboard', $this->pharmacyService->getDashboardSummary());
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to load admin dashboard.', $e, 'public.home');
+        }
     }
 
-    public function togglePublish(): RedirectResponse
+    public function togglePublish(Request $request): RedirectResponse|JsonResponse
     {
-        $settings = PharmacySetting::firstOrFail();
+        try {
+            $this->authorize('publish', PharmacySetting::class);
 
-        if (! $settings->is_published) {
-            $errors = [];
-            if (empty($settings->pharmacy_name) || empty($settings->address_line_1) || empty($settings->phone)) {
-                $errors[] = 'Complete Pharmacy Profile & Premises first.';
-            }
-            if (License::where('is_active', true)->count() < 1) {
-                $errors[] = 'At least 1 active license is required to publish.';
-            }
-            if (Pharmacist::where('status', 'currently_appointed')->count() < 1) {
-                $errors[] = 'At least 1 currently appointed pharmacist is required to publish.';
-            }
+            $settings = $this->pharmacyService->togglePublish();
 
-            if (! empty($errors)) {
-                return back()->with('error', implode(' ', $errors));
-            }
+            return back()->with(
+                'success',
+                $settings->is_published ? 'Website published successfully!' : 'Website unpublished.',
+            );
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update publish status.', $e);
         }
-
-        $settings->update([
-            'is_published' => ! $settings->is_published,
-            'info_last_updated_at' => now(),
-        ]);
-
-        return back()->with('success', $settings->is_published ? 'Website published successfully!' : 'Website unpublished.');
     }
 }

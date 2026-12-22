@@ -2,13 +2,19 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\ContactInquiry;
-use App\Models\PharmacySetting;
+use App\Enums\InquiryStatus;
+use App\Repositories\InquiryRepository;
+use App\Repositories\PharmacySettingRepository;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(
+        protected PharmacySettingRepository $settings,
+        protected InquiryRepository $inquiries,
+    ) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -43,31 +49,15 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $user,
+                'user' => $user ? $user->only(['id', 'name', 'email']) : null,
             ],
-            'pharmacyTheme' => fn () => PharmacySetting::first([
-                'pharmacy_name',
-                'logo_path',
-                'favicon_path',
-                'theme_preset',
-                'color_primary',
-                'color_secondary',
-                'color_accent',
-                'color_background',
-                'color_surface',
-                'color_text',
-            ]),
-            'pharmacy_settings' => fn () => PharmacySetting::first([
-                'pharmacy_name',
-                'about',
-                'whatsapp_number',
-                'email',
-            ]),
+            'pharmacyTheme' => fn () => $this->settings->getTheme(),
+            'pharmacy_settings' => fn () => $this->settings->getPublicSummary(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            'unreadInquiriesCount' => fn () => $user ? ContactInquiry::where('status', 'new')->count() : 0,
+            'unreadInquiriesCount' => fn () => $user ? $this->inquiries->countByStatus(InquiryStatus::New) : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'currentTeam' => fn () => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
             'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],

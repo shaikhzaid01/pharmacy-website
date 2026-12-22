@@ -2,80 +2,111 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\PharmacyException;
 use App\Http\Controllers\Controller;
 use App\Models\License;
-use App\Models\PharmacySetting;
+use App\Services\LicenseService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class AdminLicenseController extends Controller
 {
-    public function index(): Response
+    public function __construct(
+        protected LicenseService $licenseService,
+    ) {}
+
+    public function index(Request $request): Response|RedirectResponse|JsonResponse
     {
-        return Inertia::render('Admin/Licenses', [
-            'licenses' => License::orderByDesc('is_primary')->orderByDesc('id')->get(),
-        ]);
+        try {
+            $this->authorize('viewAny', License::class);
+
+            return Inertia::render('Admin/Licenses', [
+                'licenses' => $this->licenseService->allOrdered(),
+            ]);
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to load licenses.', $e, 'admin.dashboard');
+        }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:120'],
-            'license_type' => ['required', 'string', 'max:50'],
-            'license_number' => ['required', 'string', 'max:100', 'unique:licenses,license_number'],
-            'holder_name' => ['required', 'string', 'max:120'],
-            'issuing_authority' => ['required', 'string', 'max:255'],
-            'issue_date' => ['required', 'date', 'before_or_equal:today'],
-            'expiry_date' => ['required', 'date', 'after:issue_date'],
-            'is_primary' => ['boolean'],
-        ]);
+        try {
+            $this->authorize('create', License::class);
 
-        if (! empty($validated['is_primary'])) {
-            License::query()->update(['is_primary' => false]);
+            $validated = $request->validate([
+                'title' => ['required', 'string', 'max:120'],
+                'license_type' => ['required', 'string', 'max:50'],
+                'license_number' => ['required', 'string', 'max:100', 'unique:licenses,license_number'],
+                'holder_name' => ['required', 'string', 'max:120'],
+                'issuing_authority' => ['required', 'string', 'max:255'],
+                'issue_date' => ['required', 'date', 'before_or_equal:today'],
+                'expiry_date' => ['required', 'date', 'after:issue_date'],
+                'is_primary' => ['boolean'],
+            ]);
+
+            $this->licenseService->create($validated);
+
+            return back()->with('success', 'License added successfully.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to add license.', $e);
         }
-
-        License::create($validated + ['is_active' => true]);
-        PharmacySetting::first()?->update(['info_last_updated_at' => now()]);
-
-        return back()->with('success', 'License added successfully.');
     }
 
-    public function update(Request $request, License $license): RedirectResponse
+    public function update(Request $request, License $license): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:120'],
-            'license_type' => ['required', 'string', 'max:50'],
-            'license_number' => ['required', 'string', 'max:100', 'unique:licenses,license_number,' . $license->id],
-            'holder_name' => ['required', 'string', 'max:120'],
-            'issuing_authority' => ['required', 'string', 'max:255'],
-            'issue_date' => ['required', 'date', 'before_or_equal:today'],
-            'expiry_date' => ['required', 'date', 'after:issue_date'],
-            'is_primary' => ['boolean'],
-            'is_active' => ['boolean'],
-        ]);
+        try {
+            $this->authorize('update', $license);
 
-        if (! empty($validated['is_primary'])) {
-            License::where('id', '!=', $license->id)->update(['is_primary' => false]);
+            $validated = $request->validate([
+                'title' => ['required', 'string', 'max:120'],
+                'license_type' => ['required', 'string', 'max:50'],
+                'license_number' => ['required', 'string', 'max:100', 'unique:licenses,license_number,'.$license->id],
+                'holder_name' => ['required', 'string', 'max:120'],
+                'issuing_authority' => ['required', 'string', 'max:255'],
+                'issue_date' => ['required', 'date', 'before_or_equal:today'],
+                'expiry_date' => ['required', 'date', 'after:issue_date'],
+                'is_primary' => ['boolean'],
+                'is_active' => ['boolean'],
+            ]);
+
+            $this->licenseService->update($license, $validated);
+
+            return back()->with('success', 'License updated successfully.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update license.', $e);
         }
-
-        $license->update($validated);
-        PharmacySetting::first()?->update(['info_last_updated_at' => now()]);
-
-        return back()->with('success', 'License updated successfully.');
     }
 
-    public function destroy(License $license): RedirectResponse
+    public function destroy(Request $request, License $license): RedirectResponse|JsonResponse
     {
-        $settings = PharmacySetting::first();
-        if ($settings?->is_published && License::where('is_active', true)->count() <= 1 && $license->is_active) {
-            return back()->with('error', 'At least one active license is required for a published website.');
+        try {
+            $this->authorize('delete', $license);
+
+            $this->licenseService->delete($license);
+
+            return back()->with('success', 'License deleted.');
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to delete license.', $e);
         }
-
-        $license->delete();
-        $settings?->update(['info_last_updated_at' => now()]);
-
-        return back()->with('success', 'License deleted.');
     }
 }

@@ -262,13 +262,13 @@ export default function AdminLogin() {
                                     >
                                         Password
                                     </label>
-                                    <Link
-                                        href="/admin/forgot-password"
+                                    <a
+                                        href={`${emailUrl}?subject=${encodeURIComponent('Admin Password Reset Request')}`}
                                         className="text-xs font-medium hover:underline transition-colors"
                                         style={{ color: 'var(--p-primary)' }}
                                     >
-                                        Forgot password?
-                                    </Link>
+                                        Need password help?
+                                    </a>
                                 </div>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none opacity-50">
@@ -444,7 +444,7 @@ export default function AdminLogin() {
                         </div>
 
                         {/* Development Credentials Hint */}
-                        {process.env.NODE_ENV === 'development' && (
+                        {import.meta.env.DEV && (
                             <div
                                 className="mt-5 rounded-xl border px-3.5 py-2.5 text-center text-xs"
                                 style={{
@@ -478,21 +478,21 @@ export default function AdminLogin() {
                         {/* Footer */}
                         <div className="mt-6 text-center text-[11px] opacity-60">
                             Version 1.0.0 ·{' '}
-                            <a
-                                href="#"
+                            <Link
+                                href="/privacy-policy"
                                 className="hover:underline"
                                 style={{ color: 'var(--p-primary)' }}
                             >
                                 Privacy Policy
-                            </a>{' '}
+                            </Link>{' '}
                             ·{' '}
-                            <a
-                                href="#"
+                            <Link
+                                href="/terms"
                                 className="hover:underline"
                                 style={{ color: 'var(--p-primary)' }}
                             >
                                 Terms of Service
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </div>

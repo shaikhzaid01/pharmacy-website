@@ -3,53 +3,38 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PharmacySetting;
+use App\Services\PharmacyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
 
 class AdminAuthController extends Controller
 {
-    public function showLogin(): Response|RedirectResponse
+    public function __construct(
+        protected PharmacyService $pharmacyService,
+    ) {}
+
+    public function showLogin(Request $request): Response|RedirectResponse
     {
         try {
             if (Auth::check()) {
                 return redirect()->route('admin.dashboard');
             }
-            
-            $theme = PharmacySetting::first([
-                'pharmacy_name',
-                'logo_path',
-                'favicon_path',
-                'theme_preset',
-                'color_primary',
-                'color_secondary',
-                'color_accent',
-                'color_background',
-                'color_surface',
-                'color_text',
-            ]);
-            
-            $settings = PharmacySetting::first([
-                'pharmacy_name',
-                'about',
-                'whatsapp_number',
-                'email',
-            ]);
-            
-            return Inertia::render('Admin/Login', [
-                'pharmacyTheme' => $theme,
-                'pharmacy_settings' => $settings,
-            ]);
+
+            return Inertia::render('Admin/Login', $this->pharmacyService->getLoginThemeData());
         } catch (Throwable $e) {
-            Log::error('AdminLogin Show Error: ' . $e->getMessage(), [
+            Log::error('AdminLogin Show Error: '.$e->getMessage(), [
+                'action' => 'admin.login.show',
+                'ip' => $request->ip(),
+                'user_id' => $request->user()?->id,
                 'exception' => $e,
             ]);
-            
+
             return redirect()->route('public.home')->with('error', 'Unable to load login page. Please try again later.');
         }
     }
@@ -71,8 +56,13 @@ class AdminAuthController extends Controller
             return back()->withErrors([
                 'email' => 'Invalid email or password.',
             ])->onlyInput('email');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
-            Log::error('AdminLogin Submit Error: ' . $e->getMessage(), [
+            Log::error('AdminLogin Submit Error: '.$e->getMessage(), [
+                'action' => 'admin.login.submit',
+                'ip' => $request->ip(),
+                'email' => $request->input('email'),
                 'exception' => $e,
             ]);
 
@@ -91,11 +81,14 @@ class AdminAuthController extends Controller
 
             return redirect()->route('admin.login');
         } catch (Throwable $e) {
-            Log::error('AdminLogout Error: ' . $e->getMessage(), [
+            Log::error('AdminLogout Error: '.$e->getMessage(), [
+                'action' => 'admin.logout',
+                'ip' => $request->ip(),
+                'user_id' => $request->user()?->id,
                 'exception' => $e,
             ]);
 
-            return redirect()->route('admin.login');
+            return redirect()->route('admin.login')->with('error', 'Unable to complete logout cleanly. Please try again.');
         }
     }
 }

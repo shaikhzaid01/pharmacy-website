@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Home, RotateCcw, Search } from 'lucide-react';
-import PublicLayout from '@/Layouts/PublicLayout';
+import PublicLayout from '@/layouts/PublicLayout';
 import { getThemeCssVars } from '@/lib/palettes';
 
 interface NotFoundProps {

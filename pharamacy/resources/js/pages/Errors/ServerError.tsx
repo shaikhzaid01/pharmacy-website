@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Home, RotateCcw, AlertCircle, LifeBuoy } from 'lucide-react';
-import PublicLayout from '@/Layouts/PublicLayout';
+import PublicLayout from '@/layouts/PublicLayout';
 import { getThemeCssVars } from '@/lib/palettes';
 
 interface ServerErrorProps {
@@ -10,7 +10,7 @@ interface ServerErrorProps {
 
 export default function ServerError({ status, exception }: ServerErrorProps) {
     const { pharmacyTheme, settings, contents } = usePage().props as any;
-    const isDev = process.env.NODE_ENV === 'development';
+    const isDev = import.meta.env.DEV;
 
     const cssVars = getThemeCssVars(pharmacyTheme);
 

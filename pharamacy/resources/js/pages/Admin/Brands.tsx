@@ -107,7 +107,7 @@ export default function AdminBrands({
     };
 
     return (
-        <AdminLayout>
+        <AdminLayout title="Brands & Who We Are">
             <Head title="Brands & Who We Are | Admin" />
 
             <div className="max-w-5xl mx-auto space-y-8">

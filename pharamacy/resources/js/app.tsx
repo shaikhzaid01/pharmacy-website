@@ -1,9 +1,10 @@
 import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion';
-import NavigationLoader from '@/components/NavigationLoader';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -12,14 +13,19 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
     title: (title) => title ? `${title} - ${appName}` : appName,
-    resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
+    resolve: (name) =>
+        resolvePageComponent(
+            `./pages/${name}.tsx`,
+            import.meta.glob<{ default: ComponentType<any> }>('./pages/**/*.tsx'),
+        ).then((module) => module.default),
     setup({ el, App, props }) {
         const app = (
             <LazyMotion features={domAnimation}>
                 <MotionConfig reducedMotion="user">
                     <TooltipProvider delayDuration={0}>
-                        <NavigationLoader />
-                        <App {...props} />
+                        <ErrorBoundary>
+                            <App {...props} />
+                        </ErrorBoundary>
                         <Toaster />
                     </TooltipProvider>
                 </MotionConfig>

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAppearanceController;
-use App\Http\Controllers\Admin\PartnerBrandController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminInquiryController;
@@ -11,7 +10,9 @@ use App\Http\Controllers\Admin\AdminMedicineController;
 use App\Http\Controllers\Admin\AdminPharmacistController;
 use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdminQrCodeController;
+use App\Http\Controllers\Admin\PartnerBrandController;
 use App\Http\Controllers\PublicPharmacyController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Public Pharmacy Website
@@ -20,14 +21,18 @@ Route::get('/license-details', [PublicPharmacyController::class, 'licenses'])->n
 Route::get('/registered-pharmacists', [PublicPharmacyController::class, 'pharmacists'])->name('public.pharmacists');
 Route::get('/medicines', [PublicPharmacyController::class, 'medicines'])->name('public.medicines');
 Route::get('/contact', [PublicPharmacyController::class, 'contact'])->name('public.contact');
-Route::post('/contact', [PublicPharmacyController::class, 'submitContact'])->name('public.contact.submit');
+Route::post('/contact', [PublicPharmacyController::class, 'submitContact'])
+    ->middleware('throttle:10,1')
+    ->name('public.contact.submit');
 Route::get('/privacy-policy', [PublicPharmacyController::class, 'privacy'])->name('public.privacy');
 Route::get('/terms', [PublicPharmacyController::class, 'terms'])->name('public.terms');
 Route::get('/sitemap.xml', [PublicPharmacyController::class, 'sitemap'])->name('public.sitemap');
 
 // Admin Authentication (/admin/login)
 Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('admin.login.submit');
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
 // Handle /admin root: redirect guests to login, authenticated admins to dashboard

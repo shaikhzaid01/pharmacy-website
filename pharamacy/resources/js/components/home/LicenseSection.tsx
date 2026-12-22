@@ -93,7 +93,7 @@ export default function LicenseSection({
     const activeLicense =
         availableLicenses.find((item) => item.id === activeId) || availableLicenses[0] || primaryLicense;
 
-    const validityBadge = getValidityBadge(activeLicense.expiry_date);
+    const validityBadge = activeLicense.expiry_date ? getValidityBadge(activeLicense.expiry_date) : null;
     const isActiveValid = !validityBadge || !validityBadge.label.toLowerCase().includes('expired');
 
     const pharmacyName = settings?.pharmacy_name || 'Sample Care Pharmacy';

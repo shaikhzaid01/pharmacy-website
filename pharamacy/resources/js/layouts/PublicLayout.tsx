@@ -1,9 +1,8 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Clock, Mail, MapPin, Menu, Phone, Plus, Search, X } from 'lucide-react';
-import { PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { PropsWithChildren, useState } from 'react';
 import { PageTransition } from '@/components/MotionPrimitives';
-import { RouteSkeleton } from '@/components/skeletons/PageSkeletons';
 import { getThemeCssVars } from '@/lib/palettes';
 
 interface PublicLayoutProps extends PropsWithChildren {
@@ -16,42 +15,6 @@ interface PublicLayoutProps extends PropsWithChildren {
 export default function PublicLayout({ settings, contents, primaryLicense, title, children }: PublicLayoutProps) {
     const { url } = usePage();
     const [menuOpen, setMenuOpen] = useState(false);
-    const [pendingRoute, setPendingRoute] = useState<string | null>(null);
-    const navTimerRef = useRef<number | null>(null);
-
-    // Show route-matched skeleton only when cross-page navigation takes >120ms
-    useEffect(() => {
-        const currentPath = url.split('?')[0];
-        const removeStart = router.on('start', (event) => {
-            const visitUrl = event.detail?.visit?.url;
-            if (!visitUrl) return;
-            const targetPath = visitUrl.pathname;
-            // Ignore same-page filter/sort/pagination queries & non-GET form submits
-            if (event.detail?.visit?.method !== 'get' || targetPath === currentPath) return;
-
-            if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
-            navTimerRef.current = window.setTimeout(() => {
-                setPendingRoute(targetPath);
-                setMenuOpen(false);
-            }, 120);
-        });
-
-        const stop = () => {
-            if (navTimerRef.current) {
-                window.clearTimeout(navTimerRef.current);
-                navTimerRef.current = null;
-            }
-            setPendingRoute(null);
-        };
-
-        const removeFinish = router.on('finish', stop);
-
-        return () => {
-            removeStart();
-            removeFinish();
-            if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
-        };
-    }, [url]);
 
     // Default content fallbacks
     const defaultContents = {
@@ -73,6 +36,8 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
 
     const safeContents = { ...defaultContents, ...contents };
     const safeSettings = settings || {};
+    const pharmacyName = safeSettings?.pharmacy_name || 'Pharmacy Portal';
+    const pageTitle = title ? `${title} | ${pharmacyName}` : safeSettings?.seo_title || pharmacyName;
     
     const navLinks = [
         { label: safeContents.nav_home, href: '/' },
@@ -100,11 +65,11 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
             }}
             className="min-h-dvh flex flex-col font-sans text-base leading-relaxed antialiased"
         >
-            <Head title={title ? `${title} | ${safeSettings?.pharmacy_name}` : safeSettings?.seo_title || safeSettings?.pharmacy_name}>
+            <Head title={pageTitle}>
                 <meta name="description" content={safeSettings?.seo_description || safeSettings?.about} />
                 {safeSettings?.seo_keywords && <meta name="keywords" content={safeSettings.seo_keywords} />}
                 <meta property="og:type" content="website" />
-                <meta property="og:title" content={title ? `${title} | ${safeSettings?.pharmacy_name}` : safeSettings?.seo_title || safeSettings?.pharmacy_name} />
+                <meta property="og:title" content={pageTitle} />
                 <meta property="og:description" content={safeSettings?.seo_description || safeSettings?.about} />
                 {safeSettings?.logo_path && <meta property="og:image" content={`/storage/${safeSettings.logo_path}`} />}
                 {safeSettings?.favicon_path && <link rel="icon" href={`/storage/${safeSettings.favicon_path}`} />}
@@ -308,21 +273,7 @@ export default function PublicLayout({ settings, contents, primaryLicense, title
 
             {/* Main */}
             <main id="main" className="flex-1">
-                <AnimatePresence mode="wait" initial={false}>
-                    {pendingRoute ? (
-                        <motion.div
-                            key={`skeleton-${pendingRoute}`}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.16 }}
-                        >
-                            <RouteSkeleton targetUrl={pendingRoute} />
-                        </motion.div>
-                    ) : (
-                        <PageTransition pageKey={url.split('?')[0]}>{children}</PageTransition>
-                    )}
-                </AnimatePresence>
+                <PageTransition pageKey={url.split('?')[0]}>{children}</PageTransition>
             </main>
 
             {/* Deep-Emerald Editorial Footer */}

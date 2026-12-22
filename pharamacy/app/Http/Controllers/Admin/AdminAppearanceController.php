@@ -2,119 +2,132 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\PharmacyException;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\PublicPharmacyController;
 use App\Models\PharmacySetting;
-use App\Models\SiteContent;
+use App\Services\PharmacyService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class AdminAppearanceController extends Controller
 {
-    public function edit(): Response
+    public function __construct(
+        protected PharmacyService $pharmacyService,
+    ) {}
+
+    public function edit(Request $request): Response|RedirectResponse|JsonResponse
     {
-        $settings = PharmacySetting::firstOrFail();
-        $settings->section_toggles = array_merge(
-            PublicPharmacyController::DEFAULT_SECTION_TOGGLES,
-            $settings->section_toggles ?? []
-        );
+        try {
+            $this->authorize('viewAny', PharmacySetting::class);
 
-        return Inertia::render('Admin/Appearance', [
-            'settings' => $settings,
-            'contents' => SiteContent::orderBy('group')->orderBy('id')->get(),
-        ]);
-    }
-
-    public function updateTheme(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'theme_preset' => ['required', 'string', 'max:50'],
-            'color_primary' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'color_secondary' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'color_accent' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'color_background' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'color_surface' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'color_text' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ]);
-
-        PharmacySetting::firstOrFail()->update($validated + ['info_last_updated_at' => now()]);
-
-        Cache::forget('public_shared_props');
-
-        return back()->with('success', 'Theme & color palette updated.');
-    }
-
-    public function updateContents(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'contents' => ['required', 'array'],
-            'contents.*.key' => ['required', 'string'],
-            'contents.*.value' => ['nullable', 'string'],
-        ]);
-
-        foreach ($validated['contents'] as $item) {
-            SiteContent::where('key', $item['key'])->update(['value' => $item['value'] ?? '']);
+            return Inertia::render('Admin/Appearance', $this->pharmacyService->getAppearanceData());
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to load appearance settings.', $e, 'admin.dashboard');
         }
-
-        PharmacySetting::first()?->update(['info_last_updated_at' => now()]);
-
-        Cache::forget('public_shared_props');
-
-        return back()->with('success', 'All website text & labels updated.');
     }
 
-    public function updateToggles(Request $request): RedirectResponse
+    public function updateTheme(Request $request): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'section_toggles' => ['required', 'array'],
-            'section_toggles.*' => ['boolean'],
-        ]);
+        try {
+            $this->authorize('update', PharmacySetting::class);
 
-        $toggles = array_merge(
-            PublicPharmacyController::DEFAULT_SECTION_TOGGLES,
-            array_map('boolval', $validated['section_toggles'])
-        );
+            $validated = $request->validate([
+                'theme_preset' => ['required', 'string', 'max:50'],
+                'color_primary' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+                'color_secondary' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+                'color_accent' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+                'color_background' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+                'color_surface' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+                'color_text' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            ]);
 
-        PharmacySetting::firstOrFail()->update([
-            'section_toggles' => $toggles,
-            'info_last_updated_at' => now(),
-        ]);
+            $this->pharmacyService->updateTheme($validated);
 
-        Cache::forget('public_shared_props');
-
-        return back()->with('success', 'Section visibility toggles updated.');
+            return back()->with('success', 'Theme & color palette updated.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update theme.', $e);
+        }
     }
 
-    public function updateHeroBanner(Request $request): RedirectResponse
+    public function updateContents(Request $request): RedirectResponse|JsonResponse
     {
-        $request->validate([
-            'hero_banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'remove_hero_banner' => ['nullable', 'boolean'],
-        ]);
+        try {
+            $this->authorize('update', PharmacySetting::class);
 
-        $settings = PharmacySetting::firstOrFail();
+            $validated = $request->validate([
+                'contents' => ['required', 'array'],
+                'contents.*.key' => ['required', 'string'],
+                'contents.*.value' => ['nullable', 'string'],
+            ]);
 
-        if ($request->boolean('remove_hero_banner') && $settings->hero_banner_path) {
-            Storage::disk('public')->delete($settings->hero_banner_path);
-            $settings->hero_banner_path = null;
+            $this->pharmacyService->updateContents($validated['contents']);
+
+            return back()->with('success', 'All website text & labels updated.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update website text.', $e);
         }
+    }
 
-        if ($request->hasFile('hero_banner')) {
-            if ($settings->hero_banner_path) {
-                Storage::disk('public')->delete($settings->hero_banner_path);
-            }
-            $settings->hero_banner_path = $request->file('hero_banner')->store('branding', 'public');
+    public function updateToggles(Request $request): RedirectResponse|JsonResponse
+    {
+        try {
+            $this->authorize('update', PharmacySetting::class);
+
+            $validated = $request->validate([
+                'section_toggles' => ['required', 'array'],
+                'section_toggles.*' => ['boolean'],
+            ]);
+
+            $this->pharmacyService->updateToggles($validated['section_toggles']);
+
+            return back()->with('success', 'Section visibility toggles updated.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update section toggles.', $e);
         }
+    }
 
-        $settings->info_last_updated_at = now();
-        $settings->save();
+    public function updateHeroBanner(Request $request): RedirectResponse|JsonResponse
+    {
+        try {
+            $this->authorize('update', PharmacySetting::class);
 
-        Cache::forget('public_shared_props');
+            $request->validate([
+                'hero_banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'remove_hero_banner' => ['nullable', 'boolean'],
+            ]);
 
-        return back()->with('success', 'Hero banner updated.');
+            $this->pharmacyService->updateHeroBanner(
+                banner: $request->file('hero_banner'),
+                removeBanner: $request->boolean('remove_hero_banner'),
+            );
+
+            return back()->with('success', 'Hero banner updated.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update hero banner.', $e);
+        }
     }
 }

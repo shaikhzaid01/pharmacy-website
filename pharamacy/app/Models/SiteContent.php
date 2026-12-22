@@ -8,8 +8,14 @@ class SiteContent extends Model
 {
     protected $guarded = ['id'];
 
+    /**
+     * @return array<string, string>
+     */
     public static function map(): array
     {
-        return static::query()->pluck('value', 'key')->toArray();
+        /** @var array<string, string> $mapped */
+        $mapped = static::query()->pluck('value', 'key')->toArray();
+
+        return $mapped;
     }
 }

@@ -2,94 +2,93 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\MailEncryption;
+use App\Exceptions\PharmacyException;
 use App\Http\Controllers\Controller;
 use App\Models\MailSetting;
-use App\Services\DynamicMailService;
+use App\Services\MailSettingService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class AdminMailSettingController extends Controller
 {
-    public function edit(): Response
+    public function __construct(
+        protected MailSettingService $mailSettingService,
+    ) {}
+
+    public function edit(Request $request): Response|RedirectResponse|JsonResponse
     {
-        $setting = MailSetting::firstOrCreate(
-            ['id' => 1],
-            [
-                'enabled' => false,
-                'port' => 587,
-                'encryption' => 'tls',
-            ]
-        );
-
-        return Inertia::render('Admin/MailSettings', [
-            'mailSetting' => $setting->makeHidden('password'),
-            'hasPassword' => ! empty($setting->password),
-        ]);
-    }
-
-    public function update(Request $request): RedirectResponse
-    {
-        $setting = MailSetting::firstOrCreate(['id' => 1]);
-
-        $validated = $request->validate([
-            'enabled' => ['boolean'],
-            'host' => ['nullable', 'string', 'max:255'],
-            'port' => ['required', 'integer', 'min:1', 'max:65535'],
-            'username' => ['nullable', 'string', 'max:255'],
-            'password' => ['nullable', 'string', 'max:255'],
-            'encryption' => ['required', 'in:tls,ssl,none'],
-            'from_address' => ['nullable', 'email', 'max:255'],
-            'from_name' => ['nullable', 'string', 'max:255'],
-            'reply_to' => ['nullable', 'email', 'max:255'],
-            'notify_email' => ['nullable', 'email', 'max:255'],
-        ]);
-
-        if (empty($validated['password'])) {
-            unset($validated['password']);
-        }
-
-        $setting->update($validated);
-
-        return back()->with('success', 'SMTP mail settings saved successfully.');
-    }
-
-    public function sendTest(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'test_email' => ['nullable', 'email', 'max:255'],
-        ]);
-
-        $setting = MailSetting::first();
-        if (! $setting || ! $setting->host) {
-            return back()->with('error', 'Please save SMTP host settings before sending a test email.');
-        }
-
-        $recipient = $validated['test_email'] ?: $setting->notify_email;
-        if (! $recipient) {
-            return back()->with('error', 'Please provide a test email address or configure a notification email.');
-        }
-
         try {
-            DynamicMailService::apply($setting);
+            $this->authorize('viewAny', MailSetting::class);
 
-            Mail::raw(
-                "This is a test email from your Pharmacy Portal SMTP configuration.\n\nSent at: " . now()->toDateTimeString(),
-                function ($message) use ($recipient, $setting) {
-                    $message->to($recipient)
-                        ->subject('Pharmacy Portal - SMTP Test Email');
+            $setting = $this->mailSettingService->getOrCreateDefault();
 
-                    if ($setting->reply_to) {
-                        $message->replyTo($setting->reply_to);
-                    }
-                }
-            );
+            return Inertia::render('Admin/MailSettings', [
+                'mailSetting' => $setting->makeHidden('password'),
+                'hasPassword' => ! empty($setting->password),
+            ]);
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to load mail settings.', $e, 'admin.dashboard');
+        }
+    }
+
+    public function update(Request $request): RedirectResponse|JsonResponse
+    {
+        try {
+            $this->authorize('update', MailSetting::class);
+
+            $validated = $request->validate([
+                'enabled' => ['boolean'],
+                'host' => ['nullable', 'string', 'max:255'],
+                'port' => ['required', 'integer', 'min:1', 'max:65535'],
+                'username' => ['nullable', 'string', 'max:255'],
+                'password' => ['nullable', 'string', 'max:255'],
+                'encryption' => ['required', Rule::enum(MailEncryption::class)],
+                'from_address' => ['nullable', 'email', 'max:255'],
+                'from_name' => ['nullable', 'string', 'max:255'],
+                'reply_to' => ['nullable', 'email', 'max:255'],
+                'notify_email' => ['nullable', 'email', 'max:255'],
+            ]);
+
+            $this->mailSettingService->update($validated);
+
+            return back()->with('success', 'SMTP mail settings saved successfully.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to save mail settings.', $e);
+        }
+    }
+
+    public function sendTest(Request $request): RedirectResponse|JsonResponse
+    {
+        try {
+            $this->authorize('sendTest', MailSetting::class);
+
+            $validated = $request->validate([
+                'test_email' => ['nullable', 'email', 'max:255'],
+            ]);
+
+            $recipient = $this->mailSettingService->sendTest($validated['test_email'] ?? null);
 
             return back()->with('success', "Test email sent successfully to {$recipient}.");
-        } catch (\Throwable $e) {
-            return back()->with('error', 'SMTP test failed: ' . $e->getMessage());
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'SMTP test failed.', $e);
         }
     }
 }

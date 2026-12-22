@@ -128,3 +128,35 @@ body {
         animation: none;
     }
 }
+
+/* Admin sidebar sliding cutout & seamless tab transition */
+@keyframes adminTabEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.admin-tab-enter {
+    animation: adminTabEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-nav-slider {
+    transition:
+        transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 240ms ease;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-tab-enter {
+        animation: none;
+    }
+    .admin-nav-slider {
+        transition: none;
+    }
+}

@@ -2,67 +2,85 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\InquiryStatus;
+use App\Exceptions\PharmacyException;
 use App\Http\Controllers\Controller;
 use App\Models\ContactInquiry;
+use App\Services\InquiryService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class AdminInquiryController extends Controller
 {
-    public function index(Request $request): Response
+    public function __construct(
+        protected InquiryService $inquiryService,
+    ) {}
+
+    public function index(Request $request): Response|RedirectResponse|JsonResponse
     {
-        $query = ContactInquiry::query();
+        try {
+            $this->authorize('viewAny', ContactInquiry::class);
 
-        if ($status = $request->string('status')->toString()) {
-            if (in_array($status, ['new', 'read', 'replied', 'archived'], true)) {
-                $query->where('status', $status);
-            }
+            $status = $request->string('status')->toString();
+            $search = $request->string('q')->trim()->toString();
+
+            $result = $this->inquiryService->listForAdmin($status, $search);
+
+            return Inertia::render('Admin/Inquiries', [
+                'inquiries' => $result['inquiries'],
+                'filters' => $request->only(['status', 'q']),
+                'counts' => $result['counts'],
+            ]);
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to load inquiries.', $e, 'admin.dashboard');
         }
-
-        if ($search = $request->string('q')->trim()->toString()) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('contact_info', 'like', "%{$search}%")
-                    ->orWhere('subject', 'like', "%{$search}%")
-                    ->orWhere('medicine_name', 'like', "%{$search}%");
-            });
-        }
-
-        return Inertia::render('Admin/Inquiries', [
-            'inquiries' => $query->orderByDesc('created_at')->paginate(20)->withQueryString(),
-            'filters' => $request->only(['status', 'q']),
-            'counts' => [
-                'all' => ContactInquiry::count(),
-                'new' => ContactInquiry::where('status', 'new')->count(),
-                'read' => ContactInquiry::where('status', 'read')->count(),
-                'replied' => ContactInquiry::where('status', 'replied')->count(),
-                'archived' => ContactInquiry::where('status', 'archived')->count(),
-            ],
-        ]);
     }
 
-    public function update(Request $request, ContactInquiry $inquiry): RedirectResponse
+    public function update(Request $request, ContactInquiry $inquiry): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:new,read,replied,archived'],
-            'admin_notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+        try {
+            $this->authorize('update', $inquiry);
 
-        if ($validated['status'] !== 'new' && $inquiry->read_at === null) {
-            $validated['read_at'] = now();
+            $validated = $request->validate([
+                'status' => ['required', Rule::enum(InquiryStatus::class)],
+                'admin_notes' => ['nullable', 'string', 'max:2000'],
+            ]);
+
+            $this->inquiryService->update($inquiry, $validated);
+
+            return back()->with('success', 'Inquiry updated.');
+        } catch (ValidationException|AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to update inquiry.', $e);
         }
-
-        $inquiry->update($validated);
-
-        return back()->with('success', 'Inquiry updated.');
     }
 
-    public function destroy(ContactInquiry $inquiry): RedirectResponse
+    public function destroy(Request $request, ContactInquiry $inquiry): RedirectResponse|JsonResponse
     {
-        $inquiry->delete();
+        try {
+            $this->authorize('delete', $inquiry);
 
-        return back()->with('success', 'Inquiry deleted.');
+            $this->inquiryService->delete($inquiry);
+
+            return back()->with('success', 'Inquiry deleted.');
+        } catch (AuthorizationException $e) {
+            throw $e;
+        } catch (PharmacyException $e) {
+            return $this->domainErrorResponse($request, $e);
+        } catch (Throwable $e) {
+            return $this->unexpectedErrorResponse($request, 'Failed to delete inquiry.', $e);
+        }
     }
 }
