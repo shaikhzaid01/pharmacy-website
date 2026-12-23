@@ -140,11 +140,11 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
 
                             {/* Check Pills */}
                             <div className="flex flex-wrap justify-center lg:justify-start lg:flex-col lg:items-start gap-2 pt-1">
-                                <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-white border border-slate-200/80 px-3 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)] whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white border border-slate-200/80 px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)] whitespace-nowrap">
                                     <Check className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                     <span>{primaryCouncil} State Council Registered</span>
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-white border border-slate-200/80 px-3 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)] whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white border border-slate-200/80 px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.03)] whitespace-nowrap">
                                     <Check className="w-3.5 h-3.5 text-[var(--p-primary)] shrink-0" />
                                     <span>100% Active Appointments</span>
                                 </span>
@@ -155,7 +155,7 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                                 <Link
                                     href="/registered-pharmacists"
                                     style={{ backgroundColor: 'var(--p-primary)' }}
-                                    className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 sm:py-3 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition"
+                                    className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 sm:py-3 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition"
                                 >
                                     <span>{contents.pharmacist_view_all_cta || 'View All Pharmacists'}</span>
                                     <ArrowRight className="w-4 h-4" />
@@ -250,13 +250,13 @@ export default function PharmacistsSection({ contents, pharmacists }: Pharmacist
                                                         {specTags.map((tag) => (
                                                             <span
                                                                 key={tag}
-                                                                className="rounded-lg bg-slate-100 border border-slate-200/70 px-2 py-1 text-[10px] lg:text-[10.5px] font-semibold text-slate-700 leading-none"
+                                                                className="rounded-full bg-slate-100 border border-slate-200/70 px-2.5 py-1 text-[10px] lg:text-[10.5px] font-semibold text-slate-700 leading-none"
                                                             >
                                                                 {tag}
                                                             </span>
                                                         ))}
                                                         {p.experience_years && (
-                                                            <span className="rounded-lg bg-slate-100 border border-slate-200/70 px-2 py-1 text-[10px] lg:text-[10.5px] font-semibold text-slate-700 leading-none tabular-nums">
+                                                            <span className="rounded-full bg-slate-100 border border-slate-200/70 px-2.5 py-1 text-[10px] lg:text-[10.5px] font-semibold text-slate-700 leading-none tabular-nums">
                                                                 {p.experience_years}+ Yrs Exp
                                                             </span>
                                                         )}

@@ -112,38 +112,16 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                             </div>
 
                             {/* Action Buttons */}
-                            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 print:hidden shrink-0">
+                            <div className="flex flex-wrap items-center gap-2.5 print:hidden shrink-0">
                                 <button
                                     type="button"
                                     onClick={() => window.print()}
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap"
+                                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap"
                                 >
                                     <Printer className="w-4 h-4 shrink-0" />
                                     <span className="sm:hidden">Print Cert</span>
                                     <span className="hidden sm:inline">{contents.license_print_btn || 'Print Verification Certificate'}</span>
                                 </button>
-
-                                {primaryPdfUrl ? (
-                                    <a
-                                        href={primaryPdfUrl}
-                                        download
-                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[12px] sm:text-sm font-semibold backdrop-blur-xs transition whitespace-nowrap"
-                                    >
-                                        <Download className="w-4 h-4 shrink-0" />
-                                        <span className="sm:hidden">Download PDF</span>
-                                        <span className="hidden sm:inline">Download Official Licenses</span>
-                                    </a>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => window.print()}
-                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[12px] sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer whitespace-nowrap"
-                                    >
-                                        <Download className="w-4 h-4 shrink-0" />
-                                        <span className="sm:hidden">Download PDF</span>
-                                        <span className="hidden sm:inline">Download Official Licenses</span>
-                                    </button>
-                                )}
                             </div>
                         </div>
                     </div>
@@ -270,7 +248,7 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                                     </p>
                                                     <div
                                                         style={{ backgroundColor: 'var(--p-primary)' }}
-                                                        className="inline-block mt-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs sm:text-[13px] font-extrabold text-white tracking-tight break-all shadow-xs"
+                                                        className="inline-block mt-1.5 rounded-full px-4 py-1.5 font-mono text-xs sm:text-[13px] font-extrabold text-white tracking-tight break-all shadow-xs"
                                                     >
                                                         {lic.license_number}
                                                     </div>
@@ -334,32 +312,24 @@ export default function PublicLicenses({ settings, contents = {}, primaryLicense
                                                 </p>
 
                                                 <div className="flex items-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setSelectedCert(lic)}
-                                                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200/90 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition cursor-pointer"
-                                                    >
-                                                        <span>View Certificate</span>
-                                                        <ArrowUpRight className="w-3.5 h-3.5" />
-                                                    </button>
-
-                                                    {docUrl ? (
+                                                    {lic.certificate_path ? (
                                                         <a
-                                                            href={docUrl}
-                                                            download
-                                                            className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200/90 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition"
+                                                            href={`/storage/${lic.certificate_path}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-4 py-1.5 text-xs font-semibold text-[var(--p-primary-deep)] hover:opacity-90 transition cursor-pointer"
                                                         >
-                                                            <span>Download PDF</span>
-                                                            <Download className="w-3.5 h-3.5" />
+                                                            <span>View Certificate</span>
+                                                            <ArrowUpRight className="w-3.5 h-3.5" />
                                                         </a>
                                                     ) : (
                                                         <button
                                                             type="button"
-                                                            onClick={() => window.print()}
-                                                            className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200/90 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition cursor-pointer"
+                                                            onClick={() => setSelectedCert(lic)}
+                                                            className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-4 py-1.5 text-xs font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition cursor-pointer"
                                                         >
-                                                            <span>Download PDF</span>
-                                                            <Download className="w-3.5 h-3.5" />
+                                                            <span>View Certificate</span>
+                                                            <ArrowUpRight className="w-3.5 h-3.5" />
                                                         </button>
                                                     )}
                                                 </div>

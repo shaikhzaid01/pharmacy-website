@@ -270,7 +270,7 @@ export default function StockSection({
                                                     <td className="px-6 py-3.5 text-right">
                                                         <Link
                                                             href={`/medicines?q=${encodeURIComponent(med.name)}`}
-                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-slate-800 hover:border-[var(--p-primary)]/40 hover:text-[var(--p-primary)] transition whitespace-nowrap"
+                                                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-800 hover:border-[var(--p-primary)]/40 hover:text-[var(--p-primary)] transition whitespace-nowrap"
                                                         >
                                                             <span>Check Stock</span>
                                                             <ArrowRight className="w-3 h-3" />

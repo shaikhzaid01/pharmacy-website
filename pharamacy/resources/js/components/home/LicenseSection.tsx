@@ -260,10 +260,10 @@ export default function LicenseSection({
                             </div>
 
                             {/* CTA Buttons */}
-                            <div className="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-2.5 sm:gap-5 pt-2">
+                            <div className="flex flex-wrap items-center gap-3 pt-2">
                                 <Link
                                     href="/license-details"
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 font-bold text-[12.5px] sm:text-sm h-11 px-3 sm:px-5 shadow-[0_8px_20px_-8px_rgba(217,164,29,0.75)] transition-colors whitespace-nowrap"
+                                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 font-bold text-[12.5px] sm:text-sm h-11 px-6 shadow-[0_8px_20px_-8px_rgba(217,164,29,0.75)] transition-colors whitespace-nowrap"
                                 >
                                     <span className="sm:hidden">
                                         {totalLicensesCount > 1 ? `All ${totalLicensesCount} Licenses` : 'View License'}
@@ -275,28 +275,6 @@ export default function LicenseSection({
                                     </span>
                                     <ArrowRight className="w-4 h-4 shrink-0" />
                                 </Link>
-
-                                {isExternalPdf ? (
-                                    <a
-                                        href={pdfUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-11 px-3 sm:px-0 rounded-xl sm:rounded-none border border-slate-200 sm:border-0 bg-white sm:bg-transparent text-[12.5px] sm:text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors whitespace-nowrap"
-                                    >
-                                        <span className="sm:hidden">Download PDF</span>
-                                        <span className="hidden sm:inline">Download Official PDF</span>
-                                        <Download className="w-4 h-4 shrink-0" />
-                                    </a>
-                                ) : (
-                                    <Link
-                                        href="/license-details"
-                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-11 px-3 sm:px-0 rounded-xl sm:rounded-none border border-slate-200 sm:border-0 bg-white sm:bg-transparent text-[12.5px] sm:text-sm font-semibold text-slate-800 hover:text-[var(--p-primary)] transition-colors whitespace-nowrap"
-                                    >
-                                        <span className="sm:hidden">Download PDF</span>
-                                        <span className="hidden sm:inline">Download Official PDF</span>
-                                        <Download className="w-4 h-4 shrink-0" />
-                                    </Link>
-                                )}
                             </div>
                         </div>
 

@@ -319,28 +319,18 @@ export default function PublicMedicines({
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 print:hidden shrink-0">
+                            <div className="flex flex-wrap items-center gap-2.5 print:hidden shrink-0">
                                 {showInquiry && (
                                     <button
                                         type="button"
                                         onClick={() => openReserveModal(null)}
-                                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap"
+                                        className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap"
                                     >
                                         <ClipboardCheck className="w-4 h-4 shrink-0" />
                                         <span className="sm:hidden">Reserve Med</span>
                                         <span className="hidden sm:inline">Check / Reserve Medicine</span>
                                     </button>
                                 )}
-
-                                <button
-                                    type="button"
-                                    onClick={() => window.print()}
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[12px] sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer whitespace-nowrap"
-                                >
-                                    <Download className="w-4 h-4 shrink-0" />
-                                    <span className="sm:hidden">Download PDF</span>
-                                    <span className="hidden sm:inline">Download Full Inventory</span>
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -475,7 +465,7 @@ export default function PublicMedicines({
                                     whileTap={{ scale: 0.97 }}
                                     type="submit"
                                     style={{ backgroundColor: 'var(--p-primary)' }}
-                                    className="flex-1 h-10 rounded-xl text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition theme-focus cursor-pointer"
+                                    className="flex-1 h-10 rounded-full text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition theme-focus cursor-pointer"
                                 >
                                     {contents.medicines_search_button || 'Search'}
                                 </motion.button>
@@ -483,7 +473,7 @@ export default function PublicMedicines({
                                     <button
                                         type="button"
                                         onClick={clearFilters}
-                                        className="h-10 px-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                        className="h-10 px-3 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
                                         aria-label="Clear filters"
                                     >
                                         <X className="w-4 h-4" />
@@ -587,7 +577,7 @@ export default function PublicMedicines({
                                                                     type="button"
                                                                     onClick={() => openReserveModal(m)}
                                                                     style={{ backgroundColor: 'var(--p-primary)' }}
-                                                                    className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold text-white hover:opacity-95 transition whitespace-nowrap cursor-pointer"
+                                                                    className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold text-white hover:opacity-95 transition whitespace-nowrap cursor-pointer"
                                                                 >
                                                                     <span>
                                                                         {contents.medicines_reserve_btn || 'Reserve / Inquire'}

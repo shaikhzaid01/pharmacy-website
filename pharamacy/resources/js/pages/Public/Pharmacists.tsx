@@ -93,25 +93,15 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 print:hidden shrink-0">
+                            <div className="flex flex-wrap items-center gap-2.5 print:hidden shrink-0">
                                 <Link
                                     href="/license-details"
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition whitespace-nowrap"
+                                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[#f5cf63] hover:bg-[#eebc3d] text-slate-950 text-[12px] sm:text-sm font-bold shadow-sm transition whitespace-nowrap"
                                 >
                                     <span className="sm:hidden">Verify Portal</span>
                                     <span className="hidden sm:inline">Verify on {councilShort} Portal</span>
                                     <ArrowUpRight className="w-4 h-4 shrink-0" />
                                 </Link>
-
-                                <button
-                                    type="button"
-                                    onClick={() => window.print()}
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[12px] sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer whitespace-nowrap"
-                                >
-                                    <Download className="w-4 h-4 shrink-0" />
-                                    <span className="sm:hidden">Download Roster</span>
-                                    <span className="hidden sm:inline">Download Pharmacist Roster</span>
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -220,7 +210,7 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                                     </div>
                                                     <div className="flex items-center gap-2 mt-1">
                                                         <p className="text-xs text-slate-500 truncate">{roleLabel}</p>
-                                                        <span className="rounded-md bg-slate-100 border border-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">
+                                                        <span className="rounded-full bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">
                                                             {rankBadge}
                                                         </span>
                                                     </div>
@@ -304,10 +294,21 @@ export default function PublicPharmacists({ settings, contents = {}, primaryLice
                                                     Registered Pharmacist
                                                 </span>
 
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    {p.certificate_path && (
+                                                        <a
+                                                            href={`/storage/${p.certificate_path}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="inline-flex items-center gap-1 rounded-full bg-[var(--p-primary-soft)] border border-[var(--p-primary-border)] px-3 py-1.5 text-[11px] font-semibold text-[var(--p-primary-deep)] hover:opacity-90 transition"
+                                                        >
+                                                            <FileText className="w-3.5 h-3.5" />
+                                                            <span>View Certificate</span>
+                                                        </a>
+                                                    )}
                                                     <Link
                                                         href="/license-details"
-                                                        className="inline-flex items-center gap-1 rounded-xl bg-white border border-slate-200/90 px-3 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition"
+                                                        className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200/90 px-3.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-[var(--p-primary-border)] hover:text-[var(--p-primary)] transition"
                                                     >
                                                         <span>Verify {council}</span>
                                                         <Check className="w-3 h-3 text-[var(--p-primary)]" />

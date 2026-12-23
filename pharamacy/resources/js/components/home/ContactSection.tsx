@@ -255,11 +255,6 @@ export default function ContactSection({ contents, settings, primaryLicense }: C
                             </div>
                         </div>
                     </div>
-
-                    {/* Bottom Subtle Compliance Bar */}
-                    <div className="mt-6 rounded-xl bg-white/80 border border-slate-200/75 px-4 py-3 text-center text-[11.5px] text-slate-600">
-                        Registered licensed pharmacy counter compliant with State Drug Control Administration. Emergency dispatch available during operational hours.
-                    </div>
                 </div>
             </section>
         </RevealSection>
