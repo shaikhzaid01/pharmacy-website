@@ -8,7 +8,9 @@ use App\Models\License;
 use App\Repositories\LicenseRepository;
 use App\Repositories\PharmacySettingRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class LicenseService
 {
@@ -54,8 +56,18 @@ class LicenseService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data): License
+    public function create(array $data, ?UploadedFile $certificate = null): License
     {
+        $storedPath = null;
+        if ($certificate !== null) {
+            $storedPath = $certificate->store('licenses', 'public');
+            if ($storedPath === false) {
+                throw new ServiceException('Failed to upload certificate.');
+            }
+            $data['certificate_path'] = $storedPath;
+        }
+        unset($data['certificate'], $data['remove_certificate']);
+
         try {
             return DB::transaction(function () use ($data): License {
                 if (! empty($data['is_primary'])) {
@@ -68,6 +80,9 @@ class LicenseService
                 return $license;
             });
         } catch (\Throwable $e) {
+            if ($storedPath) {
+                Storage::disk('public')->delete($storedPath);
+            }
             report($e);
             throw new ServiceException('Failed to create license.', 500, $e);
         }
@@ -76,10 +91,36 @@ class LicenseService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function update(License $license, array $data): License
-    {
+    public function update(
+        License $license,
+        array $data,
+        ?UploadedFile $certificate = null,
+        bool $removeCertificate = false,
+    ): License {
+        $oldPath = $license->certificate_path;
+        $newPath = null;
+        $shouldDeleteOld = false;
+
+        if ($removeCertificate && $oldPath) {
+            $data['certificate_path'] = null;
+            $shouldDeleteOld = true;
+        }
+
+        if ($certificate !== null) {
+            $newPath = $certificate->store('licenses', 'public');
+            if ($newPath === false) {
+                throw new ServiceException('Failed to upload certificate.');
+            }
+            $data['certificate_path'] = $newPath;
+            if ($oldPath) {
+                $shouldDeleteOld = true;
+            }
+        }
+
+        unset($data['certificate'], $data['remove_certificate']);
+
         try {
-            return DB::transaction(function () use ($license, $data): License {
+            $updated = DB::transaction(function () use ($license, $data): License {
                 if (! empty($data['is_primary'])) {
                     $this->repository->clearPrimary($license->id);
                 }
@@ -90,9 +131,18 @@ class LicenseService
                 return $updated;
             });
         } catch (\Throwable $e) {
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
             report($e);
             throw new ServiceException('Failed to update license.', 500, $e);
         }
+
+        if ($shouldDeleteOld && $oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        return $updated;
     }
 
     public function delete(License $license): void

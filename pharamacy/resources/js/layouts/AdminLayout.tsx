@@ -16,6 +16,7 @@ import {
     Palette,
     Pill,
     QrCode,
+    Sparkles,
     Users,
     X,
 } from 'lucide-react';
@@ -43,7 +44,7 @@ const navItems = [
     { label: 'Pharmacists', href: '/admin/pharmacists', icon: Users },
     { label: 'Medicines & Stock', href: '/admin/medicines', icon: Pill },
     { label: 'Appearance & CMS', href: '/admin/appearance', icon: Palette },
-    { label: 'Brands & Who We Are', href: '/admin/brands', icon: Palette },
+    { label: 'Brands & Who We Are', href: '/admin/brands', icon: Sparkles },
     { label: 'Mail Settings', href: '/admin/mail-settings', icon: Mail },
     { label: 'QR Code', href: '/admin/qr-code', icon: QrCode },
 ];
@@ -538,26 +539,43 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
             </aside>
 
             {/* Main Content */}
-            <div className="flex-1 flex flex-col min-w-0">
+            <div className="flex-1 flex flex-col min-w-0 bg-[#f3f6f5]">
                 <header
-                    style={{ backgroundColor: 'color-mix(in srgb, var(--p-bg, #ffffff) 88%, transparent)' }}
-                    className="hidden lg:flex items-center justify-between px-10 h-18 border-b border-slate-200/60 backdrop-blur-md sticky top-0 z-10"
+                    className="hidden lg:flex items-center justify-between px-8 h-[68px] bg-white/95 border-b border-slate-200/80 backdrop-blur-md sticky top-0 z-10 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
-                    <h1 style={{ fontFamily: 'var(--font-display)' }} className="text-xl font-bold text-slate-950">
-                        {title}
-                    </h1>
-                    <a
-                        href="/"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 h-9 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
-                    >
-                        <span>Open Public Portal</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                    <div className="flex items-center gap-2 text-sm min-w-0">
+                        <Link
+                            href="/admin/dashboard"
+                            className="text-slate-500 hover:text-[#0a6e58] font-medium transition shrink-0"
+                        >
+                            Admin
+                        </Link>
+                        <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                        <h1
+                            style={{ fontFamily: 'var(--font-display)' }}
+                            className="text-[15px] font-semibold text-slate-900 truncate"
+                        >
+                            {title}
+                        </h1>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0a6e58]/[0.08] border border-[#0a6e58]/15 text-xs font-medium text-[#0a6e58]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#109675]" />
+                            {theme?.pharmacy_name || 'Pharmacy Admin'}
+                        </span>
+                        <a
+                            href="/"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 h-9 rounded-full border border-slate-200/90 bg-slate-50/80 text-slate-700 hover:bg-white hover:border-[#0a6e58]/30 hover:text-[#0a6e58] shadow-2xs transition"
+                        >
+                            <span>Open Public Portal</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                    </div>
                 </header>
 
-                <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
+                <main className="flex-1 p-5 sm:p-8 lg:px-8 lg:py-7 max-w-[1360px] w-full mx-auto">
                     <h1 style={{ fontFamily: 'var(--font-display)' }} className="lg:hidden text-2xl font-bold text-slate-950 mb-6">
                         {title}
                     </h1>

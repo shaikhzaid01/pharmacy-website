@@ -1,7 +1,20 @@
 import { Head, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { Check, ChevronDown, FileText, Globe, Home, Mail, Palette, Pill, ShieldCheck, SlidersHorizontal, Users } from 'lucide-react';
-import { FormEvent, useMemo, useState } from 'react';
+import {
+    Check,
+    ChevronDown,
+    FileText,
+    Globe,
+    Home,
+    Mail,
+    Palette,
+    Pill,
+    ShieldCheck,
+    SlidersHorizontal,
+    UploadCloud,
+    Users,
+} from 'lucide-react';
+import { FormEvent, useMemo, useRef, useState } from 'react';
 import NicEditor from '@/components/NicEditor';
 import AdminLayout from '@/layouts/AdminLayout';
 import { CURATED_PALETTES, ThemePalette } from '@/lib/palettes';
@@ -84,7 +97,44 @@ const SECTION_TOGGLES = [
 
 type ToggleKey = (typeof SECTION_TOGGLES)[number]['key'];
 
+const inputClass =
+    'w-full h-11 rounded-xl border border-slate-200/80 bg-[#f4f6f5] text-slate-900 placeholder:text-slate-400 hover:border-slate-300/90 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0a6e58]/15 focus:border-[#0a6e58]/60 transition-all px-3.5 text-[14px]';
+
+function ToggleSwitch({
+    checked,
+    onChange,
+    label,
+}: {
+    checked: boolean;
+    onChange: () => void;
+    label: string;
+}) {
+    return (
+        <button
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            aria-label={label}
+            onClick={onChange}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a6e58]/40 focus-visible:ring-offset-2 ${
+                checked ? 'bg-[#0a6e58]' : 'bg-slate-300'
+            }`}
+        >
+            <span
+                className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                    checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
+                }`}
+            />
+        </button>
+    );
+}
+
 export default function AdminAppearance({ settings, contents }: { settings: any; contents: ContentItem[] }) {
+    const heroInputRef = useRef<HTMLInputElement>(null);
+    const [activeTab, setActiveTab] = useState<'theme' | 'text' | 'toggles'>('theme');
+    const [showCustomColors, setShowCustomColors] = useState(false);
+    const [activePageId, setActivePageId] = useState<string>('home');
+
     const heroForm = useForm<{ hero_banner: File | null; remove_hero_banner: boolean }>({
         hero_banner: null,
         remove_hero_banner: false,
@@ -95,7 +145,10 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
         heroForm.post('/admin/appearance/hero-banner', {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => heroForm.reset('hero_banner', 'remove_hero_banner'),
+            onSuccess: () => {
+                heroForm.reset('hero_banner', 'remove_hero_banner');
+                if (heroInputRef.current) heroInputRef.current.value = '';
+            },
         });
     };
 
@@ -106,9 +159,6 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
             onFinish: () => heroForm.transform((data) => data),
         });
     };
-    const [activeTab, setActiveTab] = useState<'theme' | 'text' | 'toggles'>('theme');
-    const [showCustomColors, setShowCustomColors] = useState(false);
-    const [activePageId, setActivePageId] = useState<string>('home');
 
     const defaultToggles = SECTION_TOGGLES.reduce(
         (acc, item) => {
@@ -160,17 +210,17 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
 
     const submitTheme = (e: FormEvent) => {
         e.preventDefault();
-        themeForm.post('/admin/appearance/theme');
+        themeForm.post('/admin/appearance/theme', { preserveScroll: true });
     };
 
     const submitContents = (e: FormEvent) => {
         e.preventDefault();
-        contentForm.post('/admin/appearance/contents');
+        contentForm.post('/admin/appearance/contents', { preserveScroll: true });
     };
 
     const submitToggles = (e: FormEvent) => {
         e.preventDefault();
-        togglesForm.post('/admin/appearance/toggles');
+        togglesForm.post('/admin/appearance/toggles', { preserveScroll: true });
     };
 
     const toggleSection = (key: ToggleKey) => {
@@ -180,132 +230,206 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
         });
     };
 
+    const colorTokens = [
+        { key: 'color_primary', label: 'Primary Color' },
+        { key: 'color_secondary', label: 'Secondary Color' },
+        { key: 'color_accent', label: 'Accent Color' },
+        { key: 'color_background', label: 'Background' },
+        { key: 'color_surface', label: 'Card Surface' },
+        { key: 'color_text', label: 'Body Text' },
+    ] as const;
+
     return (
         <AdminLayout title="Appearance & Page-by-Page CMS">
             <Head title="Appearance & Content" />
 
-            {/* Top Mode Switcher */}
-            <div className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-slate-200 mb-6 w-full sm:w-fit shadow-2xs">
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('theme')}
-                    style={activeTab === 'theme' ? { backgroundColor: 'var(--p-primary)', color: '#fff' } : undefined}
-                    className={`inline-flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl text-sm font-semibold transition theme-focus ${
-                        activeTab === 'theme' ? '' : 'text-slate-600 hover:text-slate-950'
-                    }`}
+            {/* Page Heading */}
+            <div className="mb-5">
+                <h2
+                    style={{ fontFamily: 'var(--font-display)' }}
+                    className="text-2xl font-bold text-slate-900 tracking-tight"
                 >
-                    <Palette className="w-4 h-4 shrink-0" />
-                    <span>1. Curated Color Palettes</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('text')}
-                    style={activeTab === 'text' ? { backgroundColor: 'var(--p-primary)', color: '#fff' } : undefined}
-                    className={`inline-flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl text-sm font-semibold transition theme-focus ${
-                        activeTab === 'text' ? '' : 'text-slate-600 hover:text-slate-950'
-                    }`}
-                >
-                    <FileText className="w-4 h-4 shrink-0" />
-                    <span>2. Page-by-Page Website Text</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('toggles')}
-                    style={activeTab === 'toggles' ? { backgroundColor: 'var(--p-primary)', color: '#fff' } : undefined}
-                    className={`inline-flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl text-sm font-semibold transition theme-focus ${
-                        activeTab === 'toggles' ? '' : 'text-slate-600 hover:text-slate-950'
-                    }`}
-                >
-                    <SlidersHorizontal className="w-4 h-4 shrink-0" />
-                    <span>3. Section & Feature Toggles</span>
-                </button>
+                    Appearance &amp; CMS
+                </h2>
+                <p className="text-sm text-slate-500 mt-1">
+                    Customize your hero banner, brand color palette, page copy, and visible website sections.
+                </p>
             </div>
 
-            {activeTab === 'theme' && (
-                    <form onSubmit={submitHeroBanner} className="mb-6 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                            <div>
-                                <h2 className="text-base font-bold text-slate-900">Hero Banner Image</h2>
-                                <p className="text-xs text-slate-500 mt-0.5">Upload a wide, high-resolution pharmacy photo (JPG, PNG, WebP, max 4MB) for the homepage hero background.</p>
-                            </div>
-                            {settings?.hero_banner_path && (
-                                <button
-                                    type="button"
-                                    onClick={removeHeroBanner}
-                                    disabled={heroForm.processing}
-                                    className="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition shrink-0"
-                                >
-                                    Remove Banner
-                                </button>
-                            )}
-                        </div>
-                        {settings?.hero_banner_path && (
-                            <div className="mb-4 rounded-xl overflow-hidden border border-slate-200 h-40 bg-slate-100">
-                                <img
-                                    src={`/storage/${settings.hero_banner_path}`}
-                                    alt="Current Hero Banner"
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                        )}
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                            <input
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) => heroForm.setData('hero_banner', e.target.files?.[0] ?? null)}
-                                className="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
-                            />
+            {/* Clean Underline Tabs (No Scrollbar) */}
+            <div className="border-b border-slate-200/90 mb-6">
+                <div className="flex flex-wrap items-center gap-1">
+                    {[
+                        { id: 'theme', label: 'Color Palettes & Banner', icon: Palette },
+                        { id: 'text', label: 'Website Text', icon: FileText },
+                        { id: 'toggles', label: 'Section Toggles', icon: SlidersHorizontal },
+                    ].map((tab) => {
+                        const Icon = tab.icon;
+                        const active = activeTab === tab.id;
+                        return (
                             <button
-                                type="submit"
-                                disabled={heroForm.processing || !heroForm.data.hero_banner}
-                                style={{ backgroundColor: 'var(--p-primary)' }}
-                                className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs disabled:opacity-50 shrink-0"
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setActiveTab(tab.id as 'theme' | 'text' | 'toggles')}
+                                className={`relative inline-flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                                    active ? 'text-[#0a6e58] font-semibold' : 'text-slate-500 hover:text-slate-800'
+                                }`}
                             >
-                                {heroForm.processing ? 'Uploading...' : 'Save Banner'}
+                                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#0a6e58]' : 'text-slate-400'}`} />
+                                <span>{tab.label}</span>
+                                {active && (
+                                    <span className="absolute left-0 right-0 bottom-0 h-[2.5px] rounded-t-full bg-[#0a6e58]" />
+                                )}
                             </button>
-                        </div>
-                        {heroForm.errors.hero_banner && (
-                            <p className="text-xs text-rose-600 mt-2">{heroForm.errors.hero_banner}</p>
-                        )}
-                    </form>
-            )}
+                        );
+                    })}
+                </div>
+            </div>
 
+            {/* Tab 1: Hero Banner & Color Palettes */}
             {activeTab === 'theme' && (
-                <form onSubmit={submitTheme} className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
-                    <div>
-                        <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-xl font-bold text-slate-950">
-                            Curated Clinical & Editorial Palettes
-                        </h2>
-                        <p className="text-sm text-slate-600 mt-1">
-                            Contrast-verified (WCAG AA) palettes that apply cohesively across both the public portal and admin dashboard.
-                        </p>
-                    </div>
+                <div className="space-y-6">
+                    {/* Hero Banner Card — Sleek Compact Overlay Layout */}
+                    <form
+                        onSubmit={submitHeroBanner}
+                        className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                    >
+                        <div className="flex flex-col lg:flex-row lg:items-center gap-5">
+                            <div
+                                onClick={() => heroInputRef.current?.click()}
+                                className="relative group w-full lg:w-[420px] h-36 rounded-xl overflow-hidden border border-slate-200/80 bg-[#f4f6f5] shrink-0 cursor-pointer flex items-center justify-center"
+                            >
+                                {settings?.hero_banner_path ? (
+                                    <>
+                                        <img
+                                            src={`/storage/${settings.hero_banner_path}`}
+                                            alt="Current Hero Banner"
+                                            className="w-full h-full object-cover"
+                                        />
+                                        <div className="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2 text-white text-xs font-semibold">
+                                            <UploadCloud className="w-4 h-4" />
+                                            <span>Replace Image</span>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="flex flex-col items-center gap-1.5 text-slate-400 group-hover:text-[#0a6e58] transition">
+                                        <UploadCloud className="w-7 h-7" />
+                                        <span className="text-xs font-medium text-slate-600">Click to upload banner</span>
+                                    </div>
+                                )}
+                            </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {CURATED_PALETTES.map((p) => {
-                            const selected = themeForm.data.theme_preset === p.id;
-                            return (
-                                <motion.button
-                                    key={p.id}
-                                    type="button"
-                                    whileTap={{ scale: 0.99 }}
-                                    onClick={() => applyPreset(p)}
-                                    style={
-                                        selected
-                                            ? {
-                                                  borderColor: p.color_primary,
-                                                  backgroundColor: `color-mix(in srgb, ${p.color_primary} 6%, white)`,
-                                                  boxShadow: `0 0 0 2px ${p.color_primary}`,
-                                              }
-                                            : undefined
-                                    }
-                                    className={`p-5 rounded-2xl border text-left transition flex flex-col justify-between gap-4 ${
-                                        selected ? '' : 'border-slate-200 hover:border-slate-200/90 bg-white'
-                                    }`}
-                                >
-                                    <div className="space-y-1.5">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <p className="text-[15px] font-bold text-slate-950">{p.name}</p>
+                            <div className="flex-1 min-w-0 space-y-3">
+                                <div>
+                                    <h3
+                                        style={{ fontFamily: 'var(--font-display)' }}
+                                        className="text-[16px] font-bold text-slate-900"
+                                    >
+                                        Homepage Hero Banner
+                                    </h3>
+                                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                                        Upload a wide, high-resolution pharmacy photo (JPG, PNG, WebP • Max 4MB). Click the preview to replace it anytime.
+                                    </p>
+                                </div>
+
+                                <input
+                                    ref={heroInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={(e) => heroForm.setData('hero_banner', e.target.files?.[0] ?? null)}
+                                    className="hidden"
+                                />
+
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => heroInputRef.current?.click()}
+                                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#f4f6f5] border border-slate-200 text-xs font-semibold text-slate-800 hover:bg-white hover:border-slate-300 transition cursor-pointer"
+                                    >
+                                        <UploadCloud className="w-3.5 h-3.5 text-[#0a6e58]" />
+                                        <span>{settings?.hero_banner_path ? 'Change Banner' : 'Upload Banner'}</span>
+                                    </button>
+                                    {heroForm.data.hero_banner && (
+                                        <button
+                                            type="submit"
+                                            disabled={heroForm.processing}
+                                            style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
+                                            className="h-9 px-5 rounded-full text-xs font-semibold text-white shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-60"
+                                        >
+                                            {heroForm.processing ? 'Saving...' : 'Save Banner'}
+                                        </button>
+                                    )}
+                                    {settings?.hero_banner_path && (
+                                        <button
+                                            type="button"
+                                            onClick={removeHeroBanner}
+                                            disabled={heroForm.processing}
+                                            className="h-9 px-4 rounded-full text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
+                                        >
+                                            Remove
+                                        </button>
+                                    )}
+                                </div>
+
+                                {heroForm.data.hero_banner && (
+                                    <p className="text-xs text-[#0a6e58] font-medium truncate">
+                                        Selected: {heroForm.data.hero_banner.name}
+                                    </p>
+                                )}
+                                {heroForm.errors.hero_banner && (
+                                    <p className="text-xs text-rose-600">{heroForm.errors.hero_banner}</p>
+                                )}
+                            </div>
+                        </div>
+                    </form>
+
+                    {/* Color Palettes Card */}
+                    <form
+                        onSubmit={submitTheme}
+                        className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-7 space-y-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                    >
+                        <div>
+                            <h3
+                                style={{ fontFamily: 'var(--font-display)' }}
+                                className="text-[16px] font-bold text-slate-900"
+                            >
+                                Curated Clinical &amp; Editorial Palettes
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                                Contrast-verified (WCAG AA) palettes applied across your public portal and browser theme color.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            {CURATED_PALETTES.map((p) => {
+                                const selected = themeForm.data.theme_preset === p.id;
+                                return (
+                                    <motion.button
+                                        key={p.id}
+                                        type="button"
+                                        whileTap={{ scale: 0.99 }}
+                                        onClick={() => applyPreset(p)}
+                                        style={
+                                            selected
+                                                ? {
+                                                      borderColor: p.color_primary,
+                                                      backgroundColor: `color-mix(in srgb, ${p.color_primary} 4%, white)`,
+                                                  }
+                                                : undefined
+                                        }
+                                        className={`p-4 rounded-xl border text-left transition flex flex-col gap-3 cursor-pointer ${
+                                            selected
+                                                ? 'shadow-xs'
+                                                : 'border-slate-200/80 bg-[#f4f6f5]/50 hover:bg-white hover:border-slate-300'
+                                        }`}
+                                    >
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <p className="text-[14px] font-bold text-slate-900 truncate">{p.name}</p>
+                                                <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
+                                                    {p.tagline}
+                                                </p>
+                                            </div>
                                             {selected && (
                                                 <span
                                                     style={{ backgroundColor: p.color_primary }}
@@ -315,111 +439,90 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-xs text-slate-600 leading-relaxed">{p.tagline}</p>
-                                    </div>
 
-                                    {/* Mini Live Surface Preview */}
-                                    <div
-                                        style={{ backgroundColor: p.color_background, borderColor: 'rgba(15,23,42,0.08)' }}
-                                        className="rounded-xl border p-2.5 space-y-2"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color_primary }} />
-                                                <span className="h-2 w-14 rounded-full" style={{ backgroundColor: p.color_text, opacity: 0.75 }} />
-                                            </div>
-                                            <span className="h-4 px-2 rounded-md text-[10px] font-semibold text-white flex items-center" style={{ backgroundColor: p.color_primary }}>
-                                                CTA
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center gap-1.5 pt-1">
-                                            {[p.color_primary, p.color_secondary, p.color_accent, p.color_background, p.color_text].map((hex, i) => (
-                                                <span key={i} className="w-5 h-5 rounded-full border border-slate-200/90 shadow-2xs" style={{ backgroundColor: hex }} />
+                                        {/* Sleek connected color swatch bar */}
+                                        <div className="flex h-6 w-full overflow-hidden rounded-lg border border-slate-200/80">
+                                            {[
+                                                p.color_primary,
+                                                p.color_accent,
+                                                p.color_secondary,
+                                                p.color_text,
+                                                p.color_background,
+                                            ].map((hex, i) => (
+                                                <span key={i} style={{ backgroundColor: hex }} className="flex-1 h-full" />
                                             ))}
                                         </div>
-                                    </div>
-                                </motion.button>
-                            );
-                        })}
-                    </div>
+                                    </motion.button>
+                                );
+                            })}
+                        </div>
 
-                    {/* Collapsible Advanced Custom Colors */}
-                    <div className="pt-3 border-t border-slate-100">
-                        <button
-                            type="button"
-                            onClick={() => setShowCustomColors(!showCustomColors)}
-                            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-950"
-                        >
-                            <ChevronDown className={`w-4 h-4 transition-transform ${showCustomColors ? 'rotate-180' : ''}`} />
-                            Customize Individual Color Tokens (Optional)
-                        </button>
+                        {/* Collapsible Custom Color Tokens */}
+                        <div className="border-t border-slate-100 pt-4">
+                            <button
+                                type="button"
+                                onClick={() => setShowCustomColors((s) => !s)}
+                                className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-[#0a6e58] cursor-pointer"
+                            >
+                                <ChevronDown
+                                    className={`w-4 h-4 transition-transform ${showCustomColors ? 'rotate-180' : ''}`}
+                                />
+                                <span>Customize Individual Color Tokens (Optional)</span>
+                            </button>
 
-                        {showCustomColors && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                                {[
-                                    ['color_primary', 'Primary Brand'],
-                                    ['color_secondary', 'Secondary / Footer'],
-                                    ['color_accent', 'Accent Highlight'],
-                                    ['color_background', 'Page Canvas'],
-                                    ['color_surface', 'Card Surface'],
-                                    ['color_text', 'Body / Heading Ink'],
-                                ].map(([field, label]) => (
-                                    <div key={field} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60">
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">{label}</label>
-                                        <div className="flex items-center gap-3">
-                                            <input
-                                                type="color"
-                                                value={(themeForm.data as any)[field]}
-                                                onChange={(e) => {
-                                                    themeForm.setData({
-                                                        ...themeForm.data,
-                                                        theme_preset: 'custom',
-                                                        [field]: e.target.value,
-                                                    });
-                                                }}
-                                                className="w-10 h-10 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all cursor-pointer shrink-0 bg-white p-0.5"
-                                            />
-                                            <input
-                                                type="text"
-                                                value={(themeForm.data as any)[field]}
-                                                onChange={(e) => {
-                                                    themeForm.setData({
-                                                        ...themeForm.data,
-                                                        theme_preset: 'custom',
-                                                        [field]: e.target.value,
-                                                    });
-                                                }}
-                                                className="w-full h-10 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all bg-white px-3 text-sm font-mono uppercase theme-ring"
-                                            />
+                            {showCustomColors && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+                                    {colorTokens.map((tok) => (
+                                        <div key={tok.key}>
+                                            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                                                {tok.label}
+                                            </label>
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    type="color"
+                                                    value={themeForm.data[tok.key]}
+                                                    onChange={(e) => themeForm.setData(tok.key, e.target.value)}
+                                                    className="w-10 h-10 rounded-xl border border-slate-200 bg-[#f4f6f5] p-1 cursor-pointer shrink-0"
+                                                />
+                                                <input
+                                                    type="text"
+                                                    value={themeForm.data[tok.key]}
+                                                    onChange={(e) => themeForm.setData(tok.key, e.target.value)}
+                                                    className={inputClass}
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
 
-                    <button
-                        type="submit"
-                        disabled={themeForm.processing}
-                        style={{ backgroundColor: 'var(--p-primary)' }}
-                        className="h-11 px-6 rounded-xl text-white text-[15px] font-semibold hover:opacity-95 transition active:scale-[0.98]"
-                    >
-                        {themeForm.processing ? 'Saving...' : 'Save Theme & Colors'}
-                    </button>
-                </form>
+                        <div className="flex justify-end pt-2 border-t border-slate-100">
+                            <button
+                                type="submit"
+                                disabled={themeForm.processing}
+                                style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
+                                className="h-10 px-6 rounded-full text-white text-sm font-semibold shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-60"
+                            >
+                                {themeForm.processing ? 'Saving...' : 'Save Theme & Colors'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
             )}
 
+            {/* Tab 2: Page-by-Page Website Text */}
             {activeTab === 'text' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    {/* Page Selector Sidebar */}
-                    <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-4 space-y-1.5 shadow-xs">
-                        <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            Select Website Page
+                    {/* Left Sticky Page Selector */}
+                    <aside className="lg:col-span-3 lg:sticky lg:top-[88px] bg-white rounded-2xl border border-slate-200/80 p-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-1">
+                        <p className="px-3 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            Website Pages
                         </p>
                         {CMS_PAGES.map((page) => {
                             const Icon = page.icon;
-                            const active = activePageId === page.id;
-                            const count = contentForm.data.contents.filter((c) =>
+                            const active = page.id === activePageId;
+                            const fieldCount = contentForm.data.contents.filter((c) =>
                                 (page.groups as readonly string[]).includes(c.group),
                             ).length;
                             return (
@@ -427,58 +530,77 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                                     key={page.id}
                                     type="button"
                                     onClick={() => setActivePageId(page.id)}
-                                    style={
+                                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-[13px] transition cursor-pointer ${
                                         active
-                                            ? { backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' }
-                                            : undefined
-                                    }
-                                    className={`w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl text-left transition ${
-                                        active ? 'font-semibold' : 'text-slate-700 hover:bg-slate-50 font-medium'
+                                            ? 'bg-[#0a6e58]/10 text-[#0a6e58] font-semibold'
+                                            : 'text-slate-600 hover:bg-[#f4f6f5] hover:text-slate-900 font-medium'
                                     }`}
                                 >
-                                    <span className="flex items-center gap-3 min-w-0">
-                                        <Icon className="w-4 h-4 shrink-0" />
-                                        <span className="truncate text-[15px]">{page.label}</span>
+                                    <span className="flex items-center gap-2.5 min-w-0">
+                                        <Icon
+                                            className={`w-4 h-4 shrink-0 ${active ? 'text-[#0a6e58]' : 'text-slate-400'}`}
+                                        />
+                                        <span className="truncate">{page.label}</span>
                                     </span>
-                                    <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500 shrink-0 tabular-nums">
-                                        {count}
+                                    <span
+                                        className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums shrink-0 ${
+                                            active
+                                                ? 'bg-[#0a6e58]/15 text-[#0a6e58]'
+                                                : 'bg-slate-100 text-slate-500'
+                                        }`}
+                                    >
+                                        {fieldCount}
                                     </span>
                                 </button>
                             );
                         })}
-                    </div>
+                    </aside>
 
-                    {/* Selected Page Fields Form */}
+                    {/* Right 2-Column Editor Card */}
                     <form
                         onSubmit={submitContents}
-                        className="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs"
+                        className="lg:col-span-9 bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden"
                     >
-                        <div className="pb-4 border-b border-slate-100">
-                            <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-xl font-bold text-slate-950">
-                                {activePage.label}
-                            </h2>
-                            <p className="text-sm text-slate-600 mt-1">{activePage.description}</p>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-slate-100 bg-[#f4f6f5]/60">
+                            <div className="min-w-0">
+                                <h3
+                                    style={{ fontFamily: 'var(--font-display)' }}
+                                    className="text-[16px] font-bold text-slate-900"
+                                >
+                                    {activePage.label}
+                                </h3>
+                                <p className="text-xs text-slate-500 mt-0.5">{activePage.description}</p>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={contentForm.processing}
+                                style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
+                                className="h-9 px-5 rounded-full text-white text-xs font-semibold shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-60 shrink-0"
+                            >
+                                {contentForm.processing ? 'Saving...' : 'Save Page Text'}
+                            </button>
                         </div>
 
-                        <div className="space-y-5">
+                        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                             {pageItems.map((item) => {
                                 const isRich = RICH_TEXT_KEYS.includes(item.key);
                                 return (
-                                    <div key={item.key} className="space-y-1.5">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <label className="block text-sm font-medium text-slate-800">{item.label}</label>
-                                            <span className="text-[11px] font-mono text-slate-400">{item.key}</span>
-                                        </div>
+                                    <div key={item.key} className={isRich ? 'md:col-span-2' : ''}>
+                                        <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                                            {item.label}
+                                        </label>
                                         {isRich ? (
-                                            <NicEditor
-                                                value={item.value}
-                                                rows={3}
-                                                onChange={(val) => {
-                                                    const next = [...contentForm.data.contents];
-                                                    next[item.index] = { ...next[item.index], value: val };
-                                                    contentForm.setData('contents', next);
-                                                }}
-                                            />
+                                            <div className="rounded-xl overflow-hidden border border-slate-200/80 bg-[#f4f6f5]">
+                                                <NicEditor
+                                                    value={item.value}
+                                                    onChange={(val) => {
+                                                        const next = [...contentForm.data.contents];
+                                                        next[item.index] = { ...next[item.index], value: val };
+                                                        contentForm.setData('contents', next);
+                                                    }}
+                                                    rows={3}
+                                                />
+                                            </div>
                                         ) : (
                                             <input
                                                 type="text"
@@ -488,118 +610,62 @@ export default function AdminAppearance({ settings, contents }: { settings: any;
                                                     next[item.index] = { ...next[item.index], value: e.target.value };
                                                     contentForm.setData('contents', next);
                                                 }}
-                                                className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all bg-white px-3.5 text-[15px] theme-ring transition"
+                                                className={inputClass}
                                             />
                                         )}
                                     </div>
                                 );
                             })}
                         </div>
-
-                        <div className="pt-2 flex items-center justify-between gap-4 border-t border-slate-100">
-                            <p className="text-xs text-slate-500">Changes apply immediately to the live public portal.</p>
-                            <button
-                                type="submit"
-                                disabled={contentForm.processing}
-                                style={{ backgroundColor: 'var(--p-primary)' }}
-                                className="h-11 px-6 rounded-xl text-white text-[15px] font-semibold hover:opacity-95 transition active:scale-[0.98]"
-                            >
-                                {contentForm.processing ? 'Saving...' : `Save ${activePage.label}`}
-                            </button>
-                        </div>
                     </form>
                 </div>
             )}
 
+            {/* Tab 3: Section & Feature Toggles */}
             {activeTab === 'toggles' && (
-                <form onSubmit={submitToggles} className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-                        <div>
-                            <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-xl font-bold text-slate-950">
-                                Section & Feature Visibility
-                            </h2>
-                            <p className="text-sm text-slate-600 mt-1">
-                                Turn public portal sections and interactive features ON or OFF without touching code.
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    const allOn = SECTION_TOGGLES.reduce((acc, t) => ({ ...acc, [t.key]: true }), {} as Record<ToggleKey, boolean>);
-                                    togglesForm.setData('section_toggles', allOn);
-                                }}
-                                className="h-9 px-3.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 theme-focus transition"
+                <form
+                    onSubmit={submitToggles}
+                    className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-5"
+                >
+                    <div>
+                        <h3
+                            style={{ fontFamily: 'var(--font-display)' }}
+                            className="text-[16px] font-bold text-slate-900"
+                        >
+                            Section &amp; Feature Toggles
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                            Enable or hide individual sections on your public pharmacy portal.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        {SECTION_TOGGLES.map((item) => (
+                            <div
+                                key={item.key}
+                                className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#f4f6f5] border border-slate-200/80 hover:border-[#0a6e58]/30 transition"
                             >
-                                Enable All
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {SECTION_TOGGLES.map((item) => {
-                            const enabled = Boolean(togglesForm.data.section_toggles[item.key]);
-                            return (
-                                <div
-                                    key={item.key}
-                                    style={
-                                        enabled
-                                            ? {
-                                                  borderColor: 'var(--p-primary-border)',
-                                                  backgroundColor: 'color-mix(in srgb, var(--p-primary) 4%, white)',
-                                              }
-                                            : undefined
-                                    }
-                                    className={`rounded-2xl border p-4 sm:p-5 flex items-start justify-between gap-4 transition ${
-                                        enabled ? '' : 'border-slate-200 bg-slate-50/60'
-                                    }`}
-                                >
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <p className="text-[15px] font-semibold text-slate-950">{item.label}</p>
-                                            <span
-                                                style={enabled ? { backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' } : undefined}
-                                                className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                                                    enabled ? '' : 'bg-slate-200 text-slate-600'
-                                                }`}
-                                            >
-                                                {enabled ? 'ON' : 'OFF'}
-                                            </span>
-                                        </div>
-                                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.description}</p>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={enabled}
-                                        aria-label={item.label}
-                                        onClick={() => toggleSection(item.key)}
-                                        style={enabled ? { backgroundColor: 'var(--p-primary)' } : undefined}
-                                        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors theme-focus ${
-                                            enabled ? '' : 'bg-slate-300'
-                                        }`}
-                                    >
-                                        <span
-                                            className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform ${
-                                                enabled ? 'translate-x-5' : 'translate-x-0'
-                                            }`}
-                                        />
-                                    </button>
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-slate-900">{item.label}</p>
+                                    <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{item.description}</p>
                                 </div>
-                            );
-                        })}
+                                <ToggleSwitch
+                                    checked={Boolean(togglesForm.data.section_toggles[item.key])}
+                                    onChange={() => toggleSection(item.key)}
+                                    label={item.label}
+                                />
+                            </div>
+                        ))}
                     </div>
 
-                    <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-100">
-                        <p className="text-xs text-slate-500">Disabled sections are hidden immediately from the public pharmacy portal.</p>
+                    <div className="flex justify-end pt-3 border-t border-slate-100">
                         <button
                             type="submit"
                             disabled={togglesForm.processing}
-                            style={{ backgroundColor: 'var(--p-primary)' }}
-                            className="h-11 px-6 rounded-xl text-white text-[15px] font-semibold hover:opacity-95 transition active:scale-[0.98] theme-focus"
+                            style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
+                            className="h-10 px-6 rounded-full text-white text-sm font-semibold shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-60"
                         >
-                            {togglesForm.processing ? 'Saving...' : 'Save Section Toggles'}
+                            {togglesForm.processing ? 'Saving...' : 'Save Toggles'}
                         </button>
                     </div>
                 </form>

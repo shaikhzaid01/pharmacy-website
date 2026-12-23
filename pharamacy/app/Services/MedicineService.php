@@ -26,7 +26,7 @@ class MedicineService
     /**
      * @return LengthAwarePaginator<int, Medicine>
      */
-    public function listForAdmin(?string $search = null, ?string $availability = null, int $perPage = 25): LengthAwarePaginator
+    public function listForAdmin(?string $search = null, ?string $availability = null, int $perPage = 20): LengthAwarePaginator
     {
         $availabilityEnum = $availability !== null ? Availability::tryFrom($availability) : null;
 

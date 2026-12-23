@@ -44,10 +44,11 @@ class PharmacistService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data, ?UploadedFile $photo = null): Pharmacist
+    public function create(array $data, ?UploadedFile $photo = null, ?UploadedFile $certificate = null): Pharmacist
     {
-        unset($data['photo']);
+        unset($data['photo'], $data['certificate'], $data['remove_certificate']);
         $storedPath = null;
+        $storedCertPath = null;
 
         if ($photo !== null) {
             $storedPath = $photo->store('pharmacists', 'public');
@@ -57,6 +58,20 @@ class PharmacistService
             }
 
             $data['photo_path'] = $storedPath;
+        }
+
+        if ($certificate !== null) {
+            $storedCertPath = $certificate->store('pharmacists/certificates', 'public');
+
+            if ($storedCertPath === false) {
+                if ($storedPath !== null) {
+                    Storage::disk('public')->delete($storedPath);
+                }
+
+                throw new ServiceException('Failed to store pharmacist certificate.');
+            }
+
+            $data['certificate_path'] = $storedCertPath;
         }
 
         try {
@@ -70,6 +85,9 @@ class PharmacistService
             if ($storedPath !== null) {
                 Storage::disk('public')->delete($storedPath);
             }
+            if ($storedCertPath !== null) {
+                Storage::disk('public')->delete($storedCertPath);
+            }
 
             report($e);
             throw new ServiceException('Failed to add pharmacist.', 500, $e);
@@ -79,11 +97,19 @@ class PharmacistService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function update(Pharmacist $pharmacist, array $data, ?UploadedFile $photo = null): Pharmacist
-    {
-        unset($data['photo']);
+    public function update(
+        Pharmacist $pharmacist,
+        array $data,
+        ?UploadedFile $photo = null,
+        ?UploadedFile $certificate = null,
+        bool $removeCertificate = false,
+    ): Pharmacist {
+        unset($data['photo'], $data['certificate'], $data['remove_certificate']);
         $oldPhotoPath = $pharmacist->photo_path;
+        $oldCertPath = $pharmacist->certificate_path;
         $storedPath = null;
+        $storedCertPath = null;
+        $shouldDeleteOldCert = false;
 
         if ($photo !== null) {
             $storedPath = $photo->store('pharmacists', 'public');
@@ -93,6 +119,28 @@ class PharmacistService
             }
 
             $data['photo_path'] = $storedPath;
+        }
+
+        if ($removeCertificate && $oldCertPath) {
+            $data['certificate_path'] = null;
+            $shouldDeleteOldCert = true;
+        }
+
+        if ($certificate !== null) {
+            $storedCertPath = $certificate->store('pharmacists/certificates', 'public');
+
+            if ($storedCertPath === false) {
+                if ($storedPath !== null) {
+                    Storage::disk('public')->delete($storedPath);
+                }
+
+                throw new ServiceException('Failed to store pharmacist certificate.');
+            }
+
+            $data['certificate_path'] = $storedCertPath;
+            if ($oldCertPath) {
+                $shouldDeleteOldCert = true;
+            }
         }
 
         try {
@@ -106,6 +154,9 @@ class PharmacistService
             if ($storedPath !== null) {
                 Storage::disk('public')->delete($storedPath);
             }
+            if ($storedCertPath !== null) {
+                Storage::disk('public')->delete($storedCertPath);
+            }
 
             report($e);
             throw new ServiceException('Failed to update pharmacist.', 500, $e);
@@ -113,6 +164,9 @@ class PharmacistService
 
         if ($storedPath !== null && $oldPhotoPath) {
             Storage::disk('public')->delete($oldPhotoPath);
+        }
+        if ($shouldDeleteOldCert && $oldCertPath) {
+            Storage::disk('public')->delete($oldCertPath);
         }
 
         return $updated;

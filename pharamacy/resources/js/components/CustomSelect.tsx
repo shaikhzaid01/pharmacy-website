@@ -43,7 +43,7 @@ export default function CustomSelect({
                 type="button"
                 onClick={() => setOpen((prev) => !prev)}
                 aria-expanded={open}
-                className="w-full h-11 px-3.5 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all bg-white text-[15px] text-left flex items-center justify-between gap-2 shadow-2xs hover:border-slate-400 theme-ring transition"
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200/80 bg-[#f4f6f5] text-slate-900 text-[14px] text-left flex items-center justify-between gap-2 hover:border-slate-300/90 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0a6e58]/15 focus:border-[#0a6e58]/60 transition-all cursor-pointer"
             >
                 <span className="truncate">{selected ? selected.label : placeholder}</span>
                 <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />

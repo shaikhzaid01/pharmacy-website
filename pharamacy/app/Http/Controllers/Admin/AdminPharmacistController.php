@@ -53,9 +53,14 @@ class AdminPharmacistController extends Controller
                 'registration_authority' => ['required', 'string', 'max:255'],
                 'status' => ['required', Rule::enum(PharmacistStatus::class)],
                 'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                'certificate' => ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,webp', 'max:5120'],
             ]);
 
-            $this->pharmacistService->create($validated, $request->file('photo'));
+            $this->pharmacistService->create(
+                $validated,
+                $request->file('photo'),
+                $request->file('certificate'),
+            );
 
             return back()->with('success', 'Pharmacist added successfully.');
         } catch (ValidationException|AuthorizationException $e) {
@@ -82,9 +87,17 @@ class AdminPharmacistController extends Controller
                 'registration_authority' => ['required', 'string', 'max:255'],
                 'status' => ['required', Rule::enum(PharmacistStatus::class)],
                 'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                'certificate' => ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,webp', 'max:5120'],
+                'remove_certificate' => ['nullable', 'boolean'],
             ]);
 
-            $this->pharmacistService->update($pharmacist, $validated, $request->file('photo'));
+            $this->pharmacistService->update(
+                $pharmacist,
+                $validated,
+                $request->file('photo'),
+                $request->file('certificate'),
+                $request->boolean('remove_certificate'),
+            );
 
             return back()->with('success', 'Pharmacist updated successfully.');
         } catch (ValidationException|AuthorizationException $e) {

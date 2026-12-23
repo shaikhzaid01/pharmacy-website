@@ -68,10 +68,16 @@ class AdminProfileController extends Controller
                 'seo_title' => ['nullable', 'string', 'max:160'],
                 'seo_description' => ['nullable', 'string', 'max:320'],
                 'seo_keywords' => ['nullable', 'string', 'max:255'],
+                'seo_robots' => ['nullable', 'string', 'max:50'],
+                'seo_canonical_url' => ['nullable', 'url', 'max:500'],
+                'seo_theme_color' => ['nullable', 'string', 'max:20'],
+                'twitter_handle' => ['nullable', 'string', 'max:80'],
                 'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
                 'favicon' => ['nullable', 'file', 'mimes:png,ico', 'max:512'],
+                'og_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
                 'remove_logo' => ['nullable', 'boolean'],
                 'remove_favicon' => ['nullable', 'boolean'],
+                'remove_og_image' => ['nullable', 'boolean'],
             ]);
 
             $this->pharmacyService->updateProfile(
@@ -80,6 +86,8 @@ class AdminProfileController extends Controller
                 favicon: $request->file('favicon'),
                 removeLogo: $request->boolean('remove_logo'),
                 removeFavicon: $request->boolean('remove_favicon'),
+                ogImage: $request->file('og_image'),
+                removeOgImage: $request->boolean('remove_og_image'),
             );
 
             return back()->with('success', 'Pharmacy profile & settings updated successfully.');

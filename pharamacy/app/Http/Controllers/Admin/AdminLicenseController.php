@@ -50,9 +50,10 @@ class AdminLicenseController extends Controller
                 'issue_date' => ['required', 'date', 'before_or_equal:today'],
                 'expiry_date' => ['required', 'date', 'after:issue_date'],
                 'is_primary' => ['boolean'],
+                'certificate' => ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,webp', 'max:5120'],
             ]);
 
-            $this->licenseService->create($validated);
+            $this->licenseService->create($validated, $request->file('certificate'));
 
             return back()->with('success', 'License added successfully.');
         } catch (ValidationException|AuthorizationException $e) {
@@ -79,9 +80,16 @@ class AdminLicenseController extends Controller
                 'expiry_date' => ['required', 'date', 'after:issue_date'],
                 'is_primary' => ['boolean'],
                 'is_active' => ['boolean'],
+                'certificate' => ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,webp', 'max:5120'],
+                'remove_certificate' => ['nullable', 'boolean'],
             ]);
 
-            $this->licenseService->update($license, $validated);
+            $this->licenseService->update(
+                $license,
+                $validated,
+                $request->file('certificate'),
+                $request->boolean('remove_certificate'),
+            );
 
             return back()->with('success', 'License updated successfully.');
         } catch (ValidationException|AuthorizationException $e) {

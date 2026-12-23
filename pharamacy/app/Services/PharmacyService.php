@@ -138,6 +138,8 @@ class PharmacyService
         ?UploadedFile $favicon = null,
         bool $removeLogo = false,
         bool $removeFavicon = false,
+        ?UploadedFile $ogImage = null,
+        bool $removeOgImage = false,
     ): PharmacySetting {
         $settings = $this->settings->currentOrFail();
         $oldFilesToDelete = [];
@@ -187,7 +189,31 @@ class PharmacyService
             $data['favicon_path'] = $storedFavicon;
         }
 
-        unset($data['logo'], $data['favicon'], $data['remove_logo'], $data['remove_favicon']);
+        if ($removeOgImage && $settings->seo_og_image_path) {
+            $oldFilesToDelete[] = $settings->seo_og_image_path;
+            $data['seo_og_image_path'] = null;
+        }
+
+        if ($ogImage !== null) {
+            if ($settings->seo_og_image_path) {
+                $oldFilesToDelete[] = $settings->seo_og_image_path;
+            }
+
+            $storedOgImage = $ogImage->store('branding', 'public');
+
+            if ($storedOgImage === false) {
+                if ($newFilesToCleanup !== []) {
+                    Storage::disk('public')->delete($newFilesToCleanup);
+                }
+
+                throw new ServiceException('Failed to upload SEO share image.');
+            }
+
+            $newFilesToCleanup[] = $storedOgImage;
+            $data['seo_og_image_path'] = $storedOgImage;
+        }
+
+        unset($data['logo'], $data['favicon'], $data['og_image'], $data['remove_logo'], $data['remove_favicon'], $data['remove_og_image']);
         $data['info_last_updated_at'] = now();
 
         try {

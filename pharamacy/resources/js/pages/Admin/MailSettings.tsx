@@ -10,6 +10,11 @@ const ENCRYPTION_OPTIONS = [
     { value: 'none', label: 'None (Unencrypted)' },
 ];
 
+const inputClass =
+    'w-full h-11 rounded-xl border border-slate-200/80 bg-[#f4f6f5] text-slate-900 placeholder:text-slate-400 hover:border-slate-300/90 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0a6e58]/15 focus:border-[#0a6e58]/60 transition-all px-3.5 text-[14px]';
+
+const labelClass = 'block text-[13px] font-medium text-slate-700 mb-1.5';
+
 interface MailSettingsProps {
     mailSettings?: {
         enabled?: boolean;
@@ -69,57 +74,47 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
         <AdminLayout title="SMTP Mail Settings">
             <Head title="SMTP Mail Settings" />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Main SMTP Configuration Form */}
-                <form
-                    onSubmit={submitSettings}
-                    className="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs min-w-0"
+            {/* Page Heading */}
+            <div className="mb-6">
+                <h2
+                    style={{ fontFamily: 'var(--font-display)' }}
+                    className="text-2xl font-bold text-slate-900 tracking-tight"
                 >
-                    {/* Enable / Disable Banner */}
-                    <div
-                        style={
-                            form.data.enabled
-                                ? {
-                                      borderColor: 'var(--p-primary-border)',
-                                      backgroundColor: 'color-mix(in srgb, var(--p-primary) 5%, white)',
-                                  }
-                                : undefined
-                        }
-                        className={`rounded-2xl border p-4 sm:p-5 flex items-center justify-between gap-4 transition ${
-                            form.data.enabled ? '' : 'border-slate-200 bg-slate-50/70'
-                        }`}
-                    >
+                    SMTP Mail Settings
+                </h2>
+                <p className="text-sm text-slate-500 mt-1">
+                    Configure real-time email alerts for patient inquiries and medicine requests.
+                </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left Main Form */}
+                <form onSubmit={submitSettings} className="lg:col-span-8 space-y-5 min-w-0">
+                    {/* Enable Toggle Card */}
+                    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
                         <div className="flex items-start gap-3 min-w-0">
                             <div
-                                style={
-                                    form.data.enabled
-                                        ? { backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' }
-                                        : undefined
-                                }
                                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                                    form.data.enabled ? '' : 'bg-slate-200 text-slate-600'
+                                    form.data.enabled ? 'bg-[#0a6e58]/10 text-[#0a6e58]' : 'bg-slate-100 text-slate-500'
                                 }`}
                             >
                                 <Mail className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <p className="text-[15px] font-bold text-slate-950">Enable SMTP Email Notifications</p>
+                                    <p className="text-sm font-bold text-slate-900">Enable SMTP Email Notifications</p>
                                     <span
-                                        style={
+                                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                                             form.data.enabled
-                                                ? { backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' }
-                                                : undefined
-                                        }
-                                        className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                                            form.data.enabled ? '' : 'bg-slate-200 text-slate-600'
+                                                ? 'bg-[#0a6e58]/10 text-[#0a6e58]'
+                                                : 'bg-slate-100 text-slate-500'
                                         }`}
                                     >
                                         {form.data.enabled ? 'Active' : 'Disabled'}
                                     </span>
                                 </div>
-                                <p className="text-xs text-slate-600 mt-1">
-                                    Send real-time email alerts whenever a patient submits an inquiry or medicine request.
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                    Receive instant email alerts when a visitor submits an inquiry or stock request.
                                 </p>
                             </div>
                         </div>
@@ -130,78 +125,78 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                             aria-checked={form.data.enabled}
                             aria-label="Enable SMTP Email Notifications"
                             onClick={() => form.setData('enabled', !form.data.enabled)}
-                            style={form.data.enabled ? { backgroundColor: 'var(--p-primary)' } : undefined}
-                            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors theme-focus ${
-                                form.data.enabled ? '' : 'bg-slate-300'
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
+                                form.data.enabled ? 'bg-[#0a6e58]' : 'bg-slate-300'
                             }`}
                         >
                             <span
-                                className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform ${
-                                    form.data.enabled ? 'translate-x-5' : 'translate-x-0'
+                                className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                                    form.data.enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'
                                 }`}
                             />
                         </button>
                     </div>
 
-                    {/* Server Connection */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                            <Server className="w-4 h-4" style={{ color: 'var(--p-primary)' }} />
-                            <span>SMTP Server & Credentials</span>
+                    {/* Card 1: Server & Credentials */}
+                    <section className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-5">
+                        <div className="flex items-center gap-2">
+                            <Server className="w-4 h-4 text-[#0a6e58]" />
+                            <h3
+                                style={{ fontFamily: 'var(--font-display)' }}
+                                className="text-[16px] font-bold text-slate-900"
+                            >
+                                SMTP Server &amp; Credentials
+                            </h3>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">SMTP Host *</label>
+                            <div>
+                                <label className={labelClass}>SMTP Host *</label>
                                 <input
                                     type="text"
                                     placeholder="smtp.gmail.com"
                                     value={form.data.host}
                                     onChange={(e) => form.setData('host', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
+                                    className={inputClass}
                                 />
                                 {form.errors.host && <p className="text-xs text-red-600 mt-1">{form.errors.host}</p>}
                             </div>
-
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">SMTP Port *</label>
+                            <div>
+                                <label className={labelClass}>SMTP Port *</label>
                                 <input
                                     type="number"
                                     placeholder="587"
                                     value={form.data.port}
                                     onChange={(e) => form.setData('port', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] tabular-nums theme-ring transition"
+                                    className={`${inputClass} tabular-nums`}
                                 />
                                 {form.errors.port && <p className="text-xs text-red-600 mt-1">{form.errors.port}</p>}
                             </div>
-
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Encryption *</label>
+                            <div>
+                                <label className={labelClass}>Encryption *</label>
                                 <CustomSelect
                                     value={form.data.encryption}
                                     options={ENCRYPTION_OPTIONS}
                                     onChange={(val) => form.setData('encryption', val)}
                                 />
-                                {form.errors.encryption && <p className="text-xs text-red-600 mt-1">{form.errors.encryption}</p>}
                             </div>
-
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">SMTP Username</label>
+                            <div>
+                                <label className={labelClass}>SMTP Username</label>
                                 <input
                                     type="text"
                                     placeholder="alerts@yourpharmacy.com"
                                     value={form.data.username}
                                     onChange={(e) => form.setData('username', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
+                                    className={inputClass}
                                 />
-                                {form.errors.username && <p className="text-xs text-red-600 mt-1">{form.errors.username}</p>}
                             </div>
-
-                            <div className="sm:col-span-2 min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                            <div className="sm:col-span-2">
+                                <label className={labelClass}>
                                     SMTP Password / App Password
                                     {hasPassword && (
-                                        <span className="ml-2 text-xs font-normal text-emerald-700">(Saved — leave blank to keep existing)</span>
+                                        <span className="ml-2 text-xs font-normal text-[#0a6e58]">
+                                            (Saved — leave blank to keep existing)
+                                        </span>
                                     )}
                                 </label>
                                 <input
@@ -210,127 +205,127 @@ export default function AdminMailSettings({ mailSettings, settings }: MailSettin
                                     placeholder={hasPassword ? '••••••••' : 'Enter SMTP password'}
                                     value={form.data.password}
                                     onChange={(e) => form.setData('password', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
+                                    className={inputClass}
                                 />
-                                {form.errors.password && <p className="text-xs text-red-600 mt-1">{form.errors.password}</p>}
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Sender & Notification Routing */}
-                    <div className="space-y-4 pt-4 border-t border-slate-100">
-                        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                            <ShieldCheck className="w-4 h-4" style={{ color: 'var(--p-primary)' }} />
-                            <span>Sender & Notification Routing</span>
+                    {/* Card 2: Sender & Notification Routing */}
+                    <section className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-5">
+                        <div className="flex items-center gap-2">
+                            <ShieldCheck className="w-4 h-4 text-[#0a6e58]" />
+                            <h3
+                                style={{ fontFamily: 'var(--font-display)' }}
+                                className="text-[16px] font-bold text-slate-900"
+                            >
+                                Sender &amp; Notification Routing
+                            </h3>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">From Email Address *</label>
+                            <div>
+                                <label className={labelClass}>From Email Address *</label>
                                 <input
                                     type="email"
                                     placeholder="noreply@yourpharmacy.com"
                                     value={form.data.from_address}
                                     onChange={(e) => form.setData('from_address', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
+                                    className={inputClass}
                                 />
-                                {form.errors.from_address && <p className="text-xs text-red-600 mt-1">{form.errors.from_address}</p>}
                             </div>
-
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">From Name *</label>
+                            <div>
+                                <label className={labelClass}>From Name *</label>
                                 <input
                                     type="text"
-                                    placeholder="CarePlus Pharmacy"
+                                    placeholder="AK Medical Store"
                                     value={form.data.from_name}
                                     onChange={(e) => form.setData('from_name', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
+                                    className={inputClass}
                                 />
-                                {form.errors.from_name && <p className="text-xs text-red-600 mt-1">{form.errors.from_name}</p>}
                             </div>
-
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Reply-To Email</label>
+                            <div>
+                                <label className={labelClass}>Reply-To Email</label>
                                 <input
                                     type="email"
-                                    placeholder="pharmacist@yourpharmacy.com"
+                                    placeholder="support@yourpharmacy.com"
                                     value={form.data.reply_to}
                                     onChange={(e) => form.setData('reply_to', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
+                                    className={inputClass}
                                 />
-                                {form.errors.reply_to && <p className="text-xs text-red-600 mt-1">{form.errors.reply_to}</p>}
                             </div>
-
-                            <div className="min-w-0">
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Admin Notification Email *</label>
+                            <div>
+                                <label className={labelClass}>Admin Notification Email *</label>
                                 <input
                                     type="email"
-                                    placeholder="owner@yourpharmacy.com"
+                                    placeholder="admin@yourpharmacy.com"
                                     value={form.data.notify_email}
                                     onChange={(e) => form.setData('notify_email', e.target.value)}
-                                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
+                                    className={inputClass}
                                 />
-                                {form.errors.notify_email && <p className="text-xs text-red-600 mt-1">{form.errors.notify_email}</p>}
                             </div>
                         </div>
-                    </div>
 
-                    <div className="pt-2 flex items-center justify-between gap-4 border-t border-slate-100">
-                        <p className="text-xs text-slate-500">Credentials are stored securely and used only for pharmacy alerts.</p>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                            <p className="text-xs text-slate-500">
+                                Credentials are stored securely and used only for pharmacy alerts.
+                            </p>
+                            <button
+                                type="submit"
+                                disabled={form.processing}
+                                style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
+                                className="h-10 px-6 rounded-full text-white text-sm font-semibold shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-60 shrink-0"
+                            >
+                                {form.processing ? 'Saving...' : 'Save Mail Settings'}
+                            </button>
+                        </div>
+                    </section>
+                </form>
+
+                {/* Right Sticky Test Email Panel */}
+                <aside className="lg:col-span-4 lg:sticky lg:top-[88px]">
+                    <form
+                        onSubmit={submitTest}
+                        className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-4"
+                    >
+                        <div className="flex items-center gap-2.5">
+                            <div className="w-9 h-9 rounded-xl bg-[#0a6e58]/10 text-[#0a6e58] flex items-center justify-center shrink-0">
+                                <Send className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <h3
+                                    style={{ fontFamily: 'var(--font-display)' }}
+                                    className="text-[15px] font-bold text-slate-900"
+                                >
+                                    Send Test Email
+                                </h3>
+                                <p className="text-[11px] text-slate-500">Verify your SMTP credentials live</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className={labelClass}>Recipient Email *</label>
+                            <input
+                                type="email"
+                                required
+                                placeholder="you@example.com"
+                                value={testForm.data.test_email}
+                                onChange={(e) => testForm.setData('test_email', e.target.value)}
+                                className={inputClass}
+                            />
+                        </div>
+
                         <button
                             type="submit"
-                            disabled={form.processing}
-                            style={{ backgroundColor: 'var(--p-primary)' }}
-                            className="h-11 px-6 rounded-xl text-white text-[15px] font-semibold hover:opacity-95 transition active:scale-[0.98] theme-focus shrink-0"
+                            disabled={testForm.processing}
+                            style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
+                            className="w-full h-10 rounded-full text-white text-sm font-semibold shadow-sm hover:opacity-95 transition inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                         >
-                            {form.processing ? 'Saving...' : 'Save Mail Settings'}
+                            <Send className="w-3.5 h-3.5" />
+                            <span>{testForm.processing ? 'Sending...' : 'Send Test Email'}</span>
                         </button>
-                    </div>
-                </form>
-
-                {/* Send Test Email Card */}
-                <form
-                    onSubmit={submitTest}
-                    className="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 space-y-5 shadow-xs min-w-0"
-                >
-                    <div>
-                        <div
-                            style={{ backgroundColor: 'var(--p-primary-soft)', color: 'var(--p-primary)' }}
-                            className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"
-                        >
-                            <Send className="w-5 h-5" />
-                        </div>
-                        <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-lg font-bold text-slate-950">
-                            Send Test Email
-                        </h2>
-                        <p className="text-sm text-slate-600 mt-1">
-                            Verify your SMTP host, port, and credentials by sending a live test message.
-                        </p>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Recipient Email *</label>
-                        <input
-                            type="email"
-                            required
-                            placeholder="you@example.com"
-                            value={testForm.data.test_email}
-                            onChange={(e) => testForm.setData('test_email', e.target.value)}
-                            className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 shadow-2xs hover:border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-[var(--p-primary)]/20 focus:border-[var(--p-primary)] transition-all px-3.5 text-[15px] theme-ring transition"
-                        />
-                        {testForm.errors.test_email && <p className="text-xs text-red-600 mt-1">{testForm.errors.test_email}</p>}
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={testForm.processing}
-                        style={{ backgroundColor: 'var(--p-primary)' }}
-                        className="w-full inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-white text-[15px] font-semibold hover:opacity-95 transition active:scale-[0.98] theme-focus"
-                    >
-                        <Send className="w-4 h-4" />
-                        <span>{testForm.processing ? 'Sending Test...' : 'Send Test Email'}</span>
-                    </button>
-                </form>
+                    </form>
+                </aside>
             </div>
         </AdminLayout>
     );
