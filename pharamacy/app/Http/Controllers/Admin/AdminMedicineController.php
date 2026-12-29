@@ -236,7 +236,7 @@ class AdminMedicineController extends Controller
                     mrpMarkupPercent: $mrpMarkupPercent,
                 );
 
-                return back()->with('success', "Queued '{$file->getClientOriginalName()}' for background import. You can continue working while it runs.");
+                return back();
             }
 
             $skipped = 0;
