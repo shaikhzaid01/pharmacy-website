@@ -141,7 +141,7 @@ class AdminMedicineController extends Controller
             $this->authorize('import', Medicine::class);
 
             $request->validate([
-                'csv_file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:10240'],
+                'csv_file' => ['required', 'file', 'extensions:csv,txt,xlsx', 'max:10240'],
             ]);
 
             $file = $request->file('csv_file');
@@ -172,7 +172,7 @@ class AdminMedicineController extends Controller
             $this->authorize('import', Medicine::class);
 
             $request->validate([
-                'csv_file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:10240'],
+                'csv_file' => ['required', 'file', 'extensions:csv,txt,xlsx', 'max:10240'],
                 'mapping' => ['nullable'],
                 'mrp_fallback_mode' => ['nullable', 'in:zero,markup'],
                 'mrp_markup_percent' => ['nullable', 'numeric', 'min:0', 'max:500'],

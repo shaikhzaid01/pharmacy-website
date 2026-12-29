@@ -596,3 +596,42 @@ test('admin can queue a background stock import and job cleans up temp file', fu
         ->assertOk()
         ->assertJsonPath('data.status', 'completed');
 });
+
+test('dot-matrix PrintFile.txt with ESC control bytes is accepted despite octet-stream mime type', function () {
+    $admin = createPharmacyAdmin();
+    seedBaseSettings();
+
+    $dotMatrixContent = "\x1B\x45MEENAZ CHEMIST\x1B\x46\n"
+        ."\x1B\x45Current Closing Stock\x1B\x46\n"
+        ."--------------------------------------------------------------------------------\n"
+        ." Product                         Unit        Company         Qty            Value\n"
+        ."--------------------------------------------------------------------------------\n"
+        ."  ECLAIRS PLUS                   686 GM      3M IN             5           369.47\n"
+        ." ZYLORIC 100                     10 TAB      GSK               7           108.07\n"
+        ."--------------------------------------------------------------------------------\n"
+        ."                                                         Page Total:       477.54\n";
+
+    $tmpPath = tempnam(sys_get_temp_dir(), 'print_');
+    $txtPath = $tmpPath.'.txt';
+    @unlink($tmpPath);
+    file_put_contents($txtPath, $dotMatrixContent);
+
+    try {
+        $file = new UploadedFile($txtPath, 'PrintFile.txt', 'application/octet-stream', null, true);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.medicines.import.preview'), ['csv_file' => $file])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.total_rows', 2);
+
+        $this->actingAs($admin)
+            ->post(route('admin.medicines.import'), ['csv_file' => $file])
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Imported/updated 2 medicines successfully.');
+
+        expect((float) Medicine::where('name', 'ZYLORIC 100')->firstOrFail()->purchase_rate)->toBe(15.44);
+    } finally {
+        @unlink($txtPath);
+    }
+});
