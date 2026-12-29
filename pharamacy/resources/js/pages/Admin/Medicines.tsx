@@ -1,10 +1,10 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import {
-    Download,
     Eye,
     Pencil,
     Pill,
     Plus,
+    RotateCcw,
     Search,
     Trash2,
     Upload,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import StockImportModal from '@/components/Admin/StockImportModal';
 import CustomSelect from '@/components/CustomSelect';
 import AdminLayout from '@/layouts/AdminLayout';
 
@@ -46,13 +47,29 @@ const inputClass =
 
 const labelClass = 'block text-[13px] font-medium text-slate-700 mb-1.5';
 
-export default function AdminMedicines({ medicines, filters }: { medicines: any; filters: any }) {
+export default function AdminMedicines({
+    medicines,
+    filters,
+    lastImportBackup,
+}: {
+    medicines: any;
+    filters: any;
+    lastImportBackup?: {
+        file_name: string;
+        imported_count: number;
+        created_count: number;
+        updated_count: number;
+        created_at: string;
+    } | null;
+}) {
     const [formOpen, setFormOpen] = useState(false);
     const [csvOpen, setCsvOpen] = useState(false);
+    const [confirmRollback, setConfirmRollback] = useState(false);
+    const [rollingBack, setRollingBack] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [viewingMedicine, setViewingMedicine] = useState<any | null>(null);
     const [search, setSearch] = useState(filters?.q || '');
-    const csvInputRef = useRef<HTMLInputElement>(null);
+    const importTriggerRef = useRef<HTMLButtonElement>(null);
     const isFirstRender = useRef(true);
 
     // Debounced live search on typing (300ms)
@@ -85,8 +102,6 @@ export default function AdminMedicines({ medicines, filters }: { medicines: any;
         mrp: 0,
         purchase_rate: '',
     });
-
-    const csvForm = useForm<{ csv_file: File | null }>({ csv_file: null });
 
     const openAddModal = () => {
         clearErrors();
@@ -137,20 +152,6 @@ export default function AdminMedicines({ medicines, filters }: { medicines: any;
         }
     };
 
-    const submitCsv = (e: FormEvent) => {
-        e.preventDefault();
-        if (!csvForm.data.csv_file) return;
-        csvForm.post('/admin/medicines/import', {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                csvForm.reset();
-                setCsvOpen(false);
-                if (csvInputRef.current) csvInputRef.current.value = '';
-            },
-        });
-    };
-
     const handleSearch = (e?: FormEvent) => {
         if (e) e.preventDefault();
         router.get('/admin/medicines', { q: search }, { preserveState: true });
@@ -175,12 +176,13 @@ export default function AdminMedicines({ medicines, filters }: { medicines: any;
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                     <button
+                        ref={importTriggerRef}
                         type="button"
                         onClick={() => setCsvOpen(true)}
                         className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 shadow-2xs transition cursor-pointer"
                     >
                         <Upload className="w-4 h-4 text-[#0a6e58]" />
-                        <span>Import CSV</span>
+                        <span>Import CSV / Excel</span>
                     </button>
                     <button
                         type="button"
@@ -193,6 +195,63 @@ export default function AdminMedicines({ medicines, filters }: { medicines: any;
                     </button>
                 </div>
             </div>
+
+            {/* Undo Last Import Banner (available for 24h after an import) */}
+            {lastImportBackup && (
+                <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs">
+                    <div className="flex items-center gap-2 text-amber-900">
+                        <RotateCcw className="w-4 h-4 text-amber-700 shrink-0" />
+                        <span>
+                            Last import: <strong>{lastImportBackup.file_name}</strong> ({lastImportBackup.created_count} added,{' '}
+                            {lastImportBackup.updated_count} updated). Rollback reverts any manual edits made after this import.
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                        {confirmRollback ? (
+                            <>
+                                <button
+                                    type="button"
+                                    disabled={rollingBack}
+                                    onClick={() => {
+                                        setRollingBack(true);
+                                        router.post(
+                                            '/admin/medicines/import/rollback',
+                                            {},
+                                            {
+                                                preserveScroll: true,
+                                                onFinish: () => {
+                                                    setRollingBack(false);
+                                                    setConfirmRollback(false);
+                                                },
+                                            },
+                                        );
+                                    }}
+                                    className="h-8 px-3.5 rounded-full bg-red-600 text-white font-semibold hover:bg-red-700 transition cursor-pointer disabled:opacity-60"
+                                >
+                                    {rollingBack ? 'Rolling back...' : 'Confirm Rollback'}
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={rollingBack}
+                                    onClick={() => setConfirmRollback(false)}
+                                    className="h-8 px-3 rounded-full border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                            </>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => setConfirmRollback(true)}
+                                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-amber-300 bg-white text-amber-800 font-semibold hover:bg-amber-100/60 transition cursor-pointer"
+                            >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>Undo Last Import</span>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
 
             {/* Clean Search Bar */}
             <form onSubmit={handleSearch} className="mb-5 flex items-center gap-2.5">
@@ -641,90 +700,8 @@ export default function AdminMedicines({ medicines, filters }: { medicines: any;
                     document.body
                 )}
 
-            {/* Import CSV Modal (Portaled to body) */}
-            {csvOpen &&
-                typeof document !== 'undefined' &&
-                createPortal(
-                    <div
-                        className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
-                        onClick={() => setCsvOpen(false)}
-                    >
-                        <div
-                            className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-[#f4f6f5]">
-                                <h3
-                                    style={{ fontFamily: 'var(--font-display)' }}
-                                    className="text-lg font-bold text-slate-900"
-                                >
-                                    Import Medicines CSV
-                                </h3>
-                                <button
-                                    type="button"
-                                    onClick={() => setCsvOpen(false)}
-                                    className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer"
-                                    aria-label="Close"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-                            </div>
-                            <form onSubmit={submitCsv} className="p-6 space-y-5">
-                                <div className="rounded-xl border border-dashed border-slate-300 bg-[#f4f6f5] p-5 text-center space-y-3">
-                                    <Upload className="w-7 h-7 text-[#0a6e58] mx-auto" />
-                                    <p className="text-xs text-slate-600">
-                                        {csvForm.data.csv_file
-                                            ? csvForm.data.csv_file.name
-                                            : 'Choose a .csv file matching the sample template'}
-                                    </p>
-                                    <input
-                                        ref={csvInputRef}
-                                        type="file"
-                                        accept=".csv,text/csv"
-                                        onChange={(e) => csvForm.setData('csv_file', e.target.files?.[0] || null)}
-                                        className="hidden"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => csvInputRef.current?.click()}
-                                        className="h-9 px-4 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
-                                    >
-                                        Choose CSV File
-                                    </button>
-                                </div>
-
-                                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                                    <a
-                                        href="/admin/medicines/sample-csv"
-                                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0a6e58] hover:underline"
-                                    >
-                                        <Download className="w-3.5 h-3.5" />
-                                        Download Sample
-                                    </a>
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setCsvOpen(false)}
-                                            className="h-9 px-4 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            type="submit"
-                                            disabled={csvForm.processing || !csvForm.data.csv_file}
-                                            style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
-                                            className="h-9 px-5 rounded-full text-white text-xs font-semibold shadow-sm hover:opacity-95 cursor-pointer disabled:opacity-50"
-                                        >
-                                            {csvForm.processing ? 'Importing...' : 'Import'}
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>,
-                    document.body
-                )}
+            {/* Universal CSV / Excel / TXT Import Modal with Column Mapping */}
+            <StockImportModal open={csvOpen} onClose={() => setCsvOpen(false)} triggerRef={importTriggerRef} />
         </AdminLayout>
     );
 }

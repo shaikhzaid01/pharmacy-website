@@ -62,7 +62,18 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::post('/medicines', [AdminMedicineController::class, 'store'])->name('medicines.store');
     Route::put('/medicines/{medicine}', [AdminMedicineController::class, 'update'])->name('medicines.update');
     Route::delete('/medicines/{medicine}', [AdminMedicineController::class, 'destroy'])->name('medicines.destroy');
-    Route::post('/medicines/import', [AdminMedicineController::class, 'importCsv'])->name('medicines.import');
+    Route::post('/medicines/import/preview', [AdminMedicineController::class, 'previewImport'])
+        ->middleware('throttle:10,1')
+        ->name('medicines.import.preview');
+    Route::post('/medicines/import/rollback', [AdminMedicineController::class, 'rollbackImport'])
+        ->middleware('throttle:10,1')
+        ->name('medicines.import.rollback');
+    Route::get('/medicines/import/status', [AdminMedicineController::class, 'importStatus'])
+        ->middleware('throttle:30,1')
+        ->name('medicines.import.status');
+    Route::post('/medicines/import', [AdminMedicineController::class, 'importCsv'])
+        ->middleware('throttle:10,1')
+        ->name('medicines.import');
     Route::get('/medicines/sample-csv', [AdminMedicineController::class, 'sampleCsv'])->name('medicines.sample');
 
     Route::get('/appearance', [AdminAppearanceController::class, 'edit'])->name('appearance');
