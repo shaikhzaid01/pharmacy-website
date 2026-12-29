@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\TeamInvitation;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::call(function () {
@@ -10,7 +11,15 @@ Schedule::call(function () {
         ->delete();
 })->daily()->description('Delete expired team invitations');
 
-Schedule::command('queue:work --stop-when-empty --max-time=55 --tries=1 --timeout=300')
+Schedule::call(function () {
+    Artisan::call('queue:work', [
+        '--stop-when-empty' => true,
+        '--max-time' => 55,
+        '--tries' => 1,
+        '--timeout' => 300,
+    ]);
+})
     ->everyMinute()
     ->withoutOverlapping()
-    ->description('Process queued jobs on shared hosting');
+    ->name('queue-work-shared-hosting')
+    ->description('Process queued jobs in-process without proc_open on shared hosting');
