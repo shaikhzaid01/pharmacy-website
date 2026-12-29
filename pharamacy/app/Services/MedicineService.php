@@ -313,6 +313,7 @@ class MedicineService
      * formula-injection neutralization, compressed 24h undo snapshot, and structured audit logs.
      *
      * @param  array<string, int|null>|null  $columnMapping
+     * @param  (callable(int, int): void)|null  $onProgress
      */
     public function importFromPath(
         string $path,
@@ -325,6 +326,7 @@ class MedicineService
         ?int $backupUserId = null,
         ?int &$estimatedMrpCount = null,
         bool &$backupSkipped = false,
+        ?callable $onProgress = null,
     ): int {
         $startedAt = microtime(true);
         $skipped = 0;
@@ -419,6 +421,8 @@ class MedicineService
             Cache::lock(self::IMPORT_LOCK_KEY, self::IMPORT_LOCK_SECONDS)->block(10, function () use (
                 $preparedByName,
                 $backupUserId,
+                $onProgress,
+                $imported,
                 &$createdCount,
                 &$updatedCount,
                 &$createdIds,
@@ -431,6 +435,8 @@ class MedicineService
                 DB::transaction(function () use (
                     $preparedByName,
                     $canBackup,
+                    $onProgress,
+                    $imported,
                     &$createdCount,
                     &$updatedCount,
                     &$createdIds,
@@ -471,9 +477,18 @@ class MedicineService
 
                     $createdCount = count($toInsert);
                     $updatedCount = count($toUpdate);
+                    $processed = 0;
+
+                    if ($onProgress !== null) {
+                        $onProgress(0, $imported);
+                    }
 
                     foreach (array_chunk($toInsert, self::BATCH_SIZE) as $chunk) {
                         Medicine::query()->insert($chunk);
+                        $processed += count($chunk);
+                        if ($onProgress !== null) {
+                            $onProgress($processed, $imported);
+                        }
                     }
 
                     foreach (array_chunk($toUpdate, self::BATCH_SIZE) as $chunk) {
@@ -495,6 +510,10 @@ class MedicineService
                                 'updated_at',
                             ],
                         );
+                        $processed += count($chunk);
+                        if ($onProgress !== null) {
+                            $onProgress($processed, $imported);
+                        }
                     }
 
                     if ($canBackup && $newNames !== []) {

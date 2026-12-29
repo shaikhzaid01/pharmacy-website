@@ -136,7 +136,7 @@ export default function AdminQrCode({
     qrSvg: string;
 }) {
     const [theme, setTheme] = useState<StickerTheme>('dark');
-    const [exporting, setExporting] = useState<'png' | 'svg' | null>(null);
+    const [exporting, setExporting] = useState<'png' | 'svg' | 'print' | null>(null);
     const style = STICKER_STYLES[theme];
 
     const pharmacyName = settings?.pharmacy_name || 'Pharmacy Portal';
@@ -283,32 +283,97 @@ export default function AdminQrCode({
         }
     };
 
+    const printSticker = async () => {
+        setExporting('print');
+        try {
+            const stickerSvg = await buildStickerSvg();
+
+            // Render inside a clean isolated hidden iframe so print is ALWAYS exactly 1 centered page
+            // with full colors, no admin page height, and no popup blocker issues.
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            iframe.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(iframe);
+
+            const doc = iframe.contentWindow?.document;
+            if (!doc) {
+                iframe.remove();
+                window.print();
+                return;
+            }
+
+            doc.open();
+            doc.write(`<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>${escapeXml(pharmacyName)} - Counter QR Sticker</title>
+<style>
+    @page {
+        size: portrait;
+        margin: 0;
+    }
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .sheet {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100vw;
+        height: 100vh;
+        box-sizing: border-box;
+        padding: 12mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        display: block;
+    }
+</style>
+</head>
+<body>
+    <div class="sheet">${stickerSvg}</div>
+</body>
+</html>`);
+            doc.close();
+
+            await new Promise<void>((resolve) => setTimeout(resolve, 150));
+
+            const win = iframe.contentWindow;
+            if (win) {
+                win.focus();
+                win.print();
+            }
+
+            setTimeout(() => iframe.remove(), 2000);
+        } finally {
+            setExporting(null);
+        }
+    };
+
     return (
         <AdminLayout title="QR Code Management">
             <Head title="QR Code" />
-
-            {/* Print only the exact branded sticker card with full colors */}
-            <style>{`
-                @media print {
-                    body * {
-                        visibility: hidden !important;
-                    }
-                    #printable-qr-sticker,
-                    #printable-qr-sticker * {
-                        visibility: visible !important;
-                    }
-                    #printable-qr-sticker {
-                        position: fixed !important;
-                        top: 50% !important;
-                        left: 50% !important;
-                        transform: translate(-50%, -50%) !important;
-                        box-shadow: none !important;
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
-                        margin: 0 !important;
-                    }
-                }
-            `}</style>
 
             {/* Page Heading */}
             <div className="mb-6">
@@ -480,11 +545,16 @@ export default function AdminQrCode({
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => window.print()}
-                                    className="h-10 rounded-full border border-slate-200 bg-[#f4f6f5] hover:bg-white text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                                    disabled={exporting !== null}
+                                    onClick={printSticker}
+                                    className="h-10 rounded-full border border-slate-200 bg-[#f4f6f5] hover:bg-white text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-60"
                                 >
-                                    <Printer className="w-3.5 h-3.5" />
-                                    <span>Print Sticker</span>
+                                    {exporting === 'print' ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                        <Printer className="w-3.5 h-3.5" />
+                                    )}
+                                    <span>{exporting === 'print' ? 'Preparing...' : 'Print Sticker'}</span>
                                 </button>
                             </div>
                         </div>

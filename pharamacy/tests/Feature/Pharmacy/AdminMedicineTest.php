@@ -594,7 +594,10 @@ test('admin can queue a background stock import and job cleans up temp file', fu
     $this->actingAs($admin)
         ->getJson(route('admin.medicines.import.status'))
         ->assertOk()
-        ->assertJsonPath('data.status', 'completed');
+        ->assertJsonPath('data.status', 'completed')
+        ->assertJsonPath('data.progress', 100)
+        ->assertJsonPath('data.processed', 1)
+        ->assertJsonPath('data.total', 1);
 });
 
 test('dot-matrix PrintFile.txt with ESC control bytes is accepted despite octet-stream mime type', function () {

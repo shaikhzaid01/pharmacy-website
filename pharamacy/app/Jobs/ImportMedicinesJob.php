@@ -40,6 +40,9 @@ class ImportMedicinesJob implements ShouldQueue
         Cache::put(self::statusCacheKey($this->userId), [
             'status' => 'processing',
             'file_name' => $this->originalName,
+            'progress' => 5,
+            'processed' => 0,
+            'total' => 0,
             'message' => "Importing '{$this->originalName}' in the background...",
             'updated_at' => now()->toIso8601String(),
         ], now()->addHours(2));
@@ -60,6 +63,18 @@ class ImportMedicinesJob implements ShouldQueue
                 backupUserId: $this->userId,
                 estimatedMrpCount: $estimatedMrpCount,
                 backupSkipped: $backupSkipped,
+                onProgress: function (int $processed, int $total): void {
+                    $percent = $total > 0 ? min(99, max(5, (int) round(($processed / $total) * 100))) : 5;
+                    Cache::put(self::statusCacheKey($this->userId), [
+                        'status' => 'processing',
+                        'file_name' => $this->originalName,
+                        'progress' => $percent,
+                        'processed' => $processed,
+                        'total' => $total,
+                        'message' => "Importing '{$this->originalName}' — {$processed} of {$total} rows ({$percent}%)",
+                        'updated_at' => now()->toIso8601String(),
+                    ], now()->addHours(2));
+                },
             );
 
             $message = "Imported/updated {$imported} medicines from '{$this->originalName}'.";
@@ -77,6 +92,9 @@ class ImportMedicinesJob implements ShouldQueue
             Cache::put(self::statusCacheKey($this->userId), [
                 'status' => 'completed',
                 'file_name' => $this->originalName,
+                'progress' => 100,
+                'processed' => $imported,
+                'total' => $imported,
                 'imported' => $imported,
                 'skipped' => $skipped,
                 'message' => $message,

@@ -1,6 +1,9 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import {
+    AlertCircle,
+    CheckCircle2,
     Eye,
+    Loader2,
     Pencil,
     Pill,
     Plus,
@@ -47,10 +50,21 @@ const inputClass =
 
 const labelClass = 'block text-[13px] font-medium text-slate-700 mb-1.5';
 
+interface ImportJobStatus {
+    status: 'queued' | 'processing' | 'completed' | 'failed';
+    file_name: string;
+    progress?: number;
+    processed?: number;
+    total?: number;
+    message: string;
+    updated_at?: string;
+}
+
 export default function AdminMedicines({
     medicines,
     filters,
     lastImportBackup,
+    activeImportJob,
 }: {
     medicines: any;
     filters: any;
@@ -61,16 +75,61 @@ export default function AdminMedicines({
         updated_count: number;
         created_at: string;
     } | null;
+    activeImportJob?: ImportJobStatus | null;
 }) {
     const [formOpen, setFormOpen] = useState(false);
     const [csvOpen, setCsvOpen] = useState(false);
     const [confirmRollback, setConfirmRollback] = useState(false);
     const [rollingBack, setRollingBack] = useState(false);
+    const [importJob, setImportJob] = useState<ImportJobStatus | null>(activeImportJob ?? null);
+    const [dismissedJobAt, setDismissedJobAt] = useState<string | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [viewingMedicine, setViewingMedicine] = useState<any | null>(null);
     const [search, setSearch] = useState(filters?.q || '');
     const importTriggerRef = useRef<HTMLButtonElement>(null);
     const isFirstRender = useRef(true);
+
+    // Sync initial/updated Inertia prop into local polling state.
+    useEffect(() => {
+        if (activeImportJob) {
+            setImportJob(activeImportJob);
+            if (activeImportJob.status === 'queued' || activeImportJob.status === 'processing') {
+                setDismissedJobAt(null);
+            }
+        }
+    }, [activeImportJob]);
+
+    // Poll background import progress every 2.5s while queued/processing.
+    useEffect(() => {
+        if (!importJob || (importJob.status !== 'queued' && importJob.status !== 'processing')) {
+            return;
+        }
+
+        const timer = setInterval(async () => {
+            try {
+                const res = await fetch('/admin/medicines/import/status', {
+                    headers: { Accept: 'application/json' },
+                });
+                if (!res.ok) {
+                    return;
+                }
+                const json = await res.json();
+                const next = (json?.data ?? null) as ImportJobStatus | null;
+                if (!next) {
+                    return;
+                }
+                setImportJob(next);
+
+                if (next.status === 'completed') {
+                    router.reload({ only: ['medicines', 'lastImportBackup'] });
+                }
+            } catch {
+                // Ignore transient network hiccups; next poll will retry.
+            }
+        }, 2500);
+
+        return () => clearInterval(timer);
+    }, [importJob?.status]);
 
     // Debounced live search on typing (300ms)
     useEffect(() => {
@@ -195,6 +254,62 @@ export default function AdminMedicines({
                     </button>
                 </div>
             </div>
+
+            {/* Live Background Import Progress Card */}
+            {importJob && importJob.updated_at !== dismissedJobAt && (
+                <div
+                    className={`mb-5 rounded-2xl border px-4 py-3.5 text-xs ${
+                        importJob.status === 'failed'
+                            ? 'border-red-200 bg-red-50/90 text-red-900'
+                            : importJob.status === 'completed'
+                              ? 'border-emerald-200 bg-emerald-50/90 text-emerald-900'
+                              : 'border-[#0a6e58]/25 bg-[#0a6e58]/5 text-slate-900'
+                    }`}
+                >
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2 font-semibold">
+                            {importJob.status === 'failed' ? (
+                                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                            ) : importJob.status === 'completed' ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            ) : (
+                                <Loader2 className="w-4 h-4 text-[#0a6e58] animate-spin shrink-0" />
+                            )}
+                            <span>{importJob.message}</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-mono font-bold tabular-nums">
+                                {importJob.status === 'completed'
+                                    ? '100%'
+                                    : `${Math.min(100, Math.max(0, Number(importJob.progress ?? 0)))}%`}
+                            </span>
+                            {(importJob.status === 'completed' || importJob.status === 'failed') && (
+                                <button
+                                    type="button"
+                                    onClick={() => setDismissedJobAt(importJob.updated_at ?? 'dismissed')}
+                                    className="w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center cursor-pointer"
+                                    aria-label="Dismiss import status"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                    {(importJob.status === 'queued' || importJob.status === 'processing') && (
+                        <div className="mt-2.5 h-2 w-full rounded-full bg-white/80 overflow-hidden border border-[#0a6e58]/15">
+                            <div
+                                className="h-full rounded-full bg-[#0a6e58] transition-all duration-500"
+                                style={{
+                                    width: `${Math.max(
+                                        importJob.status === 'queued' ? 4 : 8,
+                                        Math.min(100, Number(importJob.progress ?? 0)),
+                                    )}%`,
+                                }}
+                            />
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Undo Last Import Banner (available for 24h after an import) */}
             {lastImportBackup && (

@@ -46,6 +46,9 @@ class AdminMedicineController extends Controller
                 'lastImportBackup' => $request->user() !== null
                     ? $this->medicineService->getLastImportBackupSummary((int) $request->user()->id)
                     : null,
+                'activeImportJob' => $request->user() !== null
+                    ? Cache::get(ImportMedicinesJob::statusCacheKey((int) $request->user()->id))
+                    : null,
             ]);
         } catch (AuthorizationException $e) {
             throw $e;
@@ -216,7 +219,10 @@ class AdminMedicineController extends Controller
                 Cache::put(ImportMedicinesJob::statusCacheKey($backupUserId), [
                     'status' => 'queued',
                     'file_name' => $file->getClientOriginalName(),
-                    'message' => "Queued '{$file->getClientOriginalName()}' for background import...",
+                    'progress' => 0,
+                    'processed' => 0,
+                    'total' => 0,
+                    'message' => "Queued '{$file->getClientOriginalName()}' for background import (starts within ~1 min)...",
                     'updated_at' => now()->toIso8601String(),
                 ], now()->addHours(2));
 
