@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Download, Globe, Phone, Printer, ShieldCheck } from 'lucide-react';
+import { Download, Globe, Loader2, Phone, Printer, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 
@@ -7,7 +7,22 @@ type StickerTheme = 'dark' | 'emerald' | 'light';
 
 const STICKER_STYLES: Record<
     StickerTheme,
-    { label: string; card: string; text: string; muted: string; divider: string; badge: string }
+    {
+        label: string;
+        card: string;
+        text: string;
+        muted: string;
+        divider: string;
+        badge: string;
+        svgBg: string;
+        svgBorder: string;
+        svgText: string;
+        svgMuted: string;
+        svgDivider: string;
+        svgBadgeBg: string;
+        svgBadgeText: string;
+        svgBadgeBorder: string;
+    }
 > = {
     dark: {
         label: 'Dark Matte',
@@ -16,6 +31,14 @@ const STICKER_STYLES: Record<
         muted: 'text-white/65',
         divider: 'border-white/15',
         badge: 'bg-white/10 text-white border-white/15',
+        svgBg: '#111315',
+        svgBorder: 'rgba(255,255,255,0.12)',
+        svgText: '#ffffff',
+        svgMuted: 'rgba(255,255,255,0.68)',
+        svgDivider: 'rgba(255,255,255,0.16)',
+        svgBadgeBg: 'rgba(255,255,255,0.10)',
+        svgBadgeText: '#ffffff',
+        svgBadgeBorder: 'rgba(255,255,255,0.18)',
     },
     emerald: {
         label: 'Emerald Brand',
@@ -24,6 +47,14 @@ const STICKER_STYLES: Record<
         muted: 'text-white/75',
         divider: 'border-white/20',
         badge: 'bg-white/15 text-white border-white/20',
+        svgBg: 'url(#emeraldGrad)',
+        svgBorder: 'rgba(255,255,255,0.16)',
+        svgText: '#ffffff',
+        svgMuted: 'rgba(255,255,255,0.78)',
+        svgDivider: 'rgba(255,255,255,0.22)',
+        svgBadgeBg: 'rgba(255,255,255,0.15)',
+        svgBadgeText: '#ffffff',
+        svgBadgeBorder: 'rgba(255,255,255,0.22)',
     },
     light: {
         label: 'Clean White',
@@ -32,8 +63,68 @@ const STICKER_STYLES: Record<
         muted: 'text-slate-500',
         divider: 'border-slate-200',
         badge: 'bg-[#0a6e58]/10 text-[#0a6e58] border-[#0a6e58]/20',
+        svgBg: '#ffffff',
+        svgBorder: '#e2e8f0',
+        svgText: '#0f172a',
+        svgMuted: '#64748b',
+        svgDivider: '#e2e8f0',
+        svgBadgeBg: 'rgba(10,110,88,0.10)',
+        svgBadgeText: '#0a6e58',
+        svgBadgeBorder: 'rgba(10,110,88,0.22)',
     },
 };
+
+function escapeXml(value: string): string {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+function extractInnerSvg(svgString: string): { viewBox: string; inner: string } {
+    const viewBoxMatch = svgString.match(/viewBox=["']([^"']+)["']/i);
+    const widthMatch = svgString.match(/\bwidth=["'](\d+(?:\.\d+)?)/i);
+    const heightMatch = svgString.match(/\bheight=["'](\d+(?:\.\d+)?)/i);
+
+    const viewBox =
+        viewBoxMatch?.[1] ||
+        `0 0 ${widthMatch?.[1] || '280'} ${heightMatch?.[1] || '280'}`;
+
+    const innerMatch = svgString.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
+    return {
+        viewBox,
+        inner: innerMatch ? innerMatch[1] : svgString,
+    };
+}
+
+async function fetchLogoAsDataUrl(url: string): Promise<{ dataUrl: string; width: number; height: number } | null> {
+    try {
+        const res = await fetch(url);
+        if (!res.ok) {
+            return null;
+        }
+        const blob = await res.blob();
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error('Failed to read logo'));
+            reader.readAsDataURL(blob);
+        });
+
+        const dims = await new Promise<{ width: number; height: number }>((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve({ width: img.naturalWidth || 200, height: img.naturalHeight || 72 });
+            img.onerror = () => resolve({ width: 200, height: 72 });
+            img.src = dataUrl;
+        });
+
+        return { dataUrl, ...dims };
+    } catch {
+        return null;
+    }
+}
 
 export default function AdminQrCode({
     settings,
@@ -45,39 +136,179 @@ export default function AdminQrCode({
     qrSvg: string;
 }) {
     const [theme, setTheme] = useState<StickerTheme>('dark');
+    const [exporting, setExporting] = useState<'png' | 'svg' | null>(null);
     const style = STICKER_STYLES[theme];
 
     const pharmacyName = settings?.pharmacy_name || 'Pharmacy Portal';
     const logoUrl = settings?.logo_path ? `/storage/${settings.logo_path}` : null;
     const displayUrl = targetUrl.replace(/^https?:\/\//, '');
+    const phone = settings?.phone ? String(settings.phone).trim() : '';
 
-    const downloadPng = () => {
-        const svgBlob = new Blob([qrSvg], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
-        const img = new Image();
-        img.onload = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = 1024;
-            canvas.height = 1024;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, 1024, 1024);
-                ctx.drawImage(img, 0, 0, 1024, 1024);
-                const pngUrl = canvas.toDataURL('image/png');
-                const a = document.createElement('a');
-                a.href = pngUrl;
-                a.download = 'pharmacy-qr-code-1024.png';
-                a.click();
-            }
+    const buildStickerSvg = async (): Promise<string> => {
+        const W = 720;
+        const H = 1040;
+        const { viewBox, inner } = extractInnerSvg(qrSvg);
+        const logoData = logoUrl ? await fetchLogoAsDataUrl(logoUrl) : null;
+
+        // Calculate logo pill geometry matching preview (white rounded pill above pharmacy name)
+        let logoSectionSvg = '';
+        if (logoData) {
+            const maxImgW = 240;
+            const maxImgH = 68;
+            const ratio = Math.min(maxImgW / logoData.width, maxImgH / logoData.height);
+            const imgW = Math.round(logoData.width * ratio);
+            const imgH = Math.round(logoData.height * ratio);
+            const pillW = Math.max(180, imgW + 48);
+            const pillH = imgH + 26;
+            const pillX = (W - pillW) / 2;
+            const pillY = 678;
+
+            logoSectionSvg = `
+                <rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="20" fill="#ffffff" filter="url(#softShadow)" />
+                <image href="${logoData.dataUrl}" x="${(W - imgW) / 2}" y="${pillY + 13}" width="${imgW}" height="${imgH}" preserveAspectRatio="xMidYMid meet" />
+            `;
+        } else {
+            logoSectionSvg = `
+                <circle cx="${W / 2}" cy="726" r="46" fill="${style.svgBadgeBg}" stroke="${style.svgBadgeBorder}" stroke-width="3" />
+                <text x="${W / 2}" y="736" text-anchor="middle" fill="${style.svgBadgeText}" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="700">Rx</text>
+            `;
+        }
+
+        const phoneSvg = phone
+            ? `
+                <g transform="translate(${W / 2}, 970)">
+                    <text text-anchor="middle" fill="${style.svgMuted}" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500">☎  ${escapeXml(phone)}</text>
+                </g>
+            `
+            : '';
+
+        const urlY = phone ? 934 : 950;
+        const safeName = escapeXml(pharmacyName);
+        const safeUrl = escapeXml(displayUrl);
+        const nameFontSize = pharmacyName.length > 26 ? 28 : pharmacyName.length > 18 ? 32 : 36;
+        const urlFontSize = displayUrl.length > 38 ? 18 : 21;
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs>
+        <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="30%" y2="100%">
+            <stop offset="0%" stop-color="#0f8e6e" />
+            <stop offset="65%" stop-color="#064739" />
+            <stop offset="100%" stop-color="#03221b" />
+        </linearGradient>
+        <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.24" />
+        </filter>
+    </defs>
+
+    <!-- Main Rounded Sticker Card -->
+    <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="56" fill="${style.svgBg}" stroke="${style.svgBorder}" stroke-width="4" />
+
+    <!-- Heading -->
+    <text x="${W / 2}" y="138" text-anchor="middle" fill="${style.svgText}" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="72" font-weight="500" letter-spacing="-1">Thank you</text>
+    <text x="${W / 2}" y="198" text-anchor="middle" fill="${style.svgMuted}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="25" font-weight="500" letter-spacing="3.5">SCAN TO VERIFY &amp; CHECK STOCK</text>
+
+    <!-- Crisp White QR Frame -->
+    <rect x="148" y="236" width="424" height="424" rx="34" fill="#ffffff" filter="url(#softShadow)" />
+    <svg x="176" y="264" width="368" height="368" viewBox="${escapeXml(viewBox)}">
+        ${inner}
+    </svg>
+
+    <!-- Logo Pill / Rx Badge -->
+    ${logoSectionSvg}
+
+    <!-- Pharmacy Name -->
+    <text x="${W / 2}" y="820" text-anchor="middle" fill="${style.svgText}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="${nameFontSize}" font-weight="800" letter-spacing="-0.5">${safeName}</text>
+
+    <!-- Divider -->
+    <line x1="68" y1="858" x2="${W - 68}" y2="858" stroke="${style.svgDivider}" stroke-width="2" />
+
+    <!-- Bottom Info Strip -->
+    <text x="${W / 2}" y="896" text-anchor="middle" fill="${style.svgMuted}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="21" font-weight="500">🛡  Verified Licenses • Live Medicine Stock</text>
+    <text x="${W / 2}" y="${urlY}" text-anchor="middle" fill="${style.svgMuted}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="${urlFontSize}" font-weight="500">🌐  ${safeUrl}</text>
+    ${phoneSvg}
+</svg>`;
+    };
+
+    const downloadSvg = async () => {
+        setExporting('svg');
+        try {
+            const stickerSvg = await buildStickerSvg();
+            const blob = new Blob([stickerSvg], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pharmacy-qr-sticker-${theme}.svg`;
+            a.click();
             URL.revokeObjectURL(url);
-        };
-        img.src = url;
+        } finally {
+            setExporting(null);
+        }
+    };
+
+    const downloadPng = async () => {
+        setExporting('png');
+        try {
+            const stickerSvg = await buildStickerSvg();
+            const svgBlob = new Blob([stickerSvg], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            await new Promise<void>((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1080;
+                    canvas.height = 1560;
+                    const ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const pngUrl = canvas.toDataURL('image/png');
+                        const a = document.createElement('a');
+                        a.href = pngUrl;
+                        a.download = `pharmacy-qr-sticker-${theme}.png`;
+                        a.click();
+                    }
+                    URL.revokeObjectURL(url);
+                    resolve();
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve();
+                };
+                img.src = url;
+            });
+        } finally {
+            setExporting(null);
+        }
     };
 
     return (
         <AdminLayout title="QR Code Management">
             <Head title="QR Code" />
+
+            {/* Print only the exact branded sticker card with full colors */}
+            <style>{`
+                @media print {
+                    body * {
+                        visibility: hidden !important;
+                    }
+                    #printable-qr-sticker,
+                    #printable-qr-sticker * {
+                        visibility: visible !important;
+                    }
+                    #printable-qr-sticker {
+                        position: fixed !important;
+                        top: 50% !important;
+                        left: 50% !important;
+                        transform: translate(-50%, -50%) !important;
+                        box-shadow: none !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                        margin: 0 !important;
+                    }
+                }
+            `}</style>
 
             {/* Page Heading */}
             <div className="mb-6">
@@ -102,6 +333,7 @@ export default function AdminQrCode({
                 {/* Left: Vertical Sticker Standee Preview */}
                 <div className="lg:col-span-7 flex justify-center bg-[#e9eeec] rounded-3xl p-6 sm:p-10 border border-slate-200/80">
                     <div
+                        id="printable-qr-sticker"
                         style={
                             theme === 'emerald'
                                 ? { background: 'linear-gradient(165deg, #0f8e6e 0%, #064739 65%, #03221b 100%)' }
@@ -220,21 +452,32 @@ export default function AdminQrCode({
                         <div className="space-y-2.5 pt-2">
                             <button
                                 type="button"
+                                disabled={exporting !== null}
                                 onClick={downloadPng}
                                 style={{ background: 'linear-gradient(135deg, #0d8568 0%, #0a6e58 100%)' }}
-                                className="w-full h-11 rounded-full text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition cursor-pointer"
+                                className="w-full h-11 rounded-full text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-60"
                             >
-                                <Download className="w-4 h-4" />
-                                <span>Download QR PNG (1024px)</span>
+                                {exporting === 'png' ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                    <Download className="w-4 h-4" />
+                                )}
+                                <span>{exporting === 'png' ? 'Generating PNG...' : 'Download Sticker PNG (HD)'}</span>
                             </button>
                             <div className="grid grid-cols-2 gap-2.5">
-                                <a
-                                    href="/admin/qr-code/svg"
-                                    className="h-10 rounded-full border border-slate-200 bg-[#f4f6f5] hover:bg-white text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
+                                <button
+                                    type="button"
+                                    disabled={exporting !== null}
+                                    onClick={downloadSvg}
+                                    className="h-10 rounded-full border border-slate-200 bg-[#f4f6f5] hover:bg-white text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-60"
                                 >
-                                    <Download className="w-3.5 h-3.5" />
-                                    <span>Download SVG</span>
-                                </a>
+                                    {exporting === 'svg' ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                        <Download className="w-3.5 h-3.5" />
+                                    )}
+                                    <span>{exporting === 'svg' ? 'Generating...' : 'Download SVG'}</span>
+                                </button>
                                 <button
                                     type="button"
                                     onClick={() => window.print()}
