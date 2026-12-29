@@ -20,6 +20,6 @@ Schedule::call(function () {
     ]);
 })
     ->everyMinute()
-    ->withoutOverlapping()
     ->name('queue-work-shared-hosting')
+    ->withoutOverlapping()
     ->description('Process queued jobs in-process without proc_open on shared hosting');
